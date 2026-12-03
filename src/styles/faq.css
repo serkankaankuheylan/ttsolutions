@@ -1,0 +1,256 @@
+/* ==========================================================================
+   FAQ (TASARIM.md §7.5): components/Faq.astro, scripts/components/faq.ts
+   ========================================================================== */
+
+.faq {
+  position: relative;
+  padding-top: clamp(88px, 13vh, 168px);
+  padding-bottom: clamp(88px, 13vh, 168px);
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+  gap: clamp(36px, 5.5vw, 104px);
+  align-items: start;
+}
+
+.faq-sticky {
+  position: sticky;
+  top: calc(var(--header-h-condensed) + 36px);
+  display: grid;
+  gap: 30px;
+}
+
+/* the search: wide and calm, labelled in the system voice; its edge turns aqua in use */
+.faq-search[hidden] {
+  display: none;
+}
+
+.faq-search-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fg-3);
+}
+
+.faq-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line-strong);
+  transition: border-color var(--dur-ui) var(--ease-out);
+}
+
+.faq-search-field:focus-within {
+  border-color: var(--accent);
+  /* (the line doubles while the field has the focus: the field's own focus mark) */
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+
+.faq-search-field svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--fg-3);
+}
+
+.faq-search-field input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--fg);
+  outline: none;
+}
+
+.faq-search-field input::-webkit-search-cancel-button {
+  filter: invert(0.7);
+}
+
+.faq-count {
+  min-height: 1.4em;
+  margin-top: 8px;
+  color: var(--fg-3);
+}
+
+.faq-ask {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.faq-ask-note {
+  color: var(--fg-2);
+  font-size: var(--fs-small);
+}
+
+.faq-ask-note[hidden] {
+  display: none;
+}
+
+/* the questions */
+.faq-item {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
+.faq-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item[hidden] {
+  display: none;
+}
+
+/* the thin aqua line on the left of the open question */
+.faq-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 26px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--aqua-300), rgb(44 229 213 / 0.25));
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 520ms var(--ease-settle);
+}
+
+.faq-item.is-open::before {
+  transform: scaleY(1);
+}
+
+.faq-q {
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
+.faq-btn {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 22px 0 22px 22px;
+  text-align: left;
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  font-weight: 520;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--fg);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.faq-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the two tones: with one question open, the others step back */
+.faq-list.has-open .faq-item:not(.is-open) .faq-btn {
+  color: var(--fg-3);
+}
+
+.faq-list.has-open .faq-item:not(.is-open) .faq-btn:hover {
+  color: var(--fg-2);
+}
+
+/* plus, minus */
+.faq-sign {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.42em;
+}
+
+.faq-sign::before,
+.faq-sign::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6.25px;
+  width: 14px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 420ms var(--ease-settle), opacity var(--dur-ui) var(--ease-out);
+}
+
+.faq-sign::after {
+  transform: rotate(90deg);
+}
+
+.faq-btn[aria-expanded='true'] .faq-sign::after {
+  transform: rotate(90deg) scaleX(0);
+}
+
+.faq-btn[aria-expanded='true'] .faq-sign::before {
+  background: var(--accent);
+}
+
+/* the answer: open by default (no script); with script it opens and closes */
+.faq-a {
+  padding: 0 46px 26px 22px;
+}
+
+.faq-a-text {
+  max-width: 40em;
+  color: var(--fg-2);
+  line-height: 1.66;
+}
+
+.faq.is-ready .faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  padding-bottom: 0;
+  transition: grid-template-rows 480ms var(--ease-settle), padding-bottom 480ms var(--ease-settle);
+}
+
+.faq.is-ready .faq-a > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faq.is-ready .faq-item.is-open .faq-a {
+  grid-template-rows: 1fr;
+  padding-bottom: 26px;
+}
+
+/* (the lines of an opening answer come up one by one: SplitText masks, faq.ts) */
+
+@media (max-width: 1079.98px) {
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .faq-sticky {
+    position: static;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .faq-btn {
+    gap: 16px;
+    padding: 18px 0 18px 18px;
+  }
+
+  .faq-a {
+    padding: 0 30px 22px 18px;
+  }
+
+  .faq.is-ready .faq-item.is-open .faq-a {
+    padding-bottom: 22px;
+  }
+
+  .faq-item::before {
+    top: 18px;
+    bottom: 22px;
+  }
+}

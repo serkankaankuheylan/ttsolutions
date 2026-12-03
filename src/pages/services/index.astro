@@ -1,0 +1,59 @@
+---
+/**
+ * The service catalog, /services (TASARIM.md §9): where the six services are seen together and compared. The cover
+ * (the six objects in one row), the six sheets (stacking, their tabs gathering into an index), which for whom (the
+ * comparison table and the answer that tells the three most confused services apart), the method band (the service
+ * pages' own, with the catalog's texts), the six questions, and the closing call with the six once more in a row.
+ * The live page's anchors are kept (its sub-menu, services.u017–u026): #startup-execution … #transformation (Virtual
+ * CTO: #cto-it), #how-we-work, #engagement-options, #faq, #get-started.
+ */
+import Base from '../../layouts/Base.astro';
+import SurfaceBand from '../../components/SurfaceBand.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import CatalogCover from '../../components/catalog/CatalogCover.astro';
+import CatalogSheets from '../../components/catalog/CatalogSheets.astro';
+import CatalogFit from '../../components/catalog/CatalogFit.astro';
+import ServiceMethod from '../../components/service/ServiceMethod.astro';
+import { catalog } from '../../data/catalog';
+import { faq } from '../../data/faq';
+import { pages } from '../../data/pages';
+import '../../styles/objects.css';
+import '../../styles/catalog.css';
+
+const row = '/media/objects/row-scene';
+---
+<Base page="services">
+  <div class="cat">
+    <CatalogCover />
+    <SurfaceBand kind="horizon" />
+    <CatalogSheets />
+    <SurfaceBand kind="seam" />
+    <CatalogFit />
+    <ServiceMethod how={catalog.how} engagement={catalog.engagement} ids={['how-we-work', 'engagement-options']} />
+    <SurfaceBand kind="horizon" />
+    <Faq id="faq" items={faq.services} surface="day" />
+    <SurfaceBand kind="seam" />
+    <div id="get-started">
+      <Closing closing={pages.services.closing} id="cat-call">
+        <img
+          slot="scene"
+          class="closing-img cat-closing-img"
+          src={`${row}-1050w.webp`}
+          srcset={`${row}-560w.webp 560w, ${row}-1050w.webp 1050w, ${row}-2100w.webp 2100w`}
+          sizes="(max-width: 1079.98px) min(92vw, 620px), min(49.2vw, 760px)"
+          width="1050"
+          height="747"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          data-closing-img
+        />
+      </Closing>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/pages/catalog';
+</script>

@@ -1,0 +1,47 @@
+---
+/**
+ * The catalog's cover (TASARIM.md §9.1, “sıra”). Night. On the hero's axis the page's heading and its sentence;
+ * under them, standing on the horizon, the six service objects in one row, all of the same platform family and in
+ * the same light, each with its code and short name on a hairline under it, as the hero's labels are. An object is
+ * a link to its sheet further down. As the page opens one line of light, parallel to the logo's cut, crosses the
+ * row from left to right; where it passes, the objects resolve out of the dot matrix and their labels are drawn:
+ * a little over a second, one movement (scripts/catalog/cover.ts, objects/canvas.ts `row`). Then each lives in its
+ * calm loop. Phones: two columns, three rows, the heading above; the light crosses from the top.
+ * Without script (or WebGL) each object is its still, cropped to the same frame.
+ */
+import ObjectView from '../ObjectView.astro';
+import { catalog } from '../../data/catalog';
+import { services } from '../../data/site';
+
+const c = catalog.cover;
+const row = catalog.sheets.map((sh, i) => ({ ...sh, code: services[i].code, short: services[i].short }));
+---
+<section class="cat-cover surface-night" data-surface="night" aria-labelledby="cat-title" data-cat-cover>
+  <div class="cat-cover-bg" aria-hidden="true">
+    <div class="cat-sky"></div>
+    <div class="grain"></div>
+  </div>
+  <div class="container cat-cover-grid">
+    <div class="cat-cover-copy">
+      <h1 class="cat-title" id="cat-title">{c.title}</h1>
+      <p class="cat-lead">{c.lead}</p>
+    </div>
+    <div class="cat-row-wrap">
+      <i class="cat-horizon" aria-hidden="true" data-cat-horizon></i>
+      <ol class="cat-row obj-host" role="list" data-obj-host data-cat-row>
+        {row.map((o) => (
+          <li class={`cat-item cat-${o.object}`} data-cat-item>
+            <a class="cat-link" href={`#${o.anchor}`}>
+              <ObjectView id={o.object} state="live" frame="whole" sizes="(max-width: 759.98px) 50vw, 17vw" class="cat-obj" />
+              <span class="cat-tag" data-cat-tag>
+                <i class="cat-tag-line" aria-hidden="true"></i>
+                <span class="mono cat-tag-code">{o.code}</span>
+                <span class="cat-tag-name">{o.short}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

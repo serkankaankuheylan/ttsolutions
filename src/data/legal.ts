@@ -1,0 +1,699 @@
+/**
+ * Privacy Policy and Cookie Policy (TASARIM.md §16): their whole text, verbatim, from site-audit/content/pages/
+ * privacy-policy.md and cookie-policy.md, as blocks for the document reader (components/legal/LegalDoc.astro): headings
+ * (h2 carry the contents' anchors), paragraphs, lists, the definitions (term and its own words: a glossary table), a
+ * cookie's own block, and the contact list. A text with a link the live page has is a list of plain strings and
+ * { t, href } (the live page's targets; its contact page is ours, /contact). `u`: the inventory id. Generated from
+ * the inventory (site/DEVIR.md §12), then read.
+ */
+
+export type Seg = string | { t: string; href: string };
+export type Text = Seg | Seg[];
+export type Block =
+  | { k: 'h2'; t: string; id: string; u: string }
+  | { k: 'h3' | 'h4'; t: string; u: string }
+  | { k: 'p'; t: Text; u: string }
+  | { k: 'ul'; items: { t: Text; u: string }[] }
+  | { k: 'defs'; items: { term: string; def: Text; u: string }[] }
+  | { k: 'cookie'; name: string; u: string; rows: { label: string; value: string; u: string }[] }
+  | { k: 'contact'; items: { label: string; value: string; href: string; u: string }[] };
+
+export interface LegalDoc {
+  title: string;
+  updated: string;
+  blocks: Block[];
+}
+
+export const privacy: LegalDoc = {
+  "title": "Privacy Policy",
+  "updated": "Last updated: January 12, 2026",
+  "blocks": [
+    {
+      "k": "p",
+      "t": "This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.",
+      "u": "u019"
+    },
+    {
+      "k": "p",
+      "t": "We use Your Personal data to provide and improve the Service. By using the Service, You agree to the collection and use of information in accordance with this Privacy Policy.",
+      "u": "u020"
+    },
+    {
+      "k": "h2",
+      "t": "Interpretation and Definitions",
+      "u": "u021",
+      "id": "interpretation-and-definitions"
+    },
+    {
+      "k": "h3",
+      "t": "Interpretation",
+      "u": "u022"
+    },
+    {
+      "k": "p",
+      "t": "The words whose initial letters are capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.",
+      "u": "u023"
+    },
+    {
+      "k": "h3",
+      "t": "Definitions",
+      "u": "u024"
+    },
+    {
+      "k": "p",
+      "t": "For the purposes of this Privacy Policy:",
+      "u": "u025"
+    },
+    {
+      "k": "defs",
+      "items": [
+        {
+          "term": "Account",
+          "def": "means a unique account created for You to access our Service or parts of our Service.",
+          "u": "u026"
+        },
+        {
+          "term": "Affiliate",
+          "def": "means an entity that controls, is controlled by, or is under common control with a party, where \"control\" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.",
+          "u": "u027"
+        },
+        {
+          "term": "Company",
+          "def": "(referred to as either \"the Company\", \"TT Solutions\", \"We\", \"Us\" or \"Our\" in this Agreement) refers to TT Solutions Intl. LLC, 5727 Canoga Avenue, Suite 225, Los Angeles, CA, 91367.",
+          "u": "u028"
+        },
+        {
+          "term": "Cookies",
+          "def": "are small files that are placed on Your computer, mobile device or any other device by a website, containing the details of Your browsing history on that website among its many uses.",
+          "u": "u029"
+        },
+        {
+          "term": "Country",
+          "def": "refers to: California, United States",
+          "u": "u030"
+        },
+        {
+          "term": "Device",
+          "def": "means any device that can access the Service such as a computer, a cell phone or a digital tablet.",
+          "u": "u031"
+        },
+        {
+          "term": "Personal Data",
+          "def": "is any information that relates to an identified or identifiable individual.",
+          "u": "u032"
+        },
+        {
+          "term": "Service",
+          "def": "refers to the Website.",
+          "u": "u033"
+        },
+        {
+          "term": "Service Provider",
+          "def": "means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies or individuals employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service or to assist the Company in analyzing how the Service is used.",
+          "u": "u034"
+        },
+        {
+          "term": "Usage Data",
+          "def": "refers to data collected automatically, either generated by the use of the Service or from the Service infrastructure itself (for example, the duration of a page visit).",
+          "u": "u035"
+        },
+        {
+          "term": "Website",
+          "def": "refers to TT Solutions Intl., accessible from https://ttsolutionsintl.com",
+          "u": "u036"
+        },
+        {
+          "term": "You",
+          "def": "means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.",
+          "u": "u037"
+        }
+      ]
+    },
+    {
+      "k": "h2",
+      "t": "Collecting and Using Your Personal Data",
+      "u": "u038",
+      "id": "collecting-and-using-your-personal-data"
+    },
+    {
+      "k": "h3",
+      "t": "Types of Data Collected",
+      "u": "u039"
+    },
+    {
+      "k": "h4",
+      "t": "Personal Data",
+      "u": "u040"
+    },
+    {
+      "k": "p",
+      "t": "While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:",
+      "u": "u041"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": "Email address",
+          "u": "u042"
+        },
+        {
+          "t": "First name and last name",
+          "u": "u043"
+        },
+        {
+          "t": "Phone number",
+          "u": "u044"
+        },
+        {
+          "t": "Address, State, Province, ZIP/Postal code, City",
+          "u": "u045"
+        },
+        {
+          "t": "Usage Data",
+          "u": "u046"
+        }
+      ]
+    },
+    {
+      "k": "h4",
+      "t": "Usage Data",
+      "u": "u047"
+    },
+    {
+      "k": "p",
+      "t": "Usage Data is collected automatically when using the Service.",
+      "u": "u048"
+    },
+    {
+      "k": "p",
+      "t": "Usage Data may include information such as Your Device's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that You visit, the time and date of Your visit, the time spent on those pages, unique device identifiers and other diagnostic data.",
+      "u": "u049"
+    },
+    {
+      "k": "p",
+      "t": "When You access the Service by or through a mobile device, We may collect certain information automatically, including, but not limited to, the type of mobile device You use, Your mobile device's unique ID, the IP address of Your mobile device, Your mobile operating system, the type of mobile Internet browser You use, unique device identifiers and other diagnostic data.",
+      "u": "u050"
+    },
+    {
+      "k": "p",
+      "t": "We may also collect information that Your browser sends whenever You visit Our Service or when You access the Service by or through a mobile device.",
+      "u": "u051"
+    },
+    {
+      "k": "h4",
+      "t": "Tracking Technologies and Cookies",
+      "u": "u052"
+    },
+    {
+      "k": "p",
+      "t": "We use Cookies and similar tracking technologies to track the activity on Our Service and store certain information. Tracking technologies We use include beacons, tags, and scripts to collect and track information and to improve and analyze Our Service.",
+      "u": "u053"
+    },
+    {
+      "k": "p",
+      "t": "Cookies can be \"Persistent\" or \"Session\" Cookies. Persistent Cookies remain on Your personal computer or mobile device when You go offline, while Session Cookies are deleted as soon as You close Your web browser.",
+      "u": "u054"
+    },
+    {
+      "k": "p",
+      "t": "We use both Session and Persistent Cookies for the purposes set out below:",
+      "u": "u055"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": "Necessary / Essential Cookies - These Cookies are essential to provide You with services available through the Website and to enable You to use some of its features.",
+          "u": "u056"
+        },
+        {
+          "t": "Cookies Policy / Notice Acceptance Cookies - These Cookies identify if users have accepted the use of cookies on the Website.",
+          "u": "u057"
+        },
+        {
+          "t": "Functionality Cookies - These Cookies allow us to remember choices You make when You use the Website.",
+          "u": "u058"
+        }
+      ]
+    },
+    {
+      "k": "h3",
+      "t": "Use of Your Personal Data",
+      "u": "u059"
+    },
+    {
+      "k": "p",
+      "t": "The Company may use Personal Data for the following purposes:",
+      "u": "u060"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": "To provide and maintain our Service, including to monitor the usage of our Service.",
+          "u": "u061"
+        },
+        {
+          "t": "To manage Your Account: to manage Your registration as a user of the Service.",
+          "u": "u062"
+        },
+        {
+          "t": "To contact You: To contact You by email, telephone calls, SMS, or other equivalent forms of electronic communication regarding updates or informative communications related to the functionalities, products or contracted services.",
+          "u": "u063"
+        },
+        {
+          "t": "To manage Your requests: To attend and manage Your requests to Us.",
+          "u": "u064"
+        },
+        {
+          "t": "For business transfers: We may use Your information to evaluate or conduct a merger, divestiture, restructuring, reorganization, dissolution, or other sale or transfer of some or all of Our assets.",
+          "u": "u065"
+        }
+      ]
+    },
+    {
+      "k": "p",
+      "t": "We may share Your personal information in the following situations:",
+      "u": "u066"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": "With Service Providers: We may share Your personal information with Service Providers to monitor and analyze the use of our Service, to contact You.",
+          "u": "u067"
+        },
+        {
+          "t": "For business transfers: We may share or transfer Your personal information in connection with, or during negotiations of, any merger, sale of Company assets, financing, or acquisition of all or a portion of Our business to another company.",
+          "u": "u068"
+        },
+        {
+          "t": "With business partners: We may share Your information with Our business partners to offer You certain products, services or promotions.",
+          "u": "u069"
+        },
+        {
+          "t": "With Your consent: We may disclose Your personal information for any other purpose with Your consent.",
+          "u": "u070"
+        }
+      ]
+    },
+    {
+      "k": "h3",
+      "t": "Retention of Your Personal Data",
+      "u": "u071"
+    },
+    {
+      "k": "p",
+      "t": "The Company will retain Your Personal Data only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use Your Personal Data to the extent necessary to comply with our legal obligations, resolve disputes, and enforce our legal agreements and policies.",
+      "u": "u072"
+    },
+    {
+      "k": "h3",
+      "t": "Delete Your Personal Data",
+      "u": "u073"
+    },
+    {
+      "k": "p",
+      "t": "You have the right to delete or request that We assist in deleting the Personal Data that We have collected about You.",
+      "u": "u074"
+    },
+    {
+      "k": "p",
+      "t": "You may contact Us to request access to, correct, or delete any personal information that You have provided to Us.",
+      "u": "u075"
+    },
+    {
+      "k": "h3",
+      "t": "Security of Your Personal Data",
+      "u": "u076"
+    },
+    {
+      "k": "p",
+      "t": "The security of Your Personal Data is important to Us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure. While We strive to use commercially reasonable means to protect Your Personal Data, We cannot guarantee its absolute security.",
+      "u": "u077"
+    },
+    {
+      "k": "h2",
+      "t": "Service Providers",
+      "u": "u078",
+      "id": "service-providers"
+    },
+    {
+      "k": "p",
+      "t": "We may use third-party Service Providers to maintain and improve our Service:",
+      "u": "u079"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": [
+            "Resend - Email delivery service. Their Privacy Policy: ",
+            {
+              "t": "https://resend.com/legal/privacy-policy",
+              "href": "https://resend.com/legal/privacy-policy"
+            }
+          ],
+          "u": "u080"
+        },
+        {
+          "t": [
+            "Vercel - Website hosting. Their Privacy Policy: ",
+            {
+              "t": "https://vercel.com/legal/privacy-policy",
+              "href": "https://vercel.com/legal/privacy-policy"
+            }
+          ],
+          "u": "u081"
+        }
+      ]
+    },
+    {
+      "k": "h2",
+      "t": "Children's Privacy",
+      "u": "u082",
+      "id": "children-s-privacy"
+    },
+    {
+      "k": "p",
+      "t": "Our Service does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from anyone under the age of 13. If You are a parent or guardian and You are aware that Your child has provided Us with Personal Data, please contact Us. If We become aware that We have collected Personal Data from anyone under the age of 13 without verification of parental consent, We take steps to remove that information from Our servers.",
+      "u": "u083"
+    },
+    {
+      "k": "h2",
+      "t": "Links to Other Websites",
+      "u": "u084",
+      "id": "links-to-other-websites"
+    },
+    {
+      "k": "p",
+      "t": "Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.",
+      "u": "u085"
+    },
+    {
+      "k": "h2",
+      "t": "Changes to this Privacy Policy",
+      "u": "u086",
+      "id": "changes-to-this-privacy-policy"
+    },
+    {
+      "k": "p",
+      "t": "We may update Our Privacy Policy from time to time. We will notify You of any changes by posting the new Privacy Policy on this page and updating the \"Last updated\" date at the top of this Privacy Policy.",
+      "u": "u087"
+    },
+    {
+      "k": "h2",
+      "t": "Contact Us",
+      "u": "u088",
+      "id": "contact-us"
+    },
+    {
+      "k": "p",
+      "t": "If you have any questions about this Privacy Policy, You can contact us:",
+      "u": "u089"
+    },
+    {
+      "k": "contact",
+      "items": [
+        {
+          "label": "By email:",
+          "value": "contact@ttsolutionsintl.com",
+          "href": "mailto:contact@ttsolutionsintl.com",
+          "u": "u090"
+        },
+        {
+          "label": "By visiting our contact page:",
+          "value": "https://ttsolutionsintl.com/contact",
+          "href": "/contact",
+          "u": "u091"
+        },
+        {
+          "label": "By phone:",
+          "value": "+1 (323) 688-8357",
+          "href": "tel:+13236888357",
+          "u": "u092"
+        }
+      ]
+    }
+  ]
+};
+
+export const cookie: LegalDoc = {
+  "title": "Cookie Policy",
+  "updated": "Last updated: January 12, 2026",
+  "blocks": [
+    {
+      "k": "p",
+      "t": "This Cookie Policy explains what Cookies are and how We use them. You should read this policy so You can understand what type of cookies We use, or the information We collect using Cookies and how that information is used.",
+      "u": "u019"
+    },
+    {
+      "k": "p",
+      "t": "Cookies do not typically contain any information that personally identifies a user, but personal information that we store about You may be linked to the information stored in and obtained from Cookies. For further information on how We use, store and keep your personal data secure, see our Privacy Policy.",
+      "u": "u020"
+    },
+    {
+      "k": "p",
+      "t": "We do not store sensitive personal information, such as mailing addresses, account passwords, etc. in the Cookies We use.",
+      "u": "u021"
+    },
+    {
+      "k": "h2",
+      "t": "Interpretation and Definitions",
+      "u": "u022",
+      "id": "interpretation-and-definitions"
+    },
+    {
+      "k": "h3",
+      "t": "Interpretation",
+      "u": "u023"
+    },
+    {
+      "k": "p",
+      "t": "The words whose initial letters are capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.",
+      "u": "u024"
+    },
+    {
+      "k": "h3",
+      "t": "Definitions",
+      "u": "u025"
+    },
+    {
+      "k": "p",
+      "t": "For the purposes of this Cookie Policy:",
+      "u": "u026"
+    },
+    {
+      "k": "defs",
+      "items": [
+        {
+          "term": "Company",
+          "def": "(referred to as either \"the Company\", \"TT Solutions\", \"We\", \"Us\" or \"Our\" in this Cookie Policy) refers to TT Solutions Intl. LLC, 5727 Canoga Avenue, Suite 225, Los Angeles, CA, 91367.",
+          "u": "u027"
+        },
+        {
+          "term": "Cookies",
+          "def": "means small files that are placed on Your computer, mobile device or any other device by a website, containing details of your browsing history on that website among its many uses.",
+          "u": "u028"
+        },
+        {
+          "term": "Website",
+          "def": "refers to TT Solutions Intl., accessible from https://ttsolutionsintl.com",
+          "u": "u029"
+        },
+        {
+          "term": "You",
+          "def": "means the individual accessing or using the Website, or a company, or any legal entity on behalf of which such individual is accessing or using the Website, as applicable.",
+          "u": "u030"
+        }
+      ]
+    },
+    {
+      "k": "h2",
+      "t": "The use of the Cookies",
+      "u": "u031",
+      "id": "the-use-of-the-cookies"
+    },
+    {
+      "k": "h3",
+      "t": "Type of Cookies We Use",
+      "u": "u032"
+    },
+    {
+      "k": "p",
+      "t": "Cookies can be \"Persistent\" or \"Session\" Cookies. Persistent Cookies remain on your personal computer or mobile device when You go offline, while Session Cookies are deleted as soon as You close your web browser.",
+      "u": "u033"
+    },
+    {
+      "k": "p",
+      "t": "We use both session and persistent Cookies for the purposes set out below:",
+      "u": "u034"
+    },
+    {
+      "k": "cookie",
+      "name": "Necessary / Essential Cookies",
+      "u": "u035",
+      "rows": [
+        {
+          "label": "Type:",
+          "value": "Session Cookies",
+          "u": "u036"
+        },
+        {
+          "label": "Administered by:",
+          "value": "Us",
+          "u": "u037"
+        },
+        {
+          "label": "Purpose:",
+          "value": "These Cookies are essential to provide You with services available through the Website and to enable You to use some of its features. They help to authenticate users and prevent fraudulent use of user accounts. Without these Cookies, the services that You have asked for cannot be provided, and We only use these Cookies to provide You with those services.",
+          "u": "u038"
+        }
+      ]
+    },
+    {
+      "k": "cookie",
+      "name": "Functionality Cookies",
+      "u": "u039",
+      "rows": [
+        {
+          "label": "Type:",
+          "value": "Persistent Cookies",
+          "u": "u040"
+        },
+        {
+          "label": "Administered by:",
+          "value": "Us",
+          "u": "u041"
+        },
+        {
+          "label": "Purpose:",
+          "value": "These Cookies allow us to remember choices You make when You use the Website, such as remembering your login details or language preference. The purpose of these Cookies is to provide You with a more personal experience and to avoid You having to re-enter your preferences every time You use the Website.",
+          "u": "u042"
+        }
+      ]
+    },
+    {
+      "k": "h3",
+      "t": "Your Choices Regarding Cookies",
+      "u": "u043"
+    },
+    {
+      "k": "p",
+      "t": "If You prefer to avoid the use of Cookies on the Website, first You must disable the use of Cookies in your browser and then delete the Cookies saved in your browser associated with this website. You may use this option for preventing the use of Cookies at any time.",
+      "u": "u044"
+    },
+    {
+      "k": "p",
+      "t": "If You do not accept Our Cookies, You may experience some inconvenience in your use of the Website and some features may not function properly.",
+      "u": "u045"
+    },
+    {
+      "k": "p",
+      "t": "If You'd like to delete Cookies or instruct your web browser to delete or refuse Cookies, please visit the help pages of your web browser.",
+      "u": "u046"
+    },
+    {
+      "k": "ul",
+      "items": [
+        {
+          "t": [
+            "For the Chrome web browser, please visit this page from Google: ",
+            {
+              "t": "Chrome Help",
+              "href": "https://support.google.com/accounts/answer/32050"
+            }
+          ],
+          "u": "u047"
+        },
+        {
+          "t": [
+            "For the Internet Explorer web browser, please visit this page from Microsoft: ",
+            {
+              "t": "Microsoft Support",
+              "href": "http://support.microsoft.com/kb/278835"
+            }
+          ],
+          "u": "u048"
+        },
+        {
+          "t": [
+            "For the Firefox web browser, please visit this page from Mozilla: ",
+            {
+              "t": "Mozilla Support",
+              "href": "https://support.mozilla.org/en-US/kb/delete-cookies-remove-info-websites-stored"
+            }
+          ],
+          "u": "u049"
+        },
+        {
+          "t": [
+            "For the Safari web browser, please visit this page from Apple: ",
+            {
+              "t": "Apple Support",
+              "href": "https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac"
+            }
+          ],
+          "u": "u050"
+        }
+      ]
+    },
+    {
+      "k": "p",
+      "t": "For any other web browser, please visit your web browser's official web pages.",
+      "u": "u051"
+    },
+    {
+      "k": "h3",
+      "t": "More Information about Cookies",
+      "u": "u052"
+    },
+    {
+      "k": "p",
+      "t": [
+        "You can learn more about cookies here: ",
+        {
+          "t": "All About Cookies by TermsFeed",
+          "href": "https://www.termsfeed.com/blog/cookies/"
+        },
+        "."
+      ],
+      "u": "u053"
+    },
+    {
+      "k": "h2",
+      "t": "Contact Us",
+      "u": "u054",
+      "id": "contact-us"
+    },
+    {
+      "k": "p",
+      "t": "If you have any questions about this Cookie Policy, You can contact us:",
+      "u": "u055"
+    },
+    {
+      "k": "contact",
+      "items": [
+        {
+          "label": "By email:",
+          "value": "contact@ttsolutionsintl.com",
+          "href": "mailto:contact@ttsolutionsintl.com",
+          "u": "u056"
+        },
+        {
+          "label": "By visiting our contact page:",
+          "value": "https://ttsolutionsintl.com/contact",
+          "href": "/contact",
+          "u": "u057"
+        },
+        {
+          "label": "By phone:",
+          "value": "+1 (323) 688-8357",
+          "href": "tel:+13236888357",
+          "u": "u058"
+        }
+      ]
+    }
+  ]
+};

@@ -1,0 +1,122 @@
+---
+/**
+ * The page transition layer (Interlude, Codrops 2026, MIT: src/scripts/interlude/LICENSE).
+ * Persisted across navigations (`transition:persist`), so the same element keeps covering the screen while Astro
+ * swaps the page underneath. A direct child of `<body>`: everything else there is made inert while a transition
+ * runs. It sits under the header (z-index 45 against 50): the header stays where it is while the page changes.
+ * The engine is started by scripts/main.ts.
+ */
+---
+
+<div class="interlude" data-interlude data-state="idle" aria-hidden="true" transition:persist="interlude"></div>
+
+<style is:global>
+  .interlude {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .interlude:is([data-state='leaving'], [data-state='entering'], [data-state='covered']) {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .interlude:where([data-state='covered'][data-cover='solid']) {
+    background: var(--interlude-color, var(--night-900));
+  }
+
+  .interlude:not([data-ready])[data-state='covered'] {
+    animation: interlude-failsafe 0s 3s forwards;
+  }
+
+  @keyframes interlude-failsafe {
+    to {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .interlude {
+      display: none;
+    }
+  }
+
+  .interlude__panel {
+    position: absolute;
+    inset: 0;
+    background: var(--interlude-color, var(--night-900));
+  }
+
+  /* the old page's copy is a still picture: nothing in it plays (each running animation was stopped on the frame it
+     showed, scripts/interlude/old-page.ts) */
+  .interlude [data-old-page] *,
+  .interlude [data-old-page] *::before,
+  .interlude [data-old-page] *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* the seam transition (src/transitions/seam.ts): the copy of the old page, clipped at the line by a window
+     turned to the line's angle and the copy turned back inside it */
+  .seam-window,
+  .seam-inner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .seam-window {
+    overflow: hidden;
+  }
+
+  /* the strip behind the line: the dawn band's halftone in the old ground's colour, whole at the line (the tile has
+     its whole dots at the top: turned over), and the line itself on the strip's leading edge */
+  .seam-band {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .seam-band > i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: block;
+  }
+
+  .seam-band-dots {
+    top: 0;
+    height: var(--band);
+    background: var(--ground);
+    -webkit-mask: url('/media/dawn/halftone.webp') 0 0 / auto 100% repeat-x;
+    mask: url('/media/dawn/halftone.webp') 0 0 / auto 100% repeat-x;
+    transform: scaleY(-1);
+  }
+
+  .seam-band-line {
+    top: calc(var(--band) - 0.5px);
+    height: 2px;
+    background: rgb(128 242 232 / 0.92);
+    opacity: var(--live, 0);
+  }
+
+  /* a short glow ahead of the line, on the old page (as the cards' line has) */
+  .seam-band-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    height: 12px;
+    background: linear-gradient(to bottom, rgb(128 242 232 / 0.16), rgb(128 242 232 / 0.05) 45%, transparent);
+  }
+</style>

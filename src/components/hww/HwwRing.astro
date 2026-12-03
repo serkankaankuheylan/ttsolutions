@@ -1,0 +1,54 @@
+---
+/**
+ * The week's ring (TASARIM.md §11.3, and the How We Work closing's scene, §11.6): a ring lying on the platform's
+ * glass, four numbered stops on it, the steel sphere standing on the ring. The family's own parts: the platform of the
+ * second section (exec/base/empty-*), S—02's ring (objects/kit/part-ring-*), the hero's sphere; placed on the
+ * platform's measured face as the object engine places them (scene/scenes.ts FACE: centre 527, 356 in the stage's
+ * 1054 × 750 px; objects.ts S—02: the ring 2 × 272 px across, flattened by the platform's ratio 0.55317; the ring
+ * part's own anchor and span from object-kit.ts). `live`: scripts/hww/week.ts moves the sphere; else it stands at
+ * the first stop.
+ */
+interface Props {
+  class?: string;
+  live?: boolean;
+}
+const { class: cls, live = false } = Astro.props;
+
+const STAGE = { w: 1054, h: 750, cx: 527, cy: 356, rx: 272, ry: 272 * 0.55317 };
+const RING = { w: 663, h: 385, ax: 331.49, ay: 192.93, span: 640 };
+const s = (2 * STAGE.rx) / RING.span;
+const pc = (v: number, of: number) => `${Math.round((v / of) * 100000) / 1000}%`;
+// the four stops, clockwise on the screen from the left: left, back, right, front
+const stops = [Math.PI, -Math.PI / 2, 0, Math.PI / 2].map((a) => [STAGE.cx + STAGE.rx * Math.cos(a), STAGE.cy + STAGE.ry * Math.sin(a)]);
+// the sphere (110 stage px) standing on the ring at the first stop (its foot on the band's top, 4 px up)
+const D = 110;
+const [bx, by] = stops[0];
+---
+<figure class:list={['hwr', cls]} aria-hidden="true" data-hwr data-live={live ? '' : undefined}>
+  <img class="hwr-platform" src="/media/exec/base/empty-1054w.webp" srcset="/media/exec/base/empty-1054w.webp 1054w, /media/exec/base/empty-2108w.webp 2108w" sizes="(max-width: 1079.98px) 86vw, 44vw" width="1054" height="750" alt="" loading="lazy" decoding="async" />
+  <img
+    class="hwr-ring"
+    src="/media/objects/kit/part-ring-1x.webp"
+    srcset="/media/objects/kit/part-ring-1x.webp 663w, /media/objects/kit/part-ring-2x.webp 1326w"
+    sizes="(max-width: 1079.98px) 44vw, 23vw"
+    style={`left:${pc(STAGE.cx - RING.ax * s, STAGE.w)};top:${pc(STAGE.cy - RING.ay * s, STAGE.h)};width:${pc(RING.w * s, STAGE.w)}`}
+    width={RING.w}
+    height={RING.h}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+  <svg class="hwr-marks" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}>
+    {stops.map(([x, y], i) => (
+      <g class:list={['hwr-stop', { 'is-on': i === 0 }]} data-hwr-stop={i}>
+        <circle cx={x} cy={y} r="10" />
+        <circle class="hwr-stop-core" cx={x} cy={y} r="5" />
+      </g>
+    ))}
+  </svg>
+  {stops.map(([x, y], i) => (
+    <span class="mono hwr-num" style={`left:${pc(x, STAGE.w)};top:${pc(y, STAGE.h)}`} data-at={['left', 'back', 'right', 'front'][i]}>{i + 1}</span>
+  ))}
+  <i class="hwr-shadow" style={`left:${pc(bx, STAGE.w)};top:${pc(by, STAGE.h)}`} data-hwr-shadow></i>
+  <i class="hwr-ball" style={`left:${pc(bx, STAGE.w)};top:${pc(by - 4, STAGE.h)};width:${pc(D, STAGE.w)}`} data-hwr-ball><img src="/media/hero/sphere-160w.webp" srcset="/media/hero/sphere-160w.webp 160w, /media/hero/sphere-280w.webp 280w" sizes="64px" width="160" height="160" alt="" /></i>
+</figure>

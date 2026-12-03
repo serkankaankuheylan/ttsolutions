@@ -1,0 +1,43 @@
+---
+/**
+ * Current Openings (TASARIM.md §15): a board, like a station's split-flap sign, light letters on a dark ground. Its
+ * column heads stand ready (role, location, type) and today it carries one row: “No current openings right now.”
+ * As the page opens its letters turn until each settles on its own (scripts/pages/careers.ts); with reduced motion,
+ * or without script, they stand at once. When roles come the board fills, the same structure. Under it the
+ * inventory's paragraph and two links: the spontaneous application (the contact form, its career reason chosen) and
+ * the services. Phones: one column, the heads small labels inside the row.
+ */
+import Arrow from '../Arrow.astro';
+import { careers } from '../../data/careers';
+
+const b = careers.board;
+// a word's letters stay together: a narrow board breaks the line between words, never inside one
+const words = b.empty.toUpperCase().split(' ').map((w) => [...w]);
+---
+<section class="cr-board-sec surface-night" data-surface="night" aria-labelledby="cr-board-title" data-cr-board>
+  <div class="container">
+    <h2 class="cr-board-title mono" id="cr-board-title">{b.title}</h2>
+    <div class="board" role="table" aria-labelledby="cr-board-title">
+      <div class="board-heads mono" role="row">
+        {b.heads.map((h) => <span role="columnheader">{h}</span>)}
+      </div>
+      <div class="board-row" role="row">
+        <p class="board-empty" role="cell" aria-colspan="3">
+          <span class="sr-only">{b.empty}</span>
+          <span class="flaps mono" aria-hidden="true" data-flaps>
+            {words.map((w) => (
+              <span class="flap-word">{w.map((c) => <span class="flap" data-flap={c}>{c}</span>)}</span>
+            ))}
+          </span>
+        </p>
+      </div>
+    </div>
+    <div class="cr-board-after">
+      <p class="cr-board-text">{b.text}</p>
+      <div class="cr-board-links">
+        <a class="btn btn-primary" href={b.apply.href}><span>{b.apply.label}</span><Arrow /></a>
+        <a class="link-arrow" href={b.explore.href}><span>{b.explore.label}</span><Arrow /></a>
+      </div>
+    </div>
+  </div>
+</section>

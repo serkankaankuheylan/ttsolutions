@@ -1,0 +1,23 @@
+---
+/**
+ * Glass document (cam belge, TASARIM.md §3.4, §7.6): the body of TT's documents on the site. A sheet of frosted
+ * glass with its name in the system voice on top (and, to the right, what identifies it: a week, a date); rows
+ * divided by fine lines in the slot (.doc-row, .doc-stats, .doc-sections in styles/components.css).
+ */
+import '../styles/components.css';
+
+interface Props {
+  name: string;
+  meta?: string;
+  class?: string;
+  labelledby?: string;
+}
+const { name, meta, class: cls } = Astro.props;
+---
+<article class:list={['glass-doc', cls]} aria-label={name} data-glass-doc>
+  <header class="doc-head">
+    <p class="mono doc-name">{name}</p>
+    {meta && <p class="mono doc-meta">{meta}</p>}
+  </header>
+  <slot />
+</article>

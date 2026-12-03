@@ -1,0 +1,82 @@
+---
+/**
+ * An Insights record (TASARIM.md §14.5): a reading page. Dusk; the body a step larger, its lines generous, the
+ * contrast high; one text column in the middle. On wide screens, left of it, a narrow note that stays in place as the
+ * page scrolls: kind, date, reading time, copy the link; right of it the contents, made of the record's headings, the
+ * one being read lit; the header's progress line carries the reading (its stops are the headings). At the top the
+ * title, the sentence, the cover. The record's building blocks are styled where they stand (styles/insights.css
+ * `.post-body`): summary box, numbered headings, check list, copyable template, field note, quote, table, figure.
+ * At its end: the service it belongs to, the author [Yer tutucu: only if given], the previous and next records, the
+ * thirty-minute call. Motion: almost none: the cover comes clear of its dot texture once, a template block is written
+ * once as it arrives (scripts/pages/article.ts). Phones: one column; the contents an “On this page” pill under the
+ * title, the note under it.
+ */
+import Arrow from '../Arrow.astro';
+import Closing from '../Closing.astro';
+import Cover from './Cover.astro';
+import { insights } from '../../data/insights';
+import { services } from '../../data/site';
+import { pages } from '../../data/pages';
+import { fmtDate, postUi, type Post } from '../../data/posts';
+
+interface Props {
+  post: Post;
+  prev?: Post;
+  next?: Post;
+}
+const { post, prev, next } = Astro.props;
+const { Content } = post;
+const kind = insights.types.find((t) => t.key === post.type)?.name ?? post.type;
+const svc = post.service ? services.find((s) => s.href === `/services/${post.service}`) : undefined;
+const toc = post.headings.filter((h) => h.depth === 2);
+---
+<article class="post surface-day" data-surface="day" aria-labelledby="post-title" data-article>
+  <header class="container post-head">
+    <p class="post-kind mono">{kind}</p>
+    <h1 class="post-title" id="post-title">{post.title}</h1>
+    <p class="post-lead">{post.lead}</p>
+    <div class="post-cover" data-post-cover><Cover type={post.type} title={post.title} /></div>
+  </header>
+  <div class="container post-grid">
+    <aside class="post-note-col">
+      <ul class="post-facts mono" role="list">
+        <li>{kind}</li>
+        <li><time datetime={post.date}>{fmtDate(post.date)}</time></li>
+        <li>{postUi.minutes(post.minutes)}</li>
+      </ul>
+      <button type="button" class="post-copy mono" data-post-copy data-done={postUi.copied}><span>{postUi.copyLink}</span></button>
+    </aside>
+    <div class="post-body" data-post-body data-copy={postUi.copy}>
+      <Content />
+    </div>
+    {toc.length > 0 && (
+      <nav class="post-toc" aria-label={postUi.contents}>
+        <details class="post-toc-d" open data-post-toc>
+          <summary class="post-toc-sum mono">{postUi.contents}</summary>
+          <ol class="post-toc-list" role="list">
+            {toc.map((h) => <li><a href={`#${h.slug}`} data-toc-link>{h.text}</a></li>)}
+          </ol>
+        </details>
+      </nav>
+    )}
+  </div>
+  <footer class="container post-end">
+    {svc && (
+      <a class="plate post-svc" href={svc.href}>
+        <span class="post-svc-code mono">{svc.code}</span>
+        <span class="post-svc-name">{svc.name}</span>
+        <Arrow />
+      </a>
+    )}
+    {post.author && (
+      <p class="post-author"><span class="post-author-name">{post.author.name}</span> <span class="post-author-title">{post.author.title}</span></p>
+    )}
+    {(prev || next) && (
+      <nav class="post-pn">
+        {prev ? <a class="post-pn-link" href={`/blog/${prev.slug}`}><span class="mono">{postUi.prev}</span><span class="post-pn-title">{prev.title}</span></a> : <span></span>}
+        {next && <a class="post-pn-link post-pn-next" href={`/blog/${next.slug}`}><span class="mono">{postUi.next}</span><span class="post-pn-title">{next.title}</span></a>}
+      </nav>
+    )}
+  </footer>
+</article>
+<Closing closing={pages.home.closing} id="post-call" />

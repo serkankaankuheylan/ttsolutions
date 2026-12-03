@@ -1,0 +1,26 @@
+---
+/**
+ * The proof band (TASARIM.md §10.1): a narrow band between What We Do and What You Get. One sentence from the
+ * testimonial most related to the service (§10.2), in the heading's voice, and under it who said it. Still.
+ */
+import type { ServicePage } from '../../data/services';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const p = page.proof;
+---
+<section class="svc-proof surface-night" data-surface="night" aria-label="What Our Clients Say">
+  <div class="container">
+    <figure class="svc-proof-fig">
+      <blockquote class="svc-quote"><p>{p.quote}</p></blockquote>
+      <figcaption class="svc-who-said">
+        {p.context && <p class="svc-said-context">{p.context}</p>}
+        {p.attribution && <p class="svc-said-name">{p.attribution}</p>}
+        {p.org && <p class="svc-said-role">{p.org}</p>}
+        {p.tag && <p class="svc-said-tag mono"><i aria-hidden="true"></i>{p.tag}</p>}
+      </figcaption>
+    </figure>
+  </div>
+</section>

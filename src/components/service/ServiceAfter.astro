@@ -1,0 +1,37 @@
+---
+/**
+ * Under a service page's closing call (TASARIM.md §10.1): two small things. Links to the two services most often
+ * taken with this one (§10.2, from the inventory's cross references; TASLAK), and the way to the previous and the
+ * next service. Night, quiet: text links with their codes.
+ */
+import Arrow from '../Arrow.astro';
+import type { ServicePage } from '../../data/services';
+import { services } from '../../data/site';
+import { afterUi } from '../../data/service-ui';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const idx = (o: string) => Number(o.slice(1)) - 1;
+const i = idx(page.object);
+const prev = services[(i + services.length - 1) % services.length];
+const next = services[(i + 1) % services.length];
+const often = page.often.map((o) => services[idx(o)]);
+---
+<nav class="svc-after surface-night" data-surface="night" aria-label={afterUi.often}>
+  <div class="container svc-after-grid">
+    <div class="after-often">
+      <p class="after-label mono">{afterUi.often}</p>
+      <ul class="after-list" role="list">
+        {often.map((s) => (
+          <li><a class="after-link" href={s.href}><span class="after-code mono">{s.code}</span><span>{s.name}</span><Arrow /></a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="after-step">
+      <a class="after-link after-prev" href={prev.href} rel="prev"><span class="after-label mono">{afterUi.prev}</span><span><span class="after-code mono">{prev.code}</span>{prev.short}</span></a>
+      <a class="after-link after-next" href={next.href} rel="next"><span class="after-label mono">{afterUi.next}</span><span><span class="after-code mono">{next.code}</span>{next.short}</span></a>
+    </div>
+  </div>
+</nav>

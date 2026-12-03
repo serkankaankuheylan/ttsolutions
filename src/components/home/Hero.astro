@@ -1,0 +1,114 @@
+---
+import Arrow from '../Arrow.astro';
+import { hero, company } from '../../data/site';
+import { buildStructure, SLAB } from '../../data/structure';
+
+const S = buildStructure();
+const { view: V, px, py, pw, ph } = S;
+const f = (n: number) => +n.toFixed(3);
+const slabSrc = '/media/hero/platform-760w.webp';
+const slabSet = '/media/hero/platform-480w.webp 480w, /media/hero/platform-760w.webp 760w, /media/hero/platform-974w.webp 974w';
+const words = company.tagline;
+---
+<section class="hero surface-night" data-surface="night" data-hero aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-sky"></div>
+    <div class="hero-horizon" data-horizon><div class="hero-horizon-inner" data-horizon-inner></div></div>
+    <div class="hero-floor"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy" data-hero-copy>
+      {/* construction guides: drawn once while the hero assembles, then left as a whisper */}
+      <span class="guide guide-v" aria-hidden="true" data-guide="v"></span>
+      <div class="hero-title-wrap">
+        <h1 class="hero-title" id="hero-title" data-hero-title>
+          {hero.titleLines.map((line, i) => <span class={`hero-line hero-line-${i + 1}`}>{line}</span>)}
+        </h1>
+        <span class="guide guide-h" aria-hidden="true" data-guide="h"></span>
+      </div>
+      <p class="hero-lead" data-hero-lead>{hero.lead}</p>
+      <div class="hero-actions" data-hero-actions>
+        <a class="btn btn-primary" href={hero.primary.href}><span>{hero.primary.label}</span><Arrow /></a>
+        <a class="btn btn-ghost" href={hero.secondary.href}><span>{hero.secondary.label}</span></a>
+      </div>
+    </div>
+
+    <figure class="hero-structure" data-structure aria-label="Strategy • Delivery • Execution">
+      <div class="st-stage" style={`aspect-ratio:${f(V.W)}/${f(V.H)};--ar:${f(V.W / V.H)}`} data-stage>
+        <div class="st-float" data-float>
+          {S.slabs.map((s, k) => (
+            <>
+              <img
+                class={`st-slab st-slab-${k + 1}`}
+                src={slabSrc}
+                srcset={slabSet}
+                sizes="(max-width: 760px) 70vw, 30vw"
+                width={SLAB.w}
+                height={SLAB.h}
+                alt=""
+                decoding="async"
+                fetchpriority={k === 0 ? 'high' : undefined}
+                data-slab={k}
+                style={`left:${f(px(s.x))}%;top:${f(py(s.y))}%;width:${f(pw(SLAB.w))}%;z-index:${k * 3 + 1}`}
+              />
+              {k < 2 && (
+                <>
+                  <span
+                    class="st-socket"
+                    data-socket={k}
+                    style={`left:${f(px(S.rails[k].x - 70))}%;top:${f(py(S.rails[k].yBase - 22))}%;width:${f(pw(140))}%;height:${f(ph(44))}%;z-index:${k * 3 + 2}`}
+                  ></span>
+                  <span
+                    class="st-rail"
+                    data-rail={k}
+                    style={`left:${f(px(S.rails[k].x - S.railW / 2))}%;top:${f(py(S.rails[k].yTop))}%;width:${f(pw(S.railW))}%;height:${f(ph(S.rails[k].yBase - S.rails[k].yTop))}%;z-index:${k * 3 + 2}`}
+                  ><i class="st-pulse"></i></span>
+                </>
+              )}
+            </>
+          ))}
+          <span
+            class="st-contact"
+            style={`left:${f(px(S.sphere.contact[0] - S.sphere.d * 0.39))}%;top:${f(py(S.sphere.contact[1] - S.sphere.d * 0.1))}%;width:${f(pw(S.sphere.d * 0.78))}%;height:${f(ph(S.sphere.d * 0.2))}%;z-index:8`}
+            data-contact
+          ></span>
+          <div
+            class="st-sphere"
+            data-sphere
+            style={`left:${f(px(S.sphere.cx - S.sphere.box / 2))}%;top:${f(py(S.sphere.cy - S.sphere.box / 2))}%;width:${f(pw(S.sphere.box))}%;z-index:9`}
+          >
+            <img src="/media/hero/sphere-280w.webp" srcset="/media/hero/sphere-160w.webp 160w, /media/hero/sphere-280w.webp 280w, /media/hero/sphere-512w.webp 512w" sizes="(max-width: 760px) 20vw, 10vw" width="745" height="745" alt="" decoding="async" />
+            <span class="st-sphere-glint"></span>
+          </div>
+        </div>
+
+        <svg class="st-wire" viewBox={`${f(V.minX)} ${f(V.minY)} ${f(V.W)} ${f(V.H)}`} aria-hidden="true" data-wire>
+          {S.slabs.map((s) => (
+            <g class="st-wire-slab" data-wire-slab={s.k}>
+              {s.edges.map(([a, b]) => (
+                <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} pathLength="1" />
+              ))}
+              {s.corners.map((c) => <circle cx={f(c[0])} cy={f(c[1])} r="5" />)}
+            </g>
+          ))}
+          {S.slabs.map((s) => (
+            <g class="st-leader" data-leader={s.k}>
+              <line x1={f(s.anchor[0] - S.labelGap)} y1={f(s.anchor[1])} x2={f(s.anchor[0] - 10)} y2={f(s.anchor[1])} pathLength="1" />
+              <circle cx={f(s.anchor[0])} cy={f(s.anchor[1])} r="4.5" />
+            </g>
+          ))}
+        </svg>
+
+        <ol class="st-labels">
+          {S.slabs.map((s, k) => (
+            <li class="mono st-label" data-label={k} style={`right:${f(100 - px(s.anchor[0] - S.labelGap - 14))}%;top:${f(py(s.anchor[1]))}%`}>
+              {words[k]}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+---
+/**
+ * Why work with TT Solutions? (TASARIM.md §15): the four reasons not as four cards but as one plate cut into four by
+ * two lit lines. The pane pointed at (or focused, or tapped) gets room: the two lines slide away from it, it widens
+ * and its sentence opens; the other three narrow and recede (CSS: the lines and the grid share --cx and --ry;
+ * scripts/pages/careers.ts chooses). The first pane open to begin with. Phones: four rows, one under the other, every
+ * sentence shown.
+ */
+import SectionHead from '../SectionHead.astro';
+import { careers } from '../../data/careers';
+
+const w = careers.why;
+const at = ['tl', 'tr', 'bl', 'br'];
+---
+<section class="cr-why surface-day" data-surface="day" aria-labelledby="cr-why-title" data-cr-why>
+  <div class="container">
+    <SectionHead title={w.title} id="cr-why-title" lead={w.lead} />
+    <div class="quad" data-quad>
+      {w.items.map((it, i) => (
+        <button type="button" class={`quad-pane quad-${at[i]}`} aria-expanded="false" aria-controls={`quad-t${i + 1}`} data-quad-pane={at[i]}>
+          <span class="quad-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="quad-name">{it.name}</span>
+          <span class="quad-text" id={`quad-t${i + 1}`}>{it.text}</span>
+        </button>
+      ))}
+      <i class="quad-v" aria-hidden="true"></i>
+      <i class="quad-h" aria-hidden="true"></i>
+    </div>
+  </div>
+</section>

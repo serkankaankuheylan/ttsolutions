@@ -1,0 +1,93 @@
+---
+/**
+ * A service page (TASARIM.md §10): the one template, the six services (data/services.ts). In the inventory's order:
+ * what, for whom, how, what you get, the process, the formats, the questions, the call. What makes each page its
+ * own: the service's object, its signature and its tone of light (§10.2).
+ *
+ * Surfaces: the hero at night; a horizon up to dusk for About and Who; a seam down to night for What We Do and the
+ * proof band; a horizon up to dusk for the deck; a seam down to night for How We Work and the formats; a horizon up
+ * to dusk for the FAQ; a seam down to night for the closing call, which ends in the hero's light.
+ */
+import Base from '../../layouts/Base.astro';
+import SectionIndex from '../../components/SectionIndex.astro';
+import SurfaceBand from '../../components/SurfaceBand.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import ServiceHero from '../../components/service/ServiceHero.astro';
+import ServiceAbout from '../../components/service/ServiceAbout.astro';
+import ServiceWho from '../../components/service/ServiceWho.astro';
+import ServiceWhat from '../../components/service/ServiceWhat.astro';
+import ServiceProof from '../../components/service/ServiceProof.astro';
+import ServiceDeck from '../../components/service/ServiceDeck.astro';
+import ServiceMethod from '../../components/service/ServiceMethod.astro';
+import ServiceAfter from '../../components/service/ServiceAfter.astro';
+import StickyCall from '../../components/service/StickyCall.astro';
+import { servicePages, consultHref, type ServicePage } from '../../data/services';
+import { pages, type PageMeta } from '../../data/pages';
+import { faq } from '../../data/faq';
+import { services } from '../../data/site';
+import '../../styles/service.css';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: ServicePage };
+const id = `service-${page.slug}` as keyof typeof pages;
+const meta: PageMeta = pages[id];
+const name = services[Number(page.object.slice(1)) - 1].name;
+const call = consultHref(page.slug);
+const closing = { ...meta.closing!, action: { ...meta.closing!.action, href: call } };
+const sections = [
+  { id: 'about', label: 'About' },
+  { id: 'who', label: 'Who' },
+  { id: 'what', label: 'What we do' },
+  { id: 'deliverables', label: 'What you get' },
+  { id: 'how', label: 'How' },
+  { id: 'engagement', label: 'Options' },
+  { id: 'faq', label: 'FAQ' },
+];
+// the closing's picture: the object's complete still cut to the scene's own 1050:747 (scripts/make-object-scenes.py)
+const still = `/media/objects/${page.object}-scene`;
+---
+<Base page={id}>
+  <div class:list={['svc', `svc-${page.object}`]} data-svc={page.object}>
+    <SectionIndex name={page.short} sections={sections} />
+    <ServiceHero page={page} name={name} />
+    <SurfaceBand kind="horizon" />
+    <ServiceAbout page={page} />
+    <ServiceWho page={page} />
+    <SurfaceBand kind="seam" />
+    <ServiceWhat page={page} />
+    <ServiceProof page={page} />
+    <SurfaceBand kind="horizon" />
+    <ServiceDeck page={page} />
+    <SurfaceBand kind="seam" />
+    <ServiceMethod how={page.how} engagement={page.engagement} />
+    <SurfaceBand kind="horizon" />
+    <Faq id="faq" items={faq[page.faq]} surface="day" />
+    <SurfaceBand kind="seam" />
+    <div id="cta" class="svc-cta">
+    <Closing closing={closing} id="cta-call">
+      <img
+        slot="scene"
+        class="closing-img svc-closing-img"
+        src={`${still}-1050w.webp`}
+        srcset={`${still}-560w.webp 560w, ${still}-1050w.webp 1050w, ${still}-2100w.webp 2100w`}
+        sizes="(max-width: 1079.98px) min(92vw, 620px), min(49.2vw, 760px)"
+        width="1050"
+        height="747"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        data-closing-img
+      />
+    </Closing>
+    </div>
+    <ServiceAfter page={page} />
+    <StickyCall href={call} />
+  </div>
+</Base>
+<script>
+  import '../../scripts/pages/service';
+</script>

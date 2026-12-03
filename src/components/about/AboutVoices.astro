@@ -1,0 +1,42 @@
+---
+/**
+ * The rest of About (TASARIM.md §12.8): the five testimonials as a short register, one row each: its highlighted
+ * sentence (the home page's choice, data/site.ts `clientsSay`), the person and the context tag; a row opens to the
+ * whole testimonial (a <details>: it opens without script too). Under it the band to the Careers page.
+ */
+import SectionHead from '../SectionHead.astro';
+import Arrow from '../Arrow.astro';
+import { about } from '../../data/about';
+import { clientsSay } from '../../data/site';
+
+const k = about.careers;
+---
+<section class="ab-voices surface-day" data-surface="day" aria-labelledby="voices-title" data-ab-voices>
+  <div class="container">
+    <SectionHead title={clientsSay.title} id="voices-title" lead={clientsSay.lead} />
+    <ul class="voices" role="list">
+      {clientsSay.items.map((v) => (
+        <li class="voice">
+          <details class="voice-d">
+            <summary class="voice-row">
+              <span class="voice-hl">“{v.highlight}”</span>
+              <span class="voice-who">{v.attribution}</span>
+              <span class="voice-tag mono">{v.tag}</span>
+              <i class="voice-mark" aria-hidden="true"></i>
+            </summary>
+            <blockquote class="voice-full">
+              <p>{v.quote}</p>
+              <footer class="voice-foot"><span>{v.attribution}</span> <span class="voice-org">{v.org}</span></footer>
+            </blockquote>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <p class="voices-note">{clientsSay.note}</p>
+    <div class="ab-careers">
+      <h2 class="careers-title">{k.title}</h2>
+      <p class="careers-text">{k.text}</p>
+      <a class="link-arrow careers-link" href={k.link.href}><span>{k.link.label}</span><Arrow /></a>
+    </div>
+  </div>
+</section>

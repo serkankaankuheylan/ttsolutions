@@ -1,0 +1,437 @@
+/* ==========================================================================
+   What You Get with TT (TASARIM.md §8.6): components/home/WhatYouGet.astro,
+   scripts/sections/what-you-get.ts. Night; the glass report and its notes.
+   ========================================================================== */
+
+.wyg {
+  position: relative;
+  padding-top: clamp(72px, 12vh, 168px);
+  padding-bottom: clamp(88px, 13vh, 176px);
+  overflow-x: clip; /* the report's glow never widens the page */
+}
+
+/* --- the heading: as the other sections' ----------------------------------------------------------------- */
+
+.wyg-head {
+  max-width: 46rem;
+}
+
+.wyg-title {
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.wyg-lead {
+  margin-top: clamp(18px, 2.6vh, 28px);
+  max-width: 36em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+.wyg-stage {
+  position: relative;
+  margin-top: clamp(48px, 8vh, 104px);
+}
+
+/* --- the report ------------------------------------------------------------------------------------------- */
+
+.wyg-doc-wrap {
+  position: relative;
+  isolation: isolate;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* its own light: a faint glow behind it, nothing else on the stage */
+.wyg-doc-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -24% -34%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(27 95 217 / 0.15), rgb(44 229 213 / 0.045) 55%, transparent);
+  pointer-events: none;
+}
+
+.wyg-doc {
+  transition: box-shadow 400ms var(--ease-out);
+}
+
+/* the glass's answer to the pointer: its sheen slides (the plate turns a degree or two: the script) */
+.wyg-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(44% 36% at var(--sx, 30%) var(--sy, 16%), rgb(255 255 255 / 0.075), transparent 72%);
+  mix-blend-mode: screen;
+}
+
+/* where the hairline of “Documentation that remains” touches the glass (placed and read by the script) */
+.wyg-edge {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* a note's place, lit; the rest of the report steps back */
+.wyg-doc [data-print],
+.wyg-doc [data-anchor] {
+  transition: opacity 320ms var(--ease-out), background-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out), color 320ms var(--ease-out);
+}
+
+.wyg-doc .is-lit {
+  color: var(--fg);
+  background-color: rgb(44 229 213 / 0.08);
+  box-shadow: 0 0 0 6px rgb(44 229 213 / 0.08);
+}
+
+.wyg-doc.is-focus [data-print]:not(.is-lit, .is-lit *):not(:has(.is-lit)) {
+  opacity: 0.5;
+}
+
+.wyg-doc.is-lit-doc {
+  box-shadow:
+    inset 0 1px 0 rgb(214 250 246 / 0.3),
+    inset 0 0 0 1px rgb(115 236 225 / 0.42),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+
+/* the keys in one column, as wide as the longest (“Next milestone”) */
+.wyg-doc .doc-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.wyg-doc .doc-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.wyg-doc .doc-row > dt {
+  min-width: 0;
+}
+
+/* the rules under the states and between the sections: printed with them (none stands before its lines) */
+.wyg-doc .doc-stats,
+.wyg-doc .doc-section:not(:last-child) {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+.wyg-doc .doc-stats::after,
+.wyg-doc .doc-section:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--doc-line);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--rule, 1));
+}
+
+/* the marks the printing sets: a check where the work is done, the risk's amber dot, the states' dots */
+.wyg-doc .doc-items[data-mark='done'] li::before {
+  transform: rotate(-45deg) scale(var(--chk, 1));
+}
+
+.wyg-doc .doc-items[data-mark='risk'] li::before,
+.wyg-doc .status::before {
+  transform: scale(var(--chk, 1));
+}
+
+/* a number where a note is tied (phones and tablets, and without script) */
+.wyg-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  vertical-align: 0.06em;
+  border-radius: 50%;
+  font: 500 0.6875rem/1 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0;
+  color: var(--night-900);
+  background: rgb(115 236 225 / 0.5);
+  transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+
+/* a thumb's room */
+.wyg-mark::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.wyg-mark.is-on {
+  background: var(--aqua-300);
+  box-shadow: 0 0 0 4px rgb(44 229 213 / 0.16), 0 0 14px rgb(44 229 213 / 0.5);
+}
+
+.wyg-mark-doc {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  margin: 0;
+}
+
+/* --- the notes --------------------------------------------------------------------------------------------- */
+
+.wyg-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wyg-note-btn {
+  display: block;
+  width: 100%;
+  text-align: inherit;
+  cursor: default;
+  outline-offset: 6px;
+}
+
+/* a note that takes the keyboard's focus is seen at once, even before the report has printed it */
+.wyg-note:focus-within {
+  opacity: 1 !important;
+}
+
+.wyg-note-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(1.06rem, 0.9rem + 0.3vw, 1.3rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.wyg-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-style: normal;
+  letter-spacing: 0;
+  color: var(--night-900);
+  background: rgb(115 236 225 / 0.5);
+  transform: translateY(-1px);
+}
+
+.wyg-note-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+/* the hairlines from the report out to the notes (wide, with script): as the hero's labels */
+.wyg-lines {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wyg-lines path {
+  fill: none;
+  stroke: rgb(214 236 244 / 0.34);
+  stroke-width: 1;
+  transition: stroke 300ms var(--ease-out);
+}
+
+.wyg-lines circle {
+  fill: var(--aqua-300);
+  transition: filter 300ms var(--ease-out);
+}
+
+.wyg-lines .is-on path {
+  stroke: var(--aqua-300);
+}
+
+.wyg-lines .is-on circle {
+  filter: drop-shadow(0 0 4px rgb(44 229 213 / 0.85));
+}
+
+/* =========================================================================================================
+   Wide (1280 px and up): three notes on each side of the report, the report slightly turned
+   ========================================================================================================= */
+
+@media (min-width: 1280px) {
+  .wyg-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(500px, 40vw, 720px)) minmax(0, 1fr);
+    column-gap: clamp(64px, 5.6vw, 120px);
+  }
+
+  .wyg-doc-wrap {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
+    margin: 0;
+    perspective: 1800px;
+  }
+
+  /* an exhibit: turned a little (the script adds the pointer's degree or two) */
+  .wyg-doc {
+    transform: rotateX(calc(1.6deg + var(--rx, 0deg))) rotateY(calc(-2.4deg + var(--ry, 0deg)));
+  }
+
+  /* with script: each note at the height of its place, its hairline drawn to it */
+  html.js .wyg-lines {
+    display: block;
+  }
+
+  html.js .wyg-notes {
+    position: absolute;
+    inset: 0;
+  }
+
+  html.js .wyg-note {
+    position: absolute;
+  }
+
+  html.js .wyg-note[data-side='left'] {
+    text-align: right;
+  }
+
+  html.js .wyg-note[data-side='left'] .wyg-note-title {
+    justify-content: flex-end;
+  }
+
+  html.js .wyg-num,
+  html.js .wyg-mark {
+    display: none;
+  }
+
+  /* without script: three on each side, numbered as the marks on the report */
+  html:not(.js) .wyg-notes {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: repeat(3, auto);
+    align-content: space-between;
+    padding: 4% 0;
+  }
+
+  html:not(.js) .wyg-note {
+    grid-row: var(--row);
+    max-width: 19em;
+  }
+
+  html:not(.js) .wyg-note[data-side='left'] {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  html:not(.js) .wyg-note[data-side='right'] {
+    grid-column: 3;
+    justify-self: start;
+  }
+}
+
+/* =========================================================================================================
+   Narrow (under 1280 px): the report flat at the screen's width, six numbered marks on it; the note of the lit
+   mark under it (with script, it keeps to the screen's foot while the report goes by)
+   ========================================================================================================= */
+
+@media (max-width: 1279.98px) {
+  .wyg-notes {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+    margin: 28px auto 0;
+  }
+
+  html.js .wyg-notes {
+    position: sticky;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 2;
+    display: block;
+    min-height: var(--wyg-note-h, 0px);
+    margin-top: 20px;
+    padding: 16px 18px 18px;
+    background: rgb(6 20 33 / 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgb(214 250 246 / 0.16), inset 0 0 0 1px rgb(190 236 240 / 0.08);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
+  }
+
+  html.js .wyg-notes.has-note {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-duration: 460ms;
+  }
+
+  /* the others stay with assistive technology, out of sight */
+  html.js .wyg-note:not(.is-on) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html.js .wyg-notes.is-measuring .wyg-note:not(.is-on) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  html.js .wyg-note.is-on {
+    animation: wyg-note-in 440ms var(--ease-out) both;
+  }
+
+  .wyg-mark {
+    cursor: pointer;
+  }
+}
+
+@keyframes wyg-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1279.98px) {
+  html:not(.js) .wyg-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+}

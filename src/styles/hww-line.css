@@ -1,0 +1,863 @@
+/* ==========================================================================
+   How We Work, the hero and the four phases (TASARIM.md §11.1–11.2):
+   components/hww/HwwLine.astro, scripts/hww/line.ts. One two-lane line.
+   ========================================================================== */
+
+.hwl {
+  /* one measure for the line's material: the sphere's diameter. It grows with the screen and goes on growing on very
+     wide ones (§17); the lanes, their gap, the rail, the dots, the stops, the crossing and the beats are drawn from it */
+  --u: clamp(64px, 4.6vw + 22px, 150px);
+  /* (never under 100 px on wide screens: the lanes' names stand centred over them, side by side) */
+  --gap: max(calc(var(--u) * 1.2), 100px);
+  /* the lanes, from the content's left edge: the names' column, TT's rail, the client's lane, the text */
+  --names: 40%;
+  --lanes: calc(var(--u) * 0.5 + 28px + var(--gap) + var(--u) * 0.5 + 28px);
+  --tt: calc(var(--names) + var(--u) * 0.5 + 28px);
+  --you: calc(var(--tt) + var(--gap));
+  --body: calc(var(--names) + var(--lanes));
+  /* the crossing: across the gap at the logo's cut (45.6°: rise over run 1.0212), and its length */
+  --cross-dy: calc(var(--gap) * 1.0212);
+  --cross-len: calc(var(--gap) * 1.4293);
+  /* TT's rail, in section: a glass channel (its two edges lit) with a light in its core, in a faint halo. Every piece
+     of the rail is this one profile across its width, so its pieces meet without a seam */
+  --rail-w: calc(var(--u) * 0.38);
+  --rail-b: calc(var(--u) * 0.15);
+  --rail-c: max(2px, calc(var(--u) * 0.032));
+  --rail: transparent 0%,
+    rgb(44 229 213 / 0.035) calc(50% - var(--rail-b) * 0.5 - (var(--rail-w) - var(--rail-b)) * 0.28),
+    rgb(44 229 213 / 0.1) calc(50% - var(--rail-b) * 0.5 - 1px),
+    rgb(160 242 235 / 0.62) calc(50% - var(--rail-b) * 0.5),
+    rgb(44 229 213 / 0.15) calc(50% - var(--rail-b) * 0.5 + 1.5px),
+    rgb(44 229 213 / 0.24) calc(50% - var(--rail-c) * 1.4),
+    rgb(228 254 251 / 0.97) calc(50% - var(--rail-c) * 0.5),
+    rgb(228 254 251 / 0.97) calc(50% + var(--rail-c) * 0.5),
+    rgb(44 229 213 / 0.24) calc(50% + var(--rail-c) * 1.4),
+    rgb(44 229 213 / 0.15) calc(50% + var(--rail-b) * 0.5 - 1.5px),
+    rgb(160 242 235 / 0.62) calc(50% + var(--rail-b) * 0.5),
+    rgb(44 229 213 / 0.1) calc(50% + var(--rail-b) * 0.5 + 1px),
+    rgb(44 229 213 / 0.035) calc(50% + var(--rail-b) * 0.5 + (var(--rail-w) - var(--rail-b)) * 0.28),
+    transparent 100%;
+  /* the client's lane: dots, each apart */
+  --dot: max(3px, calc(var(--u) * 0.075));
+  --dot-p: calc(var(--u) * 0.28);
+  /* a node on the line (a phase's stop, where the rail lands) */
+  --node: calc(var(--u) * 0.42);
+  position: relative;
+}
+
+/* --- the lanes' parts (each block draws its own) ---------------------------------------------------------- */
+
+.hwl-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* TT's lane: the lit rail */
+.hwl-seg-tt,
+.hwl-seg-done {
+  width: var(--rail-w);
+  background: linear-gradient(90deg, var(--rail));
+}
+
+.hwl-seg-tt {
+  left: calc(var(--tt) - var(--rail-w) / 2);
+}
+
+/* the client's lane: dots, on one grid down the whole line (the script sets each piece's offset on it) */
+.hwl-seg-you {
+  left: calc(var(--you) - var(--dot) / 2 - 1px);
+  width: calc(var(--dot) + 2px);
+  background: radial-gradient(circle closest-side, rgb(206 224 234 / 0.6) calc(100% - 1.4px), transparent) 50% calc(var(--dot-off, 0px) * -1) / 100% var(--dot-p) repeat-y;
+}
+
+/* the nodes on the line: a ring round the rail, filled once reached */
+.hwl-node {
+  position: absolute;
+  z-index: 2;
+  width: var(--node);
+  height: var(--node);
+  margin: calc(var(--node) / -2) 0 0 calc(var(--node) / -2);
+  border: max(1.5px, calc(var(--u) * 0.022)) solid var(--aqua-300);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 calc(var(--u) * 0.05) rgb(44 229 213 / 0.07), 0 0 calc(var(--u) * 0.24) rgb(44 229 213 / 0.16);
+}
+
+.hwl-node::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--node) * 0.17);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #effffd, var(--aqua-300) 62%);
+  box-shadow: 0 0 calc(var(--u) * 0.16) rgb(44 229 213 / 0.75);
+  transform: scale(var(--fill, 1));
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- hero: the head of the line ---------------------------------------------------------------------------- */
+
+.hwl-hero {
+  /* the horizon: the title stands on it; the line begins on it, beside the title */
+  --horizon: 41%;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: clamp(600px, 86svh, 1000px);
+  background: var(--night-950);
+}
+
+.hwl-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #010913 0%, #020b18 calc(var(--horizon) * 0.45), #04142a calc(var(--horizon) * 0.8), #08213a var(--horizon), #0a1d31 calc(var(--horizon) + 14%), #0b1a2c 100%);
+  pointer-events: none;
+}
+
+.hwl-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  height: 0;
+}
+
+.hwl-horizon i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.5px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 3%, rgb(183 246 239 / 0.07) 18%, rgb(214 250 246 / 0.34) 46%, rgb(183 246 239 / 0.07) 82%, transparent);
+  transform-origin: 0 50%;
+}
+
+.hwl-hero-in {
+  position: relative;
+  min-height: inherit;
+}
+
+/* the title on the horizon (its letters stand on the line), the sentence under it */
+.hwl-copy {
+  position: absolute;
+  inset: 0 var(--gutter);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hwl-title,
+.hwl-lead {
+  position: absolute;
+  left: 0;
+  pointer-events: auto;
+}
+
+.hwl-title {
+  bottom: calc(100% - var(--horizon) - 0.02em);
+  font-size: var(--fs-display);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+  white-space: nowrap;
+  color: #eef5f8;
+}
+
+.hwl-lead {
+  top: calc(var(--horizon) + clamp(22px, 3.2vh, 36px));
+  left: var(--body);
+  max-width: min(26em, calc(100% - var(--body)));
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+/* the head: from the horizon down to the hero's foot (the phases go on from there) */
+.hwl-head {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: var(--horizon);
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* where the rail meets the horizon: a light on the line, and a bright stretch of the horizon round it */
+.hwl-bloom {
+  position: absolute;
+  left: calc(var(--tt) - var(--u) * 4.5);
+  top: calc(var(--u) * -3);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 6);
+  background:
+    radial-gradient(closest-side, rgb(120 232 226 / 0.16), rgb(40 150 190 / 0.07) 42%, transparent 100%),
+    radial-gradient(18% 24% at 50% 50%, rgb(170 248 241 / 0.2), transparent);
+}
+
+.hwl-bloom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 8%, rgb(214 250 246 / 0.3) 32%, rgb(232 254 251 / 0.85) 50%, rgb(214 250 246 / 0.3) 68%, transparent 92%);
+}
+
+/* the lanes' names, over the lanes on the horizon (centred by `translate`, which the opening's tween leaves alone) */
+.hwl-name {
+  position: absolute;
+  bottom: calc(100% + clamp(12px, 1.6vh, 18px));
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.hwl-name-tt {
+  left: var(--tt);
+  color: var(--aqua-200);
+}
+
+.hwl-name-you {
+  left: var(--you);
+  color: var(--fg-2); /* (on the lit sky by the horizon: 4.5:1) */
+}
+
+/* the weekly beat down the rail: a light down its core, from the horizon to the foot, once each tempo */
+.hwl-beat {
+  position: absolute;
+  left: calc(var(--tt) - var(--rail-b) / 2);
+  width: var(--rail-b);
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.hwl-beat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent calc(100% - var(--u) * 1.8), rgb(240 255 253 / 0.98) calc(100% - var(--u) * 0.12), transparent) 50% 0 / var(--rail-c) 100% no-repeat,
+    linear-gradient(180deg, transparent calc(100% - var(--u) * 1.4), rgb(44 229 213 / 0.38) calc(100% - var(--u) * 0.12), transparent);
+  transform: translateY(-100%);
+  animation: hwl-beat var(--tempo) var(--ease-inout) infinite;
+  animation-play-state: paused;
+}
+
+.hwl.is-live-hero .hwl-beat::before {
+  animation-play-state: running;
+}
+
+@keyframes hwl-beat {
+  0% {
+    transform: translateY(-100%);
+  }
+  46%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* its name: the rhythm that beats everywhere on the site, named here */
+.hwl-cadence {
+  position: absolute;
+  top: 46%;
+  right: calc(100% - var(--tt) + var(--rail-w) / 2 + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-3);
+}
+
+.hwl-cadence i {
+  order: 2;
+  display: block;
+  width: 16px;
+  height: 1px;
+  background: rgb(115 236 225 / 0.6);
+}
+
+/* --- the phases ---------------------------------------------------------------------------------------------- */
+
+.hwl-phases {
+  position: relative;
+  padding-bottom: clamp(96px, 14vh, 170px);
+}
+
+/* the lanes go on through the intro (no stop there) */
+.hwl-intro {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  column-gap: var(--lanes);
+  padding: clamp(48px, 8vh, 96px) 0 clamp(24px, 4vh, 48px);
+}
+
+.hwl-intro::before,
+.hwl-intro::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.hwl-intro::before {
+  left: calc(var(--tt) - var(--rail-w) / 2);
+  width: var(--rail-w);
+  background: linear-gradient(90deg, var(--rail));
+}
+
+.hwl-intro::after {
+  left: calc(var(--you) - var(--dot) / 2 - 1px);
+  width: calc(var(--dot) + 2px);
+  background: radial-gradient(circle closest-side, rgb(206 224 234 / 0.6) calc(100% - 1.4px), transparent) 50% calc(var(--dot-off, 0px) * -1) / 100% var(--dot-p) repeat-y;
+}
+
+.hwl-h2 {
+  grid-column: 1;
+  text-align: right;
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.hwl-length {
+  grid-column: 2;
+  align-self: end;
+  max-width: 34em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+.hwl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hwl-phase {
+  --pad: clamp(56px, 9vh, 110px);
+  --word: calc(var(--fs-h3) * 1.5);
+  /* the stop's height in the phase: its padding, the number's line and gap, half the name's first line */
+  --stop-y: calc(var(--pad) + 15.4px + 8px + var(--word) * 0.55);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  column-gap: var(--lanes);
+  padding: var(--pad) 0 calc(var(--pad) * 0.4);
+}
+
+.hwl-ph-name {
+  grid-column: 1;
+  align-self: start; /* (not stretched to the body's height: the stop's height is computed from its rows) */
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 8px;
+  text-align: right;
+  font: inherit;
+}
+
+.hwl-ph-n {
+  color: var(--aqua-300);
+}
+
+.hwl-ph-word {
+  position: relative;
+  display: block;
+  font-size: var(--word);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+/* the stop: on TT's rail, level with the name's first line */
+.hwl-stop {
+  top: 0.55em;
+  left: calc(100% + var(--u) * 0.5 + 28px);
+}
+
+.hwl-ph-body {
+  grid-column: 2;
+  display: grid;
+  gap: clamp(20px, 3vh, 30px);
+  padding-top: 23.4px; /* level with the name: the number's line and gap */
+}
+
+.hwl-ph-text {
+  max-width: 36em;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* the three deliverables: small glass documents, their rows left empty (no invented content) */
+.hwl-docs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hwl-doc {
+  --cut: 10px;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 112px;
+  padding: 14px 16px 16px;
+  background:
+    linear-gradient(158deg, rgb(183 246 239 / 0.09), rgb(183 246 239 / 0.03) 40%, rgb(120 190 214 / 0.04)),
+    rgb(9 28 44 / 0.62);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  box-shadow: inset 0 1px 0 rgb(214 250 246 / 0.16), inset 1px 0 0 rgb(214 250 246 / 0.06);
+}
+
+.hwl-doc-name {
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+.hwl-doc-rows {
+  display: block;
+  height: 40px;
+  background:
+    radial-gradient(circle, rgb(190 236 240 / 0.3) 0 0.9px, transparent 1.2px) 0 3px / 6px 13px repeat;
+  -webkit-mask: linear-gradient(90deg, #000 70%, transparent);
+  mask: linear-gradient(90deg, #000 70%, transparent);
+}
+
+/* --- Execute: the weekly reports, beats crossing from TT's rail to the client's lane ------------------------- */
+
+.hwl-reports {
+  --len: calc(var(--gap) - var(--rail-b) / 2 - var(--dot) / 2 - 14px);
+  position: absolute;
+  left: calc(var(--tt) + var(--rail-b) / 2 + 7px);
+  width: var(--len);
+  top: calc(var(--stop-y) + var(--u) * 0.9);
+  bottom: calc(var(--u) * 0.5);
+  display: grid;
+  align-content: space-evenly;
+  pointer-events: none;
+}
+
+.hwl-reports i {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, rgb(115 236 225 / 0.42) 0 2px, transparent 2px 7px);
+}
+
+/* a report: a short bright capsule, from the rail across to the client's lane */
+.hwl-reports i::after {
+  --pill: calc(var(--u) * 0.18);
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--pill);
+  height: max(3px, calc(var(--u) * 0.05));
+  border-radius: 99px;
+  background: #ecfffd;
+  box-shadow: 0 0 calc(var(--u) * 0.1) rgb(44 229 213 / 0.95), 0 0 calc(var(--u) * 0.26) rgb(44 229 213 / 0.4);
+  opacity: 0;
+  transform: translate(0, -50%);
+  animation: hwl-report var(--tempo) var(--ease-inout) infinite;
+  animation-play-state: paused;
+}
+
+.hwl-reports i:nth-child(2)::after {
+  animation-delay: calc(var(--tempo) / 3);
+}
+
+.hwl-reports i:nth-child(3)::after {
+  animation-delay: calc(var(--tempo) * 2 / 3);
+}
+
+.hwl.is-live .hwl-phase-3.is-reached .hwl-reports i::after {
+  animation-play-state: running;
+}
+
+@keyframes hwl-report {
+  0% {
+    opacity: 0;
+    transform: translate(0, -50%);
+  }
+  4% {
+    opacity: 1;
+  }
+  17% {
+    opacity: 1;
+    transform: translate(calc(var(--len) - var(--pill)), -50%);
+  }
+  23%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--len) - var(--pill)), -50%);
+  }
+}
+
+/* --- the last phase: the crossing, the landing ---------------------------------------------------------------- */
+
+/* TT's rail ends in its stop; from there the rail goes across onto the client's lane at the logo's angle, lands in
+   a node on it (the handover) and goes on down that lane, lit (each joint inside a node's ring) */
+.hwl-phase-4 .hwl-seg-tt {
+  bottom: auto;
+  height: var(--stop-y);
+}
+
+.hwl-cross {
+  position: absolute;
+  left: var(--tt);
+  top: var(--stop-y);
+  width: var(--cross-len);
+  height: var(--rail-w);
+  margin-top: calc(var(--rail-w) / -2);
+  background: linear-gradient(180deg, var(--rail));
+  transform-origin: 0 50%;
+  transform: rotate(45.6deg);
+  pointer-events: none;
+}
+
+.hwl-land {
+  left: var(--you);
+  top: calc(var(--stop-y) + var(--cross-dy));
+}
+
+/* the client's lane: dotted down to the landing; below it dotted until the handover, then the lit rail */
+.hwl-phase-4 .hwl-seg-you:not(.hwl-later) {
+  bottom: auto;
+  height: calc(var(--stop-y) + var(--cross-dy));
+}
+
+.hwl-phase-4 .hwl-later,
+.hwl-phase-4 .hwl-seg-done {
+  top: calc(var(--stop-y) + var(--cross-dy));
+}
+
+.hwl-seg-done {
+  left: calc(var(--you) - var(--rail-w) / 2);
+}
+
+.hwl-arrive .hwl-seg-you,
+.hwl-arrive .hwl-seg-done {
+  bottom: auto;
+  height: var(--arrive-y);
+}
+
+.hwl-later,
+.hwl-seg-done {
+  transition: opacity 800ms var(--ease-out);
+}
+
+/* without script, the line as it ends; with it, dotted all the way until the sphere comes down onto the client's
+   lane: then TT's rail dims behind it, the landing fills, the client's lane turns lit and beats at the tempo */
+.hwl:not(.is-armed) .hwl-later,
+.hwl.is-handed .hwl-later,
+.hwl.is-armed:not(.is-handed) .hwl-seg-done {
+  opacity: 0;
+}
+
+.hwl.is-armed:not(.is-handed) .hwl-land {
+  --fill: 0;
+}
+
+.hwl-seg-tt,
+.hwl-intro::before {
+  transition: opacity 900ms var(--ease-out);
+}
+
+.hwl.is-handed .hwl-seg-tt,
+.hwl.is-handed .hwl-intro::before {
+  opacity: 0.34;
+}
+
+/* the beat on the client's lane: its light swells once each tempo */
+.hwl-seg-done::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--rail-w) * -0.6);
+  background: linear-gradient(90deg, transparent, rgb(44 229 213 / 0.28) 42%, rgb(160 248 240 / 0.42) 50%, rgb(44 229 213 / 0.28) 58%, transparent);
+  opacity: 0.2;
+}
+
+.hwl.is-handed .hwl-seg-done::after {
+  animation: hwl-you-beat var(--tempo) var(--ease-out) infinite;
+  animation-play-state: paused;
+}
+
+.hwl.is-handed.is-live .hwl-seg-done::after {
+  animation-play-state: running;
+}
+
+@keyframes hwl-you-beat {
+  0%,
+  34%,
+  100% {
+    opacity: 0.2;
+  }
+  7% {
+    opacity: 1;
+  }
+}
+
+/* the end: it sets as the sphere arrives */
+.hwl.is-armed:not(.is-arrived) .hwl-end {
+  transform: scale(0);
+}
+
+.hwl-end {
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* a phase not reached yet: its name soft, its stop empty, its deliverables not there (nothing stands empty) */
+.hwl.is-armed .hwl-phase:not(.is-reached) .hwl-ph-word {
+  color: var(--fg-3);
+}
+
+.hwl.is-armed .hwl-phase:not(.is-reached) .hwl-stop {
+  --fill: 0;
+}
+
+.hwl.is-armed .hwl-phase:not(.is-reached) .hwl-doc {
+  opacity: 0;
+}
+
+.hwl-ph-word {
+  transition: color 600ms var(--ease-out);
+}
+
+/* --- where it arrives ------------------------------------------------------------------------------------------- */
+
+.hwl-arrive {
+  --arrive-y: calc(clamp(40px, 6vh, 72px) + var(--fs-h2) * 0.55);
+  position: relative;
+  padding: clamp(40px, 6vh, 72px) 0 0 var(--body);
+}
+
+.hwl-end {
+  position: absolute;
+  left: var(--you);
+  top: var(--arrive-y);
+  z-index: 2;
+  width: calc(var(--u) * 0.34);
+  height: calc(var(--u) * 0.34);
+  margin: calc(var(--u) * -0.17) 0 0 calc(var(--u) * -0.17);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #effffd, var(--aqua-300) 64%);
+  box-shadow: 0 0 0 calc(var(--u) * 0.06) rgb(44 229 213 / 0.14), 0 0 calc(var(--u) * 0.32) rgb(44 229 213 / 0.62);
+}
+
+.hwl-arrive-text {
+  max-width: 14em;
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--fg);
+}
+
+.hwl-note {
+  max-width: 36em;
+  margin-top: clamp(20px, 3vh, 28px);
+  color: var(--fg-3);
+  line-height: 1.6;
+}
+
+/* --- the sphere ---------------------------------------------------------------------------------------------- */
+
+/* the site's steel sphere, one size from the head to the end; the rail's light under it */
+.hwl-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: var(--u);
+  height: var(--u);
+  margin: calc(var(--u) / -2) 0 0 calc(var(--u) / -2);
+  pointer-events: none;
+  visibility: hidden; /* placed by the script */
+}
+
+.hwl-ball.is-placed {
+  visibility: visible;
+}
+
+.hwl-ball::before {
+  content: '';
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(44 229 213 / 0.2), rgb(44 229 213 / 0.07) 55%, transparent);
+}
+
+.hwl-ball img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(var(--u) * 0.07) calc(var(--u) * 0.1) rgb(0 0 0 / 0.5));
+}
+
+/* =========================================================================================================
+   Narrow (under 1080 px): the lanes at the left edge, everything right of them
+   ========================================================================================================= */
+
+@media (max-width: 1079.98px) {
+  .hwl {
+    --u: clamp(40px, 3.2vw + 26px, 64px);
+    --gap: calc(var(--u) * 1.1);
+    --names: 0px;
+    --tt: calc(var(--u) * 0.5 - 12px);
+    --lanes: calc(var(--tt) + var(--gap) + var(--u) * 0.3 + 16px);
+  }
+
+  .hwl-hero {
+    --horizon: 46%;
+    min-height: clamp(560px, 92svh, 900px);
+  }
+
+  /* the title and its sentence in the flow; the lanes start under them, at the left edge */
+  .hwl-copy {
+    position: relative;
+    inset: auto;
+    padding-top: clamp(120px, 18vh, 200px);
+  }
+
+  .hwl-title,
+  .hwl-lead {
+    position: static;
+  }
+
+  .hwl-title {
+    white-space: normal;
+  }
+
+  .hwl-lead {
+    max-width: 28em;
+    margin-top: clamp(20px, 3vh, 30px);
+  }
+
+  .hwl-bloom {
+    left: calc(var(--tt) - var(--u) * 3);
+    top: calc(var(--u) * -2.4);
+    width: calc(var(--u) * 6);
+    height: calc(var(--u) * 4.8);
+  }
+
+  .hwl-name {
+    bottom: auto;
+    translate: none;
+    top: calc(var(--u) * 0.5);
+  }
+
+  .hwl-name-tt {
+    left: calc(var(--you) + var(--u) * 0.5);
+  }
+
+  .hwl-name-you {
+    top: calc(var(--u) * 0.5 + 22px);
+    left: calc(var(--you) + var(--u) * 0.5);
+  }
+
+  .hwl-cadence {
+    right: auto;
+    left: calc(var(--you) + var(--u) * 0.5);
+    top: 58%;
+  }
+
+  .hwl-cadence i {
+    order: 0;
+  }
+
+  .hwl-intro,
+  .hwl-phase {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: var(--body);
+  }
+
+  .hwl-h2,
+  .hwl-length {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  .hwl-length {
+    margin-top: 18px;
+  }
+
+  .hwl-ph-name {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .hwl-stop {
+    left: calc(var(--tt) - var(--body));
+  }
+
+  .hwl-ph-body {
+    grid-column: 1;
+    padding-top: 18px;
+  }
+
+  .hwl-phase {
+    --word: calc(var(--fs-h3) * 1.25);
+  }
+}
+
+/* a narrow text column beside the lanes (small laptops): the three deliverables one under another, as slim rows */
+@media (min-width: 1080px) and (max-width: 1279.98px) {
+  .hwl-docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .hwl-doc {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 42%;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .hwl-doc-rows {
+    height: 26px;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .hwl-docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hwl-doc {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: center;
+  }
+
+  .hwl-doc-rows {
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hwl-beat::before,
+  .hwl-reports i::after,
+  .hwl-seg-done::after {
+    animation: none;
+  }
+}

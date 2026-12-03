@@ -1,0 +1,462 @@
+/* ==========================================================================
+   Home hero — night scene, horizon light, the structure
+   ========================================================================== */
+
+.hero {
+  --horizon: 76%;
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 720px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  padding-top: var(--header-h);
+  overflow: clip;
+  background: var(--night-950);
+}
+
+/* --- background: sky, horizon, floor, grain ----------------------------------- */
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(52% 46% at 68% var(--horizon), rgb(22 84 140 / 0.42), rgb(12 52 96 / 0.16) 55%, transparent 80%),
+    radial-gradient(120% 70% at 30% 0%, rgb(1 6 14 / 0.9), transparent 65%),
+    linear-gradient(180deg, #010812 0%, #020b18 40%, #04142a 64%, #071f37 var(--horizon), #041527 calc(var(--horizon) + 9%), #020c19 100%);
+}
+
+.hero-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--horizon);
+  height: 0;
+  transform-origin: 64% 50%;
+}
+
+.hero-horizon-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 64% 50%;
+}
+
+/* the dawn glow rising from the horizon, brightest behind the structure */
+.hero-horizon-inner::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50vh;
+  background:
+    radial-gradient(30% 72% at 64% 100%, rgb(143 208 255 / 0.2), rgb(77 181 255 / 0.07) 52%, transparent 80%),
+    radial-gradient(58% 24% at 64% 100%, rgb(44 229 213 / 0.13), transparent 76%);
+}
+
+/* the hairline of light where night meets the floor */
+.hero-horizon-inner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.5px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 8%, rgb(183 246 239 / 0.08) 30%, rgb(214 250 246 / 0.55) 64%, rgb(183 246 239 / 0.08) 92%, transparent);
+}
+
+.hero-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background:
+    radial-gradient(26% 46% at 64% 0%, rgb(77 181 255 / 0.09), transparent 72%),
+    linear-gradient(180deg, transparent, rgb(1 8 18 / 0.5) 88%);
+}
+
+.hero .grain {
+  opacity: 0.06;
+}
+
+/* --- layout ----------------------------------------------------------------- */
+
+.hero-grid {
+  position: relative;
+  display: grid;
+  /* the copy column is never narrower than the longest headline word (“Transformation”) at display size */
+  grid-template-columns: minmax(calc(var(--fs-display) * 7.7), 5.2fr) minmax(0, 6.8fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 96px);
+  padding-top: clamp(24px, 4vh, 56px);
+  padding-bottom: clamp(16px, 3vh, 40px);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 6vh;
+}
+
+.hero-title-wrap {
+  position: relative;
+}
+
+.hero-title {
+  font-size: var(--fs-display);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+  color: #eef5f8;
+  text-wrap: initial;
+}
+
+.hero-line {
+  display: block;
+}
+
+.hero-line-2 {
+  color: rgb(206 224 234 / 0.58);
+}
+
+.hero-lead {
+  margin-top: clamp(22px, 3.2vh, 34px);
+  max-width: 31em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(28px, 4.4vh, 44px);
+}
+
+/* construction guides: barely there once the page has assembled */
+.guide {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(183 246 239 / 0.5);
+  opacity: 0.05;
+}
+
+.guide-v {
+  left: -1px;
+  top: -60vh;
+  bottom: -60vh;
+  width: 1px;
+}
+
+.guide-h {
+  left: -50vw;
+  right: -6vw;
+  bottom: -6px;
+  height: 1px;
+}
+
+/* --- the structure -------------------------------------------------------------- */
+
+.hero-structure {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  margin-right: calc(var(--gutter) * -0.35);
+  margin-bottom: 2vh;
+  pointer-events: none;
+}
+
+.st-stage {
+  position: relative;
+  /* as wide as the column allows, but never taller than the screen: the ratio always holds */
+  width: min(100%, calc((100svh - var(--header-h) - 120px) * var(--ar, 1.1)));
+  margin-left: auto;
+  container-type: inline-size;
+}
+
+.st-float {
+  position: absolute;
+  inset: 0;
+  -webkit-box-reflect: below 26px linear-gradient(rgb(255 255 255 / 0.1), transparent 30%);
+}
+
+.st-slab {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  will-change: transform;
+}
+
+/* surfaces “fill” during the build: a soft-edged wipe rising through the slab */
+.st-slab.is-revealing {
+  -webkit-mask-image: linear-gradient(to top, #000 var(--rv, 100%), transparent calc(var(--rv, 100%) + 18%));
+  mask-image: linear-gradient(to top, #000 var(--rv, 100%), transparent calc(var(--rv, 100%) + 18%));
+}
+
+.hero:not(.is-live) .st-pulse {
+  animation-play-state: paused;
+  opacity: 0;
+}
+
+.st-rail {
+  position: absolute;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg,
+      rgb(1 135 144 / 0.4),
+      rgb(44 229 213 / 0.92) 34%,
+      #d6fffa 50%,
+      rgb(44 229 213 / 0.92) 66%,
+      rgb(1 135 144 / 0.4));
+  box-shadow: 0 0 8px rgb(44 229 213 / 0.5), 0 0 24px rgb(44 229 213 / 0.2);
+  transform-origin: 50% 100%;
+}
+
+.st-pulse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+  background: linear-gradient(to top, transparent, rgb(255 255 255 / 0.95) 50%, transparent);
+  transform: translateY(100%);
+  animation: rail-pulse var(--tempo) var(--ease-inout) infinite;
+}
+
+.st-rail[data-rail='1'] .st-pulse {
+  animation-delay: calc(var(--tempo) * 0.2);
+}
+
+@keyframes rail-pulse {
+  0% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  26% {
+    transform: translateY(-300%);
+    opacity: 1;
+  }
+  27%,
+  100% {
+    transform: translateY(-300%);
+    opacity: 0;
+  }
+}
+
+/* light where a rail meets the frosted glass */
+.st-socket {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(214 255 250 / 0.75), rgb(44 229 213 / 0.25) 45%, transparent 100%);
+  mix-blend-mode: screen;
+}
+
+.st-contact {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 6 14 / 0.7), rgb(0 6 14 / 0.25) 55%, transparent);
+}
+
+.st-sphere {
+  position: absolute;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+.st-sphere img {
+  width: 100%;
+  height: 100%;
+}
+
+.st-sphere-glint {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url('/media/hero/sphere-280w.webp') center / contain no-repeat;
+  mask: url('/media/hero/sphere-280w.webp') center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.5) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* wireframe + leader lines, drawn in the slab's own pixel space */
+.st-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 12;
+}
+
+.st-wire-slab {
+  opacity: 0;
+}
+
+.st-wire-slab line {
+  stroke: var(--aqua-300);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.st-wire-slab circle {
+  fill: var(--aqua-200);
+}
+
+.st-leader line {
+  stroke: rgb(214 236 244 / 0.34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.st-leader circle {
+  fill: var(--aqua-300);
+}
+
+.st-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+}
+
+.st-label {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: clamp(0.6875rem, 1.25cqi, 0.875rem); /* (11 px at the least: the site's smallest type) */
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+/* --- large screens ------------------------------------------------------------------- */
+
+@media (min-width: 1680px) {
+  .hero .btn {
+    --h: clamp(52px, 3vw, 66px);
+    padding-inline: 1.55em 1.35em;
+  }
+
+  .hero .btn .btn-arrow {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/* --- before the intro has played: hide what the build animation will bring in.
+       If the script is not there in time (never runs, or a slow connection), a failsafe shows it all after 1.5 s:
+       the opening is not a loading screen (TASARIM.md §4.5); scripts/home.ts then leaves it as it is. --------- */
+
+.intro-pending [data-hero-title],
+.intro-pending [data-hero-lead],
+.intro-pending [data-hero-actions],
+.intro-pending [data-structure],
+.intro-pending .hero-horizon,
+.intro-pending .site-header .hdr-bar {
+  opacity: 0;
+  animation: failsafe-reveal 0.6s ease 1.5s forwards;
+}
+
+/* returning within the session: the header stays, only the hero rebuilds (briefly) */
+.hero-quick [data-hero-title],
+.hero-quick [data-hero-lead],
+.hero-quick [data-hero-actions],
+.hero-quick [data-structure],
+.hero-quick .hero-horizon {
+  opacity: 0;
+  animation: failsafe-reveal 0.6s ease 1.5s forwards;
+}
+
+@keyframes failsafe-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- responsive --------------------------------------------------------------------- */
+
+@media (max-width: 1079.98px) {
+  .hero {
+    min-height: 0;
+    --horizon: 78%;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: clamp(28px, 6vw, 48px);
+  }
+
+  .hero-copy {
+    padding-bottom: 0;
+  }
+
+  .hero-structure {
+    width: min(100%, 620px);
+    justify-self: end;
+    margin-right: 0;
+    margin-top: -12px;
+  }
+
+  .st-stage {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .hero-title {
+    font-size: clamp(2.3rem, 10.4vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .hero-lead {
+    font-size: 1.0625rem;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hero-actions .btn-ghost {
+    justify-content: center;
+  }
+
+  .hero-structure {
+    width: calc(100% + var(--gutter) * 0.6);
+    margin-right: calc(var(--gutter) * -0.6);
+    margin-top: 4px;
+  }
+
+  /* leave room on the left so the lowest label (“Strategy”) stays inside the page margin */
+  .st-stage {
+    width: calc(100% - 28px);
+    margin-left: 28px;
+  }
+
+  .st-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+  }
+
+  .st-float {
+    -webkit-box-reflect: below 14px linear-gradient(rgb(255 255 255 / 0.08), transparent 26%);
+  }
+}

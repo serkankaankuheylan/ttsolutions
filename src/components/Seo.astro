@@ -1,0 +1,44 @@
+---
+/**
+ * The head's part of how the site is found and shared (data/seo.ts; site/DEVIR.md §16): the canonical address,
+ * the robots rule, the icons, the share card (Open Graph, Twitter/X) and the structured data (JSON-LD). Base.astro
+ * places it in every page's head; a record's page passes its article.
+ */
+import { seoFor, ldJson, type ArticleSeo } from '../data/seo';
+
+interface Props {
+  page: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  article?: ArticleSeo;
+}
+const { page, title, description, noindex = false, article } = Astro.props;
+const seo = seoFor({ page, path: Astro.url.pathname, title, description, article });
+const robots = noindex || page === '404' ? 'noindex, nofollow' : null;
+---
+{seo.canonical && <link rel="canonical" href={seo.canonical} />}
+{robots && <meta name="robots" content={robots} />}
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta property="og:type" content={seo.ogType} />
+<meta property="og:site_name" content="TT Solutions" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{seo.shareUrl && <meta property="og:url" content={seo.shareUrl} />}
+<meta property="og:image" content={seo.image.url} />
+<meta property="og:image:type" content={seo.image.type} />
+<meta property="og:image:width" content={String(seo.image.width)} />
+<meta property="og:image:height" content={String(seo.image.height)} />
+<meta property="og:image:alt" content={seo.image.alt} />
+{seo.article && <meta property="article:published_time" content={seo.article.published} />}
+{seo.article?.section && <meta property="article:section" content={seo.article.section} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={seo.image.url} />
+<meta name="twitter:image:alt" content={seo.image.alt} />
+{seo.graph.length > 0 && <script type="application/ld+json" set:html={ldJson(seo.graph)} />}

@@ -1,0 +1,117 @@
+/* ==========================================================================
+   404 (TASARIM.md §16): the figures that cannot lock, the grid with one dot missing. Labels: “Home” (site-map.u022),
+   “Services” and “Contact” (the menu); the figures _404.u017, the sentence _404.u018.
+   ========================================================================== */
+
+/* the same in a dark or a light device mode */
+html:has(.nf) {
+  color-scheme: dark;
+}
+.nf {
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 640px);
+  display: grid;
+  align-items: center;
+  padding-top: var(--header-h);
+  overflow: clip;
+  background: #01070f;
+}
+/* the grid: one dot every 28 px, one of them missing (a cell of the ground over it) */
+.nf-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgb(190 222 238 / 0.16) 0 1.1px, transparent 1.6px) 0 0 / 28px 28px;
+}
+.nf-hole {
+  position: absolute;
+  left: calc(28px * 31 + 14px - 4px);
+  top: calc(28px * 9 + 14px - 4px);
+  width: 8px;
+  height: 8px;
+  background: #01070f;
+}
+.nf-inner {
+  position: relative;
+}
+.nf-code {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(7rem, 4rem + 14vw, 18rem);
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: #eaf6fa;
+}
+/* the two out-of-line copies: the signal that cannot lock */
+.nf-code::before,
+.nf-code::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nf-code::before {
+  color: rgb(43 230 214 / 0.75);
+  transform: translate(-5px, 1px);
+  clip-path: inset(8% 0 58% 0);
+  mix-blend-mode: screen;
+  animation: nf-a 3.2s steps(1, end) infinite;
+}
+.nf-code::after {
+  color: rgb(126 176 255 / 0.6);
+  transform: translate(4px, -1px);
+  clip-path: inset(62% 0 6% 0);
+  mix-blend-mode: screen;
+  animation: nf-b 3.2s steps(1, end) infinite;
+}
+.nf-code > span {
+  display: inline-block;
+  animation: nf-c 3.2s steps(1, end) infinite;
+}
+/* it tries to come into line, nearly does, and slips again: low and calm */
+@keyframes nf-a {
+  0% { transform: translate(-5px, 1px); clip-path: inset(8% 0 58% 0); }
+  18% { transform: translate(-2px, 0); clip-path: inset(30% 0 44% 0); }
+  36% { transform: translate(-1px, 0); clip-path: inset(46% 0 40% 0); }
+  52% { transform: translate(-6px, 2px); clip-path: inset(12% 0 70% 0); }
+  70% { transform: translate(-3px, 0); clip-path: inset(56% 0 20% 0); }
+  86% { transform: translate(-1px, 1px); clip-path: inset(22% 0 60% 0); }
+}
+@keyframes nf-b {
+  0% { transform: translate(4px, -1px); clip-path: inset(62% 0 6% 0); }
+  18% { transform: translate(2px, 0); clip-path: inset(70% 0 12% 0); }
+  36% { transform: translate(1px, 0); clip-path: inset(40% 0 44% 0); }
+  52% { transform: translate(5px, -2px); clip-path: inset(80% 0 4% 0); }
+  70% { transform: translate(2px, 0); clip-path: inset(18% 0 66% 0); }
+  86% { transform: translate(1px, -1px); clip-path: inset(66% 0 18% 0); }
+}
+@keyframes nf-c {
+  0%, 50%, 100% { transform: none; }
+  52% { transform: translateX(2px); }
+  54% { transform: none; }
+}
+.nf-text {
+  margin-top: clamp(20px, 3vh, 32px);
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  font-stretch: 104%;
+  color: var(--fg);
+}
+.nf-exits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: clamp(28px, 4.4vh, 44px);
+}
+/* reduced motion: a little out of line, still */
+@media (prefers-reduced-motion: reduce) {
+  .nf-code::before,
+  .nf-code::after,
+  .nf-code > span {
+    animation: none;
+  }
+}

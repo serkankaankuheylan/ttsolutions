@@ -1,0 +1,81 @@
+---
+/**
+ * The document reader (TASARIM.md §16): Privacy Policy and Cookie Policy, one template. Dusk; a comfortable line.
+ * At the top the document's name and, in the system voice, “Last updated: …”. On the left the contents, made of its
+ * headings, staying in place as the page scrolls, the one being read lit (scripts/pages/legal.ts). The definitions a
+ * glossary table (term, its own words); a cookie's own block a small table; at the end the contact plate. No motion;
+ * printing considered (styles/legal.css). Phones: the contents a pill that opens. Every word the inventory's.
+ */
+import Plain from './LegalText.astro';
+import type { LegalDoc } from '../../data/legal';
+
+interface Props {
+  doc: LegalDoc;
+}
+const { doc } = Astro.props;
+const toc = doc.blocks.filter((b): b is Extract<LegalDoc['blocks'][number], { k: 'h2' }> => b.k === 'h2');
+---
+<article class="lg surface-day" data-surface="day" aria-labelledby="lg-title" data-legal>
+  <header class="container lg-head">
+    <h1 class="lg-title" id="lg-title">{doc.title}</h1>
+    <p class="lg-updated mono">{doc.updated}</p>
+  </header>
+  <div class="container lg-grid">
+    <nav class="lg-toc" aria-labelledby="lg-toc-sum">
+      <details class="lg-toc-d" open data-lg-toc>
+        <summary class="lg-toc-sum mono" id="lg-toc-sum">{doc.title}</summary>
+        <ol class="lg-toc-list" role="list">
+          {toc.map((h) => <li><a href={`#${h.id}`} data-lg-link>{h.t}</a></li>)}
+        </ol>
+      </details>
+      {/* narrow screens: the contents start closed, decided as the page is read, before it is painted (closed by the
+          page's script instead, the text under it jumped up once that script arrived; site/DEVIR.md §15) */}
+      <script is:inline>if (matchMedia('(max-width: 1079.98px)').matches) document.currentScript.previousElementSibling.open = false;</script>
+    </nav>
+    <div class="lg-body">
+      {doc.blocks.map((b) => {
+        if (b.k === 'h2') return <h2 id={b.id}>{b.t}</h2>;
+        if (b.k === 'h3') return <h3>{b.t}</h3>;
+        if (b.k === 'h4') return <h4>{b.t}</h4>;
+        if (b.k === 'p') return <p><Plain t={b.t} /></p>;
+        if (b.k === 'ul') return <ul>{b.items.map((it) => <li><Plain t={it.t} /></li>)}</ul>;
+        if (b.k === 'defs')
+          return (
+            <table class="lg-defs">
+              <tbody>
+                {b.items.map((it) => (
+                  <tr>
+                    <th scope="row">{it.term}</th>
+                    <td><Plain t={it.def} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          );
+        if (b.k === 'cookie')
+          return (
+            <table class="lg-cookie">
+              <caption>{b.name}</caption>
+              <tbody>
+                {b.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.label}</th>
+                    <td>{r.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          );
+        if (b.k === 'contact')
+          return (
+            <ul class="plate lg-contact" role="list">
+              {b.items.map((it) => (
+                <li><span class="lg-contact-label">{it.label}</span> {it.href ? <a href={it.href}>{it.value}</a> : it.value}</li>
+              ))}
+            </ul>
+          );
+        return null;
+      })}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,41 @@
+---
+/**
+ * Who This Is For (TASARIM.md §10.1): a fit table. Dusk. Each audience a column: its name at the head, its three
+ * marks under it. As the columns come into view the marks open in turn, each with a small check (scripts/service/
+ * who.ts). The last column is plainly different: a ground hatched at the joint's angle (the logo's cut), a thin amber
+ * frame, and in it “Good to know: This is not the right fit if…”. The page's honest moment, not hidden. Above it the
+ * inventory's own sentence. Phones: the columns become plates scrolled sideways, the next one's edge showing; the
+ * last plate is the not-a-fit one.
+ */
+import SectionHead from '../SectionHead.astro';
+import type { ServicePage } from '../../data/services';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const w = page.who;
+---
+<section class="svc-who surface-day" data-surface="day" id="who" aria-labelledby="who-title" data-svc-who>
+  <div class="container">
+    <SectionHead title={w.title} id="who-title" lead={w.lead} />
+    <ul class="fit" role="list" data-fit data-n={w.audiences.length}>
+      {w.audiences.map((au) => (
+        <li class="plate fit-col" data-fit-col>
+          <h3 class="fit-name">{au.name}</h3>
+          <ul class="fit-marks" role="list">
+            {au.marks.map((m) => (
+              <li class="fit-mark" data-fit-mark>
+                <svg class="fit-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6 6.6 11.8 12.8 4.6" /></svg>
+                <span>{m}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      <li class="fit-col fit-not" data-fit-not>
+        <p class="fit-not-text"><span class="fit-not-label mono">{w.notFit[0]}</span> {w.notFit[1]}</p>
+      </li>
+    </ul>
+  </div>
+</section>

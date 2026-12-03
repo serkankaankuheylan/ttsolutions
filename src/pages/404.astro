@@ -1,0 +1,26 @@
+---
+/**
+ * 404 (TASARIM.md §16): the second and last place where a broken signal means something. Night. The large “404”
+ * appears as the opening's logo does, a broken signal: it tries to come into line but cannot lock, and stays so,
+ * trembling quietly at a low strength. Behind it a faint grid of dots with one dot missing. Under it the inventory's
+ * sentence and three ways out: home, the services, contact. With reduced motion the figures stand a little out of
+ * line, still. The page looks the same whatever the device's dark or light mode.
+ */
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import '../styles/notfound.css';
+---
+<Base page="404">
+  <section class="nf surface-night" data-surface="night" aria-labelledby="nf-title" data-nf>
+    <div class="nf-grid" aria-hidden="true"><i class="nf-hole"></i></div>
+    <div class="container nf-inner">
+      <h1 class="nf-code" id="nf-title" data-text="404"><span>404</span></h1>
+      <h2 class="nf-text">This page could not be found.</h2>
+      <div class="nf-exits">
+        <a class="btn btn-primary" href="/"><span>Home</span><Arrow /></a>
+        <a class="btn btn-ghost" href="/services"><span>Services</span><Arrow /></a>
+        <a class="link-arrow" href="/contact"><span>Contact</span><Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>

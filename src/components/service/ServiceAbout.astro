@@ -1,0 +1,28 @@
+---
+/**
+ * About This Service (TASARIM.md §10.1). Dusk. Deliberately calm and wholly typographic: no picture. The first
+ * paragraph large, as an opening sentence; the second at body size in a narrow column. The summary sentence under
+ * them is the section's hero: in the heading's voice, in two tones, on a plate of its own with the cut corner. It
+ * tells the page in one sentence. No motion (§18).
+ */
+import SectionHead from '../SectionHead.astro';
+import type { ServicePage } from '../../data/services';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const a = page.about;
+---
+<section class="svc-about surface-day" data-surface="day" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHead title={a.title} id="about-title" />
+    <div class="svc-about-text">
+      <p class="svc-about-lead">{a.lead}</p>
+      <div class="svc-about-body">{a.body.map((t) => <p>{t}</p>)}</div>
+    </div>
+    <p class="plate svc-summary">
+      <span class="tone-1">{a.summary[0]}</span> <span class="tone-2">{a.summary[1]}</span>
+    </p>
+  </div>
+</section>

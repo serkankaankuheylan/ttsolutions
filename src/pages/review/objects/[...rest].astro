@@ -1,0 +1,355 @@
+---
+/**
+ * Review page for the service objects (development only, never built for the live site): /review/objects.
+ * Every object of the family (scene/objects.ts) at the size of a service page's hero and at the size of the home
+ * page's shelf (an open compartment beside a closed one, in one canvas, as the shelf will draw them), and its three
+ * states side by side; the signature can be played again (out of nothing, or out of its unresolved picture), held
+ * at any moment, and the calm loop runs. Built by `npm run dev`, or by a build with TT_REVIEW=1.
+ * Script: scripts/pages/review-objects.ts. Checks: tools/qc/objects/.
+ */
+import Base from '../../../layouts/Base.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import ObjectView from '../../../components/ObjectView.astro';
+import { OBJECTS } from '../../../scripts/scene/objects';
+import { services } from '../../../data/site';
+import '../../../styles/objects.css';
+
+export function getStaticPaths() {
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+  const on = import.meta.env.DEV || env?.TT_REVIEW === '1';
+  return on ? [{ params: { rest: undefined } }] : [];
+}
+
+/* the family as the plan has it (TASARIM.md 10.2, 12.1) */
+const family = ['s01', 's02', 's03', 's04', 's05', 's06', 'emblem'].map((id) => ({ id, code: OBJECTS[id]?.code ?? id, idea: OBJECTS[id]?.idea ?? '' }));
+const built = family.filter((o) => OBJECTS[o.id]);
+/* the objects whose complete picture is already a file (public/media/objects/<id>-complete-*w.webp) */
+// @ts-expect-error: the project has no Node type definitions (a review page, read at build time only)
+import { readdirSync } from 'node:fs';
+const stills = (() => {
+  try {
+    return readdirSync('public/media/objects').filter((f: string) => f.endsWith('-complete-1050w.webp')).map((f: string) => f.split('-complete')[0]);
+  } catch {
+    return [];
+  }
+})();
+const nameOf = (code: string) => (code === 'About' ? 'About TT Solutions' : services.find((s) => s.code === code)?.name ?? code);
+---
+<Base page="review" title="Review · Objects — TT Solutions" description="The service objects with their three states (development only)." noindex>
+  <section class="surface-night rv-hero" data-surface="night" data-objects-review>
+    <div class="container">
+      <SectionHead level={1} eyebrow="Review" title={['Service objects,', 'one idea each']} lead="Development only. Each object at the size of a service page's hero and of the home page's shelf, with its three states. Play it again, hold any moment, watch its calm loop." />
+      <ol class="rv-family mono" id="r-list">
+        {family.map((o) => (
+          <li class:list={{ 'is-built': !!OBJECTS[o.id] }}>
+            {OBJECTS[o.id] ? <a href={`#r-${o.id}`}>{o.code}</a> : <span>{o.code}</span>}
+            <span class="rv-idea">{o.idea}</span>
+            <span class="rv-flag">{OBJECTS[o.id] ? 'built' : 'next'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="surface-night rv-obj" data-surface="night" id="r-family">
+    <div class="container">
+      <header class="rv-obj-head">
+        <p class="mono rv-code">Family</p>
+        <h2 class="rv-name">Seven objects, one hand</h2>
+        <p class="mono rv-sub">All complete, at one scale, on the one shared platform (one canvas)</p>
+      </header>
+      <div class="obj-host rv-family-row" data-obj-host>
+        {built.map((o) => (
+          <figure><ObjectView id={o.id} state="complete" sizes="(max-width: 1079px) 92vw, 25vw" /><figcaption class="mono">{o.code} · {o.idea}</figcaption></figure>
+        ))}
+      </div>
+      <div class="rv-row">
+        <p class="mono rv-tag">Closed compartments · each object unresolved, ~170 px wide, in its closer frame (one canvas)</p>
+        <div class="obj-host rv-closed-row" data-obj-host>
+          {built.map((o) => (
+            <figure><ObjectView id={o.id} state="unresolved" frame="tight" /><figcaption class="mono">{o.code}</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {built.map((o) => {
+    const def = OBJECTS[o.id];
+    return (
+      <section class="surface-night rv-obj" data-surface="night" id={`r-${o.id}`} data-obj-review={o.id}>
+        <div class="container">
+          <header class="rv-obj-head">
+            <p class="mono rv-code">{o.code}</p>
+            <h2 class="rv-name">{nameOf(o.code)}</h2>
+            <p class="mono rv-sub">{o.idea} · signature {def.sig.toFixed(2)} s · label step at {def.step.toFixed(2)} s</p>
+          </header>
+
+          <div class="rv-row rv-row-hero">
+            <div class="rv-side">
+              <p class="mono rv-tag">Hero size</p>
+              <p class="rv-text">As a service page opens: out of the dot lattice behind the light, the signature once, then the calm loop on the site's tempo. The reflections on the sphere follow the pointer.</p>
+              <div class="rv-ctl">
+                <button type="button" class="btn btn-ghost rv-btn" data-play="nothing" data-for={`hero-${o.id}`}><span>Play again</span></button>
+                <button type="button" class="btn btn-ghost rv-btn" data-play="dots" data-for={`hero-${o.id}`}><span>Play from its dots</span></button>
+              </div>
+              <label class="rv-scrub mono">
+                <span>Hold at <output data-scrub-out={`hero-${o.id}`}>—</output></span>
+                <input type="range" min="0" max={def.sig.toFixed(3)} step="0.005" value={def.sig.toFixed(3)} data-scrub={`hero-${o.id}`} aria-label="Hold the object at a moment of its signature" />
+              </label>
+            </div>
+            <div class="obj-host rv-stage rv-hero-stage" data-obj-host>
+              <ObjectView id={o.id} state="live" label={!!def.label} name={nameOf(o.code)} sizes="(max-width: 1079px) 92vw, 56vw" class={`hero-${o.id}`} />
+            </div>
+          </div>
+
+          <div class="rv-row">
+            <p class="mono rv-tag">Shelf size · an open compartment beside a closed one (one canvas)</p>
+            <div class="obj-host rv-shelf" data-obj-host>
+              <div class="rv-compart rv-open">
+                <ObjectView id={o.id} state="live" sizes="(max-width: 1079px) 70vw, 34vw" class={`shelf-${o.id}`} />
+              </div>
+              <button type="button" class="rv-compart rv-closed" data-open={`closed-${o.id}`} aria-label="Open this compartment">
+                <ObjectView id={o.id} state="unresolved" frame="tight" class={`closed-${o.id}`} />
+              </button>
+            </div>
+            <div class="rv-ctl">
+              <button type="button" class="btn btn-ghost rv-btn" data-play="dots" data-for={`shelf-${o.id}`}><span>Open again (from its dots)</span></button>
+              <button type="button" class="btn btn-ghost rv-btn" data-open={`closed-${o.id}`}><span>Open the closed one</span></button>
+            </div>
+          </div>
+
+          <div class="rv-row">
+            <p class="mono rv-tag">Three states</p>
+            <div class="obj-host rv-states" data-obj-host>
+              <figure><ObjectView id={o.id} state="unresolved" still={false} /><figcaption class="mono">Unresolved</figcaption></figure>
+              <figure><ObjectView id={o.id} state="start" still={false} /><figcaption class="mono">Start</figcaption></figure>
+              <figure><ObjectView id={o.id} state="complete" sizes="(max-width: 1079px) 92vw, 30vw" /><figcaption class="mono">Complete</figcaption></figure>
+            </div>
+          </div>
+
+          <div class="rv-row" hidden={!stills.includes(o.id)}>
+            <p class="mono rv-tag">The complete picture as a file (shown without WebGL or script; sharing)</p>
+            <div class="rv-file">
+              <img src={`/media/objects/${o.id}-complete-1050w.webp`} srcset={`/media/objects/${o.id}-complete-560w.webp 560w, /media/objects/${o.id}-complete-1050w.webp 1050w, /media/objects/${o.id}-complete-2100w.webp 2100w`} sizes="(max-width: 1079px) 92vw, 420px" width="1054" height={def.frame.bottom - def.frame.top} alt="" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</Base>
+
+<script>
+  import '../../../scripts/pages/review-objects';
+</script>
+
+<style>
+  .rv-hero {
+    padding-top: calc(var(--header-h) + clamp(72px, 12vh, 140px));
+    padding-bottom: clamp(48px, 8vh, 96px);
+  }
+
+  .rv-family {
+    display: grid;
+    gap: 10px;
+    margin-top: 36px;
+    color: var(--fg-3);
+  }
+
+  .rv-family li {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1fr) auto;
+    gap: 18px;
+    max-width: 720px;
+  }
+
+  .rv-family li.is-built,
+  .rv-family a {
+    color: var(--aqua-300);
+  }
+
+  /* (the horizon behind the hero-size object reaches past the screen's edge: clipped here, or phones widen the layout
+     viewport to it; the same as execution.css does for its scene) */
+  .rv-hero,
+  .rv-obj {
+    overflow-x: clip;
+  }
+
+  .rv-obj {
+    padding-top: clamp(64px, 10vh, 120px);
+    padding-bottom: clamp(64px, 10vh, 120px);
+    border-top: 1px solid rgb(214 236 244 / 0.08);
+  }
+
+  .rv-code {
+    color: var(--accent-ink);
+  }
+
+  .rv-name {
+    margin-top: 10px;
+    font-size: var(--fs-h2);
+    font-weight: 520;
+    line-height: 1.05;
+  }
+
+  .rv-sub {
+    margin-top: 14px;
+    color: var(--fg-3);
+  }
+
+  .rv-row {
+    margin-top: clamp(48px, 8vh, 96px);
+  }
+
+  .rv-row-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    gap: clamp(24px, 3vw, 64px);
+    align-items: center;
+  }
+
+  .rv-tag {
+    color: var(--fg-3);
+  }
+
+  .rv-text {
+    margin-top: 14px;
+    max-width: 34ch;
+    color: var(--fg-2);
+  }
+
+  .rv-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .rv-btn {
+    min-height: 40px;
+  }
+
+  .rv-scrub {
+    display: grid;
+    gap: 8px;
+    margin-top: 22px;
+    max-width: 320px;
+    color: var(--fg-3);
+  }
+
+  /* the horizon behind the object, as the scene of “Built for execution” has it (execution.css .scene-visual) */
+  .rv-stage {
+    isolation: isolate;
+  }
+
+  .rv-stage::before {
+    content: '';
+    position: absolute;
+    inset: -12% -16% -16%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(30% 10% at 50% 80%, rgb(44 229 213 / 0.08), transparent 100%),
+      radial-gradient(42% 0.42% at 50% 47%, rgb(183 246 239 / 0.5), transparent 100%),
+      radial-gradient(45% 3% at 50% 47%, rgb(44 229 213 / 0.2), transparent 100%),
+      radial-gradient(56% 14% at 50% 47%, rgb(77 181 255 / 0.12), transparent 100%),
+      radial-gradient(70% 50% at 50% 52%, rgb(27 95 217 / 0.15), transparent 100%);
+    -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 52%, transparent 100%);
+    mask-image: radial-gradient(50% 50% at 50% 50%, #000 52%, transparent 100%);
+  }
+
+  .rv-shelf {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 1.35fr);
+    gap: 14px;
+    margin-top: 18px;
+    max-width: 980px;
+  }
+
+  .rv-compart {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 72px 28px 26px;
+    border: 1px solid rgb(214 236 244 / 0.1);
+    background: linear-gradient(180deg, rgb(10 22 40 / 0.55), rgb(2 15 31 / 0.2));
+  }
+
+  .rv-closed {
+    padding: 72px 8px 26px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rv-states {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 18px;
+  }
+
+  .rv-states figcaption {
+    margin-top: 10px;
+    color: var(--fg-3);
+  }
+
+  .rv-family-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 28px 18px;
+    margin-top: 28px;
+  }
+
+  .rv-family-row figcaption,
+  .rv-closed-row figcaption {
+    margin-top: 8px;
+    color: var(--fg-3);
+  }
+
+  .rv-closed-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  /* a compartment: the object in its middle, its code at its foot (the same line in every compartment) */
+  .rv-closed-row figure {
+    display: flex;
+    flex-direction: column;
+    width: 170px;
+    min-height: 300px;
+    padding: 16px 0;
+    border: 1px solid rgb(214 236 244 / 0.1);
+    background: linear-gradient(180deg, rgb(10 22 40 / 0.55), rgb(2 15 31 / 0.2));
+  }
+
+  .rv-closed-row figure > :global(.obj-slot) {
+    margin-block: auto;
+  }
+
+  .rv-closed-row figcaption {
+    padding: 0 10px;
+  }
+
+  .rv-file {
+    max-width: 420px;
+    margin-top: 18px;
+    border: 1px dashed rgb(214 236 244 / 0.16);
+  }
+
+  .rv-file img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 1079.98px) {
+    .rv-row-hero,
+    .rv-states {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

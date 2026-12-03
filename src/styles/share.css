@@ -1,0 +1,297 @@
+/* ==========================================================================
+   The share images (components/share/ShareCard.astro): a fixed 1200 × 630 card, photographed into
+   public/share/<id>.jpg. Only the review page /review/share/ loads this file.
+   ========================================================================== */
+
+.sc {
+  position: relative;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #edf4f7;
+  background: #020b16;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.sc-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+/* --- the words: kicker, title, line ------------------------------------------------------------------------- */
+.sc-copy {
+  position: absolute;
+  left: 72px;
+  top: 0;
+  bottom: 128px;
+  width: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding-top: 40px;
+}
+.sc-kicker {
+  margin: 0 0 26px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #73ece1;
+}
+.sc-title {
+  margin: 0;
+  font-weight: 560;
+  font-stretch: 104%;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+  text-wrap: balance;
+  color: #edf4f7;
+}
+.sc-title-xl { font-size: 92px; }
+.sc-title-l { font-size: 74px; }
+.sc-title-m { font-size: 64px; }
+.sc-title-s { font-size: 58px; }
+.sc-title-xs { font-size: 48px; }
+.sc-sub {
+  margin: 28px 0 0;
+  max-width: 510px;
+  font-size: 28px;
+  line-height: 1.34;
+  font-stretch: 100%;
+  text-wrap: pretty;
+  color: rgb(220 233 240 / 0.8);
+}
+
+/* --- the foot: the lock-up and the address ---------------------------------------------------------------- */
+.sc-foot {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  bottom: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sc-lockup {
+  display: block;
+  height: 30px;
+  width: auto;
+  color: #edf4f7;
+}
+.sc-domain {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: rgb(206 222 232 / 0.62);
+}
+
+/* --- an object (a service's, the emblem, the row): its scene on the right ---------------------------------- */
+.sc-object {
+  position: absolute;
+  z-index: -1;
+  left: 568px;
+  top: 78px;
+  width: 650px;
+}
+.sc-object img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* its light on the ground: a quiet glow where the platform stands */
+.sc-object::before {
+  content: '';
+  position: absolute;
+  inset: 22% 4% -2%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(44 229 213 / 0.1), transparent);
+}
+.sc-object-row {
+  left: 540px;
+  top: 96px;
+  width: 680px;
+}
+.sc-object-s03 {
+  top: 66px;
+}
+
+/* --- the home hero's structure ------------------------------------------------------------------------------ */
+.sc-structure {
+  position: absolute;
+  z-index: -1;
+  right: 46px;
+  top: 34px;
+  height: 548px;
+}
+.sc-structure > * {
+  position: absolute;
+  display: block;
+}
+.sc-slab {
+  height: auto;
+}
+.sc-rail {
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgb(183 246 239 / 0.95), rgb(44 229 213 / 0.85) 40%, rgb(44 229 213 / 0.55));
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.55), 0 0 26px rgb(44 229 213 / 0.25);
+}
+.sc-contact {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 6 14 / 0.75), transparent);
+  z-index: 8;
+}
+.sc-sphere {
+  height: auto;
+  z-index: 9;
+}
+
+/* --- How We Work's line, in the page's own styles (hww-line.css): only where it stands is set here --------------- */
+.sc .sc-hwl {
+  /* the page's one measure, fixed for the card; the names' column is the stage's left margin */
+  --u: 96px;
+  --names: 150px;
+  --bg: #071a2e;
+  /* the horizon, the last stop (the landing is a crossing's drop below it) */
+  --h: 168px;
+  --stop-y: 410px;
+  position: absolute;
+  z-index: -1;
+  left: 500px;
+  top: 0;
+  width: 700px;
+  height: 630px;
+}
+.sc-hwl-at {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--h);
+  height: 0;
+}
+/* the horizon and the bloom's line keep clear of the title */
+.sc-hwl .hwl-horizon {
+  left: 90px;
+}
+.sc-hwl .hwl-bloom::after {
+  left: 28%;
+}
+.sc-hwl .hwl-horizon i {
+  transform: none;
+}
+.sc-hwl .hwl-seg {
+  bottom: auto;
+}
+.sc-hwl-tt {
+  top: var(--h);
+  height: calc(var(--stop-y) - var(--h));
+}
+.sc-hwl-you {
+  top: var(--h);
+  height: calc(var(--stop-y) + var(--cross-dy) - var(--h));
+}
+.sc-hwl-stop {
+  left: var(--tt);
+  top: var(--stop-y);
+}
+.sc-hwl-done {
+  top: calc(var(--stop-y) + var(--cross-dy));
+  height: 630px;
+}
+.sc-hwl-ball {
+  left: var(--tt);
+  top: calc(var(--h) + var(--u) / 2);
+}
+
+/* --- a drawing (a page's, or a record's cover) ------------------------------------------------------------- */
+.sc-art {
+  position: absolute;
+  z-index: -1;
+  left: 620px;
+  top: 96px;
+  width: 520px;
+  height: 440px;
+  overflow: visible;
+}
+.sc--record .sc-art {
+  left: 576px;
+  top: 150px;
+}
+.sc-art path,
+.sc-art rect,
+.sc-art circle {
+  vector-effect: non-scaling-stroke;
+}
+.sc-text {
+  stroke: rgb(237 244 247 / 0.42);
+  stroke-width: 7;
+}
+.sc-text-dim {
+  stroke: rgb(190 222 238 / 0.16);
+  stroke-width: 7;
+}
+.sc-dot {
+  fill: rgb(190 222 238 / 0.34);
+}
+.sc-ring {
+  stroke: rgb(190 222 238 / 0.5);
+  stroke-width: 2;
+  fill: #06172a;
+}
+.sc-halo {
+  fill: rgb(44 229 213 / 0.1);
+}
+.sc-hot {
+  stroke: #2ce5d5;
+  stroke-width: 2.2;
+  fill: rgb(6 23 42 / 0.9);
+}
+.sc-core {
+  fill: #b7f6ef;
+}
+.sc-cursor {
+  fill: #2ce5d5;
+}
+/* the 404's grid: its missing point's ring is the quiet one */
+.sc--missing .sc-ring {
+  stroke: rgb(240 100 90 / 0.7);
+  stroke-dasharray: 3 4;
+  fill: none;
+}
+
+/* --- 404: the number as a signal that cannot lock ------------------------------------------------------------ */
+.sc-title-sig {
+  position: relative;
+  font-size: 220px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-stretch: 112%;
+}
+.sc-sig {
+  position: relative;
+}
+.sc-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  mix-blend-mode: screen;
+}
+.sc-ghost-a {
+  color: rgb(44 229 213 / 0.55);
+  transform: translate(-7px, 0);
+  clip-path: inset(18% 0 52% 0);
+}
+.sc-ghost-b {
+  color: rgb(240 100 90 / 0.5);
+  transform: translate(9px, 0);
+  clip-path: inset(58% 0 14% 0);
+}
+.sc--signal .sc-sig {
+  color: rgb(237 244 247 / 0.92);
+}

@@ -1,0 +1,106 @@
+---
+/**
+ * The one layout: document head (each page's own title and description, from data/pages.ts), Astro's client
+ * router, the page transition layer, the header (kept across pages), the page and the footer.
+ *
+ * Pages: <Base page="about"> … </Base>. A page's own script goes inside it, as a <script> that imports its entry
+ * (scripts/pages/*.ts) and registers with onPage(): the router runs it before the page is set up, also when the
+ * page is reached by a navigation. Shared components set themselves up from scripts/main.ts.
+ */
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/monaspace-neon/400.css';
+import '@fontsource/monaspace-neon/500.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/header.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Interlude from '../components/Interlude.astro';
+import Footer from '../components/Footer.astro';
+import Seo from '../components/Seo.astro';
+import { pages, type PageId } from '../data/pages';
+import type { ArticleSeo } from '../data/seo';
+import monaLatin from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+
+interface Props {
+  /** the page's entry in data/pages.ts (its id is also <html data-page>) */
+  page: PageId | 'review';
+  /** only for pages outside data/pages.ts (the review page) */
+  title?: string;
+  description?: string;
+  /** the footer closes every page; off only where a page has its own end */
+  footer?: boolean;
+  /** keep the page out of search engines (the review page) */
+  noindex?: boolean;
+  /** an Insights record's page: what its share card and structured data say (components/Seo.astro) */
+  article?: ArticleSeo;
+}
+const { page, footer = true, noindex = false, article } = Astro.props;
+const meta = page === 'review' ? null : pages[page];
+const title = Astro.props.title ?? meta?.title ?? 'TT Solutions';
+const description = Astro.props.description ?? meta?.description ?? '';
+// the page's clean address (pages are built as files: /about.html at build time; site/DEVIR.md §15.1)
+const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '').replace(/\/+$/, '') || '/';
+---
+<!doctype html>
+<html lang="en" data-page={page} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#020f1f" />
+    <link rel="preload" href={monaLatin} as="font" type="font/woff2" crossorigin />
+    {/* canonical, robots, icons, share card, structured data: components/Seo.astro (data/seo.ts) */}
+    <Seo page={page} title={title} description={description} noindex={noindex} article={article} />
+    <ClientRouter />
+    <script is:inline>
+      // Runs before the first paint, and again on every page the router swaps in (<html>'s attributes are replaced
+      // with the new page's): marks scripting, applies the review switches, and decides how the home hero builds.
+      (function () {
+        var d = document.documentElement;
+        function root(first) {
+          d.classList.add('js');
+          var q = location.search;
+          // reading surfaces are dark by default; ?day=light shows them on paper, ?band=grid the alternative dawn band
+          if (/[?&]day=(light|day)\b/.test(q)) d.setAttribute('data-day', 'light');
+          var band = q.match(/[?&]band=(grid)\b/);
+          if (band) d.setAttribute('data-band', band[1]);
+          if (d.getAttribute('data-page') !== 'home') return;
+          var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) return;
+          // a slow connection (or Data Saver), where the browser says so: no opening to wait for, the hero as it is
+          // from the first paint (the opening is not a loading screen; site/DEVIR.md §15)
+          var net = navigator.connection;
+          if (first && net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || ''))) return;
+          // reached from another page of the site: the short build (the opening plays once, on a first load)
+          if (!first) return d.classList.add('hero-quick');
+          var seen = false;
+          try { seen = sessionStorage.getItem('tt-intro') === '1'; } catch (e) {}
+          var force = /[?&]intro\b/.test(q);
+          if ((force || !seen) && !location.hash) d.classList.add('intro-pending');
+          else d.classList.add('hero-quick');
+        }
+        root(true);
+        // a reload puts the page back where it was (the router, from history.state): that place is measured on the
+        // finished layout, but it is set while the page is still short (the held sections take their scroll length
+        // as their scripts set up). The browser's scroll anchoring would then carry the page down by that length,
+        // into a later section (seen reloading on Our Services, 23 Nov 2026). Off until the page has settled (main.ts)
+        d.style.overflowAnchor = 'none';
+        document.addEventListener('astro:after-swap', function () { root(false); });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Interlude />
+    <Header current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {footer && <Footer />}
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

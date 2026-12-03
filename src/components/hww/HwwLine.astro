@@ -1,0 +1,101 @@
+---
+/**
+ * How We Work, the hero and the four phases (TASARIM.md §11.1–11.2): one line, top to bottom. The page is the
+ * method's showcase, and it is built round one idea: a two-lane line coming down the page. The home page's handover
+ * line makes the method felt at a glance; here the same line is opened: to be read, studied, shown to someone.
+ * Hero (night): the line's first row. The title stands on the horizon on the left axis; right of it, from the
+ * horizon down, the line begins (a light where the rail meets the horizon): two lanes side by side, their names over
+ * them in the system voice; the sentence right of the lanes, where the phases' words stand below. TT's lane is a lit
+ * rail with body (a glass channel, a light in its core) with the site's steel sphere waiting at its head; the client's
+ * is dotted. Down the rail a beat of light runs at the site's tempo: the rhythm that beats quietly everywhere on the
+ * site gets its name here (weekly cadence). The line's whole material is drawn from one measure, the sphere's
+ * diameter, which grows with the screen (styles/hww-line.css `--u`).
+ * Phases (dusk): the lanes go on down the section in its normal flow. Right of them the four phases, each a roomy
+ * block: its number and name in the heading's voice (left of the lanes, at the phase's stop), its long sentence and
+ * its three deliverables as small glass documents. During Execute small beats cross from TT's lane to the client's:
+ * the weekly status reports. In the last phase the rail crosses onto the client's lane at the logo's angle, lands in a
+ * node on it (the handover) and goes on there, lit, to the section's end; TT's lane ends at the crossing. Where the
+ * line arrives, the sentence.
+ * Each phase draws its own part of the lanes (so the line stands, and follows its words, without script); the
+ * script (scripts/hww/line.ts) rides the sphere down it with the visitor's scrolling and resolves each phase once.
+ */
+import { hwwHero as H, hwwPhases as P } from '../../data/how-we-work';
+import '../../styles/components.css';
+---
+<div class="hwl" data-hwl>
+  <section class="hwl-hero surface-night" data-surface="night" aria-labelledby="hww-title">
+    <div class="hwl-sky" aria-hidden="true">
+      <div class="hwl-horizon" data-hwl-horizon><i></i></div>
+    </div>
+    <div class="container hwl-hero-in">
+      <div class="hwl-copy">
+        <h1 class="hwl-title" id="hww-title" data-hwl-title>{H.title}</h1>
+        <p class="hwl-lead" data-hwl-lead>{H.lead}</p>
+      </div>
+      {/* the head of the line: the two lanes from the horizon down, their names, the beat and its name; a light where
+          the rail meets the horizon (the first screen's centre of gravity, beside the title) */}
+      <div class="hwl-head" aria-hidden="true">
+        <i class="hwl-bloom" data-hwl-bloom></i>
+        <span class="mono hwl-name hwl-name-tt">{H.lanes[0]}</span>
+        <span class="mono hwl-name hwl-name-you">{H.lanes[1]}</span>
+        <i class="hwl-seg hwl-seg-tt" data-hwl-head-lane></i>
+        <i class="hwl-seg hwl-seg-you" data-hwl-head-lane></i>
+        <i class="hwl-beat" data-hwl-beat></i>
+        <span class="mono hwl-cadence" data-hwl-cadence><i></i>{H.cadence}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="hwl-phases surface-day" id="phases" data-surface="day" aria-labelledby="phases-title">
+    <div class="container">
+      <header class="hwl-intro">
+        <h2 class="hwl-h2" id="phases-title">{P.title}</h2>
+        <p class="hwl-length">{P.length}</p>
+      </header>
+      <ol class="hwl-list" data-hwl-list>
+        {P.phases.map((ph, i) => (
+          <li class:list={['hwl-phase', `hwl-phase-${i + 1}`]} data-hwl-phase={i}>
+            <i class="hwl-seg hwl-seg-tt" aria-hidden="true"></i>
+            <i class="hwl-seg hwl-seg-you" aria-hidden="true"></i>
+            {/* the last phase: the rail crosses at the logo's angle and lands on the client's lane (the handover) */}
+            {i === 3 && <i class="hwl-seg hwl-seg-you hwl-later" aria-hidden="true"></i>}
+            {i === 3 && <i class="hwl-cross" aria-hidden="true" data-hwl-cross></i>}
+            {i === 3 && <i class="hwl-seg hwl-seg-done" aria-hidden="true"></i>}
+            {i === 3 && <i class="hwl-node hwl-land" aria-hidden="true" data-hwl-land></i>}
+            {i === 2 && (
+              <span class="hwl-reports" aria-hidden="true" data-hwl-reports>
+                <i></i><i></i><i></i>
+              </span>
+            )}
+            <h3 class="hwl-ph-name" data-hwl-name>
+              <span class="mono hwl-ph-n">{ph.n}</span>
+              {/* the phase's stop on TT's rail sits level with its name's first line */}
+              <span class="hwl-ph-word">{ph.name}<i class="hwl-node hwl-stop" aria-hidden="true" data-hwl-stop></i></span>
+            </h3>
+            <div class="hwl-ph-body">
+              <p class="hwl-ph-text" data-hwl-text>{ph.text}</p>
+              <ul class="hwl-docs" aria-label={P.deliverables}>
+                {ph.items.map((it) => (
+                  <li class="hwl-doc" data-hwl-doc>
+                    <span class="hwl-doc-name">{it}</span>
+                    <i class="hwl-doc-rows" aria-hidden="true"></i>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="hwl-arrive" data-hwl-arrive>
+        <i class="hwl-seg hwl-seg-you hwl-later" aria-hidden="true"></i>
+        <i class="hwl-seg hwl-seg-done" aria-hidden="true"></i>
+        <i class="hwl-end" aria-hidden="true" data-hwl-end></i>
+        <p class="hwl-arrive-text">{P.arrival}</p>
+        <p class="hwl-note">{P.note}</p>
+      </div>
+    </div>
+  </section>
+
+  {/* the sphere (its place is the script's: the head of TT's rail, then wherever the visitor's scrolling has it) */}
+  <i class="hwl-ball" aria-hidden="true" data-hwl-ball><img src="/media/hero/sphere-280w.webp" srcset="/media/hero/sphere-160w.webp 160w, /media/hero/sphere-280w.webp 280w, /media/hero/sphere-512w.webp 512w" sizes="(max-width: 1079.98px) 64px, (min-width: 1900px) 150px, 120px" width="280" height="280" alt="" /></i>
+</div>

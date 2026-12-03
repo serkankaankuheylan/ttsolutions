@@ -1,0 +1,12 @@
+---
+/** A legal text: plain, or its parts with the links the live page has (data/legal.ts `Text`). */
+import type { Text } from '../../data/legal';
+
+interface Props {
+  t: Text;
+}
+const { t } = Astro.props;
+const parts = Array.isArray(t) ? t : [t];
+const ext = (href: string) => /^https?:/.test(href);
+---
+{parts.map((p) => (typeof p === 'string' ? p : <a href={p.href} target={ext(p.href) ? '_blank' : undefined} rel={ext(p.href) ? 'noopener' : undefined}>{p.t}</a>))}

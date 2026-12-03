@@ -1,0 +1,92 @@
+---
+/**
+ * One service object (scene/objects.ts) in its frame: a slot the object canvas of its host draws into
+ * (scripts/objects/canvas.ts; the host is any element with `data-obj-host` around one or more slots).
+ *
+ *   <div class="obj-host" data-obj-host><ObjectView id="s01" state="live" label /></div>
+ *
+ * state   unresolved | start | complete | live (it resolves out of the dot lattice, plays its signature once, then
+ *         lives in its calm loop)
+ * label   the object's label (TASARIM.md 10.2; S—01: “0 → 1”), drawn as the hero draws its labels: a short label
+ *         in the system voice and a hairline that reaches the object and ends in a dot
+ * still   the complete picture as an <img> (shown without WebGL and without script; the page's own fallback)
+ */
+import { OBJECTS } from '../scripts/scene/objects';
+
+interface Props {
+  id: string;
+  state?: 'unresolved' | 'start' | 'complete' | 'live';
+  label?: boolean;
+  still?: boolean;
+  class?: string;
+  /** how wide it is drawn, for the still's srcset */
+  sizes?: string;
+  /** an accessible name (the service's name); without it the object is decoration */
+  name?: string;
+  /** 'tight': the object's closer frame (ObjectDef.tight), for its unresolved picture in a narrow place; 'whole': the
+   *  object at rest with its platform whole (ObjectDef.whole; the menu panel's window, whose canvas plays no signature) */
+  frame?: 'full' | 'tight' | 'whole';
+}
+const { id, state = 'complete', label = false, still = true, class: cls = '', sizes = '50vw', name, frame = 'full' } = Astro.props;
+const def = OBJECTS[id];
+if (!def) throw new Error(`no object ${id}`);
+const box = frame === 'whole' ? (def.whole ?? def.tight) : frame === 'tight' ? def.tight : null;
+const W = box ? box[1] - box[0] : 1054;
+const { top, bottom } = box ? { top: box[2], bottom: box[3] } : def.frame;
+const H = bottom - top;
+const f = (v: number) => Math.round(v * 100) / 100;
+const lab = label ? def.label : undefined;
+// the label's hairline: from the label to just short of the dot on the object (stage px)
+const GAP = 96;
+const lx = lab ? (lab.side === 'left' ? lab.at[0] - GAP : lab.at[0] + GAP) : 0;
+const stillBase = `/media/objects/${id}-complete`;
+// the still is the full frame (stage x 0…1054, y frame.top…frame.bottom): in the whole frame it is cropped to it
+const crop = frame === 'whole' && box ? `width:${f((1054 / W) * 100)}%;left:${f((-box[0] / W) * 100)}%;top:${f((-(box[2] - def.frame.top) / H) * 100)}%` : undefined;
+---
+<div
+  class:list={['obj-slot', cls]}
+  data-obj-slot
+  data-object={id}
+  data-state={state}
+  data-frame={box ? frame : undefined}
+  data-crop={crop ? '' : undefined}
+  style={`aspect-ratio:${W}/${H}`}
+  role={name ? 'img' : undefined}
+  aria-label={name}
+  aria-hidden={name ? undefined : 'true'}
+>
+  {still && (!box || crop) && (
+    <img
+      class:list={['obj-still', { 'obj-still-crop': crop }]}
+      style={crop}
+      src={`${stillBase}-1050w.webp`}
+      srcset={`${stillBase}-560w.webp 560w, ${stillBase}-1050w.webp 1050w, ${stillBase}-2100w.webp 2100w`}
+      sizes={sizes}
+      width={crop ? 1054 : W}
+      height={crop ? def.frame.bottom - def.frame.top : H}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  )}
+  {lab && (
+    <div
+      class:list={['obj-tag', { 'is-stepped': state !== 'start' }]}
+      data-obj-label
+      style={`--rise:${f((((lab.from ?? lab.at[1]) - lab.at[1]) / H) * 100)}%`}
+      aria-hidden="true"
+    >
+      <svg class="obj-leader" viewBox={`0 ${f(top)} ${W} ${f(H)}`} preserveAspectRatio="none">
+        <line x1={f(lx)} y1={f(lab.at[1])} x2={f(lab.side === 'left' ? lab.at[0] - 10 : lab.at[0] + 10)} y2={f(lab.at[1])} />
+      </svg>
+      <span class="obj-dot" style={`left:${f((lab.at[0] / W) * 100)}%;top:${f(((lab.at[1] - top) / H) * 100)}%`}></span>
+      <span
+        class="mono obj-label"
+        data-side={lab.side}
+        style={lab.side === 'left' ? `right:${f(100 - ((lx - 14) / W) * 100)}%;top:${f(((lab.at[1] - top) / H) * 100)}%` : `left:${f(((lx + 14) / W) * 100)}%;top:${f(((lab.at[1] - top) / H) * 100)}%`}
+      >
+        <span class="obj-from">{lab.text[0]}</span><span class="obj-arrow">→</span><span class="obj-to">{lab.text[1]}</span>
+      </span>
+    </div>
+  )}
+</div>

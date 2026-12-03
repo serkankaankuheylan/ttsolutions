@@ -1,0 +1,911 @@
+/* ==========================================================================
+   Dawn transition + “Built for execution” (first reading surface)
+   Reading surfaces are dark by default; html[data-day='light'] is the paper
+   alternative. html[data-band='grid'] swaps the dawn band for its alternative.
+   ========================================================================== */
+
+/* --- dawn: night dissolves as a dot matrix into a band of light ---------------- */
+
+.dawn {
+  position: relative;
+  height: clamp(220px, 38vh, 420px);
+  /* a whole number of 20 px rows, so the grid alternative continues seamlessly into the section */
+  height: round(down, clamp(220px, 38vh, 420px), 20px);
+  margin-top: -1px;
+  overflow: hidden;
+  /* the light the dots open onto: it rises out of the night and stays up while the dots thin out, so the
+     whole band reads as thick on the dark surface as on paper; only below the last dots does it settle */
+  background: linear-gradient(180deg,
+      #020c19 0%,
+      #082038 13%,
+      #124466 28%,
+      #1c6488 42%,
+      #237399 55%,
+      #216e93 64%,
+      #1a5c7d 73%,
+      #144864 83%,
+      #0f2c45 93%,
+      #0b1a2c 100%);
+}
+
+html[data-day='light'] .dawn {
+  background: linear-gradient(180deg,
+      #0b2a44 0%,
+      #1b4866 20%,
+      #42718d 40%,
+      #8daebf 60%,
+      #cfdfe6 80%,
+      var(--day-50) 96%);
+}
+
+.dawn-light {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 8%;
+  height: 84%;
+  background: radial-gradient(42% 46% at 64% 52%, rgb(143 236 228 / 0.2), rgb(77 181 255 / 0.08) 50%, transparent 76%);
+  transform-origin: 64% 50%;
+  mix-blend-mode: screen;
+}
+
+html[data-day='light'] .dawn-light {
+  top: 0;
+  height: 70%;
+  background: radial-gradient(48% 70% at 64% 0%, rgb(183 246 239 / 0.42), rgb(143 208 255 / 0.16) 45%, transparent 75%);
+  transform-origin: 64% 0;
+}
+
+.dawn-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  bottom: -14%;
+  background-image: url('/media/dawn/halftone.webp');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 50% 0;
+  will-change: transform;
+}
+
+/* alternative band (?band=grid): scattered, trembling points that settle into the 20 px grid */
+.dawn-grid {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-band='grid'] .dawn {
+  background: linear-gradient(180deg, #020c19 0%, #06182c 30%, #0d2840 62%, #0b1a2c 100%);
+}
+
+html[data-band='grid'][data-day='light'] .dawn {
+  background: linear-gradient(180deg, #020c19 0%, #0d2b45 30%, #6f97ad 70%, var(--day-50) 100%);
+}
+
+html[data-band='grid'] .dawn-dots {
+  display: none;
+}
+
+html[data-band='grid'] .dawn-light {
+  top: 0;
+  height: 100%;
+  background: radial-gradient(46% 60% at 64% 30%, rgb(77 181 255 / 0.1), transparent 75%);
+}
+
+html[data-band='grid'].js .dawn-grid {
+  display: block;
+}
+
+/* the grid carries on, fading, into the top of the section */
+html[data-band='grid'] .exec::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(70vh, 640px);
+  background: radial-gradient(circle at 1.5px 1.5px, rgb(183 246 239 / 0.15) 1px, transparent 1.6px) 0 0 / 20px 20px;
+  -webkit-mask: linear-gradient(#000, transparent);
+  mask: linear-gradient(#000, transparent);
+  pointer-events: none;
+}
+
+html[data-band='grid'][data-day='light'] .exec::before {
+  background: radial-gradient(circle at 1.5px 1.5px, rgb(10 22 40 / 0.14) 1px, transparent 1.6px) 0 0 / 20px 20px;
+}
+
+/* --- section ------------------------------------------------------------------- */
+
+.exec {
+  position: relative;
+  padding-top: clamp(40px, 7vh, 96px);
+  padding-bottom: clamp(96px, 16vh, 180px);
+  /* the scene's glow (.scene-visual::before) reaches past the screen's right edge: without this the page grows
+     sideways (scriptable), and phones widen the layout viewport to it, pushing the fixed header's menu button off
+     screen. `clip` makes no scroll container: the pinning (sticky) is untouched; the section spans the screen, so
+     nothing that was visible is cut */
+  overflow-x: clip;
+}
+
+.exec-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+  gap: clamp(36px, 5.5vw, 104px);
+  align-items: start;
+}
+
+.exec-eyebrow {
+  color: var(--accent-ink);
+  margin-bottom: 18px;
+}
+
+.exec-title {
+  position: relative;
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.exec-body {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(22px, 3vh, 32px);
+  max-width: 34em;
+  color: var(--fg-2);
+  line-height: 1.66;
+}
+
+.exec-signature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  font-weight: 560;
+  font-stretch: 104%;
+  color: var(--fg);
+}
+
+.exec-signature::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  flex: none;
+  background: var(--accent);
+}
+
+.exec-link {
+  margin-top: 30px;
+}
+
+.exec-title .title-text {
+  display: block;
+}
+
+/* the light that reveals the heading */
+.exec-title .title-scan {
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  left: 0;
+  width: 2px;
+  background: var(--aqua-400);
+  box-shadow: 0 0 14px 2px rgb(44 229 213 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- the sequence: a short held stretch in which the cards play one after another ---------- */
+/* Script adds .is-sequenced and one of .pin-grid (wide: the whole section holds, scene and board share a
+   cell) or .pin-stage (narrow: only the stage holds, the board follows). Without it: the board alone. */
+
+.scene {
+  display: none;
+}
+
+.exec.is-sequenced .scene {
+  display: block;
+  /* never taller than the room it is held in (head, words and, on narrow screens, the title take the rest) */
+  --scene-chrome: 210px;
+  width: min(100%, calc((100svh - var(--header-h-condensed) - var(--scene-chrome)) * var(--sv-ar, 1.4056)));
+  margin-inline: auto;
+}
+
+.scene-title {
+  display: none;
+}
+
+.exec.is-sequenced.pin-stage .scene {
+  --scene-chrome: 290px;
+}
+
+.exec.is-sequenced.pin-stage .scene-title {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.scene-title .exec-eyebrow {
+  margin-bottom: 8px;
+}
+
+/* narrow: the title over the held stage steps aside while the cards play, and comes back before them */
+.scene-title > * {
+  transition:
+    opacity 480ms var(--ease-out) 220ms,
+    transform 760ms var(--ease-settle) 220ms;
+}
+
+.scene-title.is-away > * {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 360ms var(--ease-settle);
+}
+
+.scene-title-text {
+  font-size: clamp(1.625rem, 1rem + 2.9vw, 2.5rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.exec.is-sequenced.pin-grid .exec-pin {
+  height: calc(100svh - var(--header-h-condensed) + var(--pin-d, 0px));
+}
+
+.exec.is-sequenced.pin-grid .exec-sticky {
+  position: sticky;
+  top: var(--header-h-condensed);
+  height: calc(100svh - var(--header-h-condensed));
+  display: flex;
+  align-items: center;
+}
+
+.exec.is-sequenced.pin-grid .exec-sticky > .container {
+  width: 100%;
+}
+
+.exec.is-sequenced.pin-grid .exec-track {
+  display: grid;
+}
+
+/* While the cards play the board is not shown (22 Nov 2026: the summary that used to assemble as a last step
+   is gone, the page scrolls on after the last card). It stays in the document as the section's text for
+   assistive technology (the scene is aria-hidden), and it is what shows without script or with reduced motion. */
+.exec.is-sequenced .board {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.exec.is-sequenced.pin-stage .exec-stage {
+  height: calc(var(--scene-h, 0px) + var(--pin-d, 0px));
+}
+
+.exec.is-sequenced.pin-stage .scene {
+  position: sticky;
+  top: calc(var(--header-h-condensed) + max(10px, (100svh - var(--header-h-condensed) - var(--scene-h, 0px)) / 2));
+}
+
+/* scene head: one tick per card (the chapter names that stood here are gone: the words beside the picture say it) */
+.scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  height: 28px;
+  margin-bottom: 14px;
+}
+
+/* the head waits while the section's text (or title) stands, and comes in with the first card's words */
+.exec.is-sequenced .scene-head {
+  transition:
+    opacity 480ms var(--ease-out) 220ms,
+    transform 760ms var(--ease-settle) 220ms;
+}
+
+.exec.is-sequenced .scene-head.is-waiting {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 360ms var(--ease-settle);
+}
+
+.scene-ticks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.scene-ticks li {
+  display: block;
+  padding: 6px 0;
+}
+
+/* a wider gap where the chapter changes */
+.scene-ticks li[data-col='1']:not([data-col='1'] ~ [data-col='1']),
+.scene-ticks li[data-col='2']:not([data-col='2'] ~ [data-col='2']),
+.scene-ticks li[data-col='3']:not([data-col='3'] ~ [data-col='3']) {
+  margin-left: 9px;
+}
+
+.scene-ticks i {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--line-strong);
+  transition: background-color 240ms var(--ease-out);
+}
+
+.scene-ticks .is-done i {
+  background: var(--teal-500);
+}
+
+.scene-ticks .is-current i {
+  background: var(--fg);
+}
+
+/* the stage the visuals are rebuilt on: one platform standing in the section's own space, no box around it
+   (owner, 22 Nov 2026: the framed picture read as plain). Behind it the horizon: a level light far off that opens
+   from aqua to azure (the plan's first source of light), the lattice of dots dying away around it, and under the
+   platform's near edges the spill of its own teal line. The line of light that crosses the picture dies away before the canvas's
+   edges (in its own shader: a CSS mask on the canvas cost frames); the renders shown without the canvas fade the same way */
+.scene-visual {
+  position: relative;
+  aspect-ratio: var(--sv-ar, 1.32);
+  isolation: isolate;
+  /* how the pictures fade out at their edges (the platform starts well inside) */
+  --sv-fade: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+}
+
+.scene-visual::before {
+  content: '';
+  position: absolute;
+  inset: -16% -20% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* grain: keeps the wide dark gradients from banding */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.8 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    /* the spill of the platform's lit edges on what lies under it */
+    radial-gradient(30% 10% at 50% 79%, rgb(44 229 213 / 0.1), transparent 100%),
+    /* the horizon: one level line of light far behind the platform, aqua at its heart, opening to azure */
+    radial-gradient(42% 0.45% at 50% 41%, rgb(183 246 239 / 0.55), transparent 100%),
+    radial-gradient(45% 3.2% at 50% 41%, rgb(44 229 213 / 0.22), transparent 100%),
+    radial-gradient(56% 15% at 50% 41%, rgb(77 181 255 / 0.13), transparent 100%),
+    radial-gradient(70% 52% at 50% 48%, rgb(27 95 217 / 0.17), transparent 100%);
+  /* nothing of it ends on an edge */
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 52%, transparent 100%);
+}
+
+/* the lattice the pictures resolve from, a whisper, gone before it reaches an edge */
+.scene-visual::after {
+  content: '';
+  position: absolute;
+  inset: -6% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 1.5px 1.5px, rgb(190 222 238 / 0.09) 1px, transparent 1.6px) 0 0 / 20px 20px;
+  -webkit-mask-image: radial-gradient(60% 62% at 50% 50%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(60% 62% at 50% 50%, #000 40%, transparent 100%);
+}
+
+html[data-day='light'] .scene-visual::before {
+  background: radial-gradient(70% 50% at 50% 52%, rgb(77 181 255 / 0.16), transparent 100%);
+}
+
+html[data-day='light'] .scene-visual::after {
+  background-image: radial-gradient(circle at 1.5px 1.5px, rgb(10 22 40 / 0.08) 1px, transparent 1.6px);
+}
+
+.sv {
+  position: absolute;
+  inset: 0;
+}
+
+/* the finished renders stay in the DOM; one is shown at rest when the canvas cannot draw */
+.sv-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+  -webkit-mask-image: var(--sv-fade);
+  mask-image: var(--sv-fade);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.sv-img.is-on {
+  visibility: visible;
+}
+
+/* the stage's single canvas (scripts/scene/stage.ts). Its size is set by the script: the host's own, rounded to a
+   whole number of device px (so it is drawn px for px); that may be a fraction of a px more than 100% */
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* the sphere's drop (scripts/scene/drop.ts): a stand-in of the stage's own sphere, moved by the compositor. Its
+   layer lies exactly over the stage's canvas and is not clipped, so the sphere can come from above the picture
+   (out from under the header); on narrow screens it is clipped to the picture, the title stands above it */
+.exec.is-sequenced .scene {
+  position: relative;
+}
+
+.scene-drop {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scene-drop.is-clipped {
+  overflow: hidden;
+  /* (no frame to come out from under: the sphere comes out of the dark at the picture's upper edge) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%);
+}
+
+.scene-ball {
+  position: absolute;
+  display: none;
+  will-change: transform;
+}
+
+/* narrow screens: the card's words under the held picture (wide screens read them in the copy column) */
+.scene-card {
+  display: none;
+}
+
+.exec.is-sequenced.pin-stage .scene-card {
+  display: block;
+  padding-top: 20px;
+}
+
+/* --- the reading cell: the section's text and the cards' notes take turns in one grid cell ---------- */
+/* Script sets is-ahead (waits above its place), is-on, is-behind (has gone below it) on the section's text
+   and on every note: scrolling on, words come down into place and the old ones go on down; scrolling back,
+   the same path upward. The words play on their own (transitions), so they are always whole at rest. */
+
+.exec-read {
+  display: grid;
+}
+
+.exec-read > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.exec-notes {
+  display: none;
+}
+
+.exec.is-sequenced.pin-grid .exec-copy .exec-notes,
+.exec.is-sequenced.pin-stage .scene-card .exec-notes {
+  display: grid;
+}
+
+.exec-note {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.note-title {
+  font-size: var(--fs-h3);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--fg);
+}
+
+.note-title-in {
+  display: block;
+}
+
+.note-problem {
+  max-width: 30em;
+  color: var(--fg-2);
+  line-height: 1.6;
+}
+
+/* the problem the scattered picture shows; once the parts are in place it is struck through, as on the board */
+.note-pain {
+  color: var(--fg);
+  background: linear-gradient(rgb(245 181 68 / 0.72), rgb(245 181 68 / 0.72)) no-repeat 0 58% / 0% 1.5px;
+  transition: background-size 640ms var(--ease-inout) 120ms, color 520ms var(--ease-out) 120ms;
+}
+
+.exec-note.is-solved .note-pain {
+  color: var(--fg-3);
+  background-size: 100% 1.5px;
+}
+
+/* the answer the gathered picture shows: the practice, verbatim, under the same short line as the signature */
+.note-answer {
+  position: relative;
+  max-width: 24em;
+  padding-left: 36px;
+  font-size: clamp(1.125rem, 0.9rem + 0.45vw, 1.375rem);
+  font-weight: 500;
+  font-stretch: 104%;
+  line-height: 1.32;
+  letter-spacing: -0.008em;
+  color: var(--fg);
+}
+
+.note-answer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* states: leaving is quick and plain (gone in 0.2 s); arriving waits for that, then comes down into place, one
+   line after the other */
+.exec.is-sequenced.pin-grid .exec-main > *,
+.exec-note > * {
+  transition: opacity 200ms var(--ease-out), transform 360ms var(--ease-settle);
+}
+
+.exec.is-sequenced.pin-grid .exec-main.is-on > *,
+.exec-note.is-on > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 480ms var(--ease-out) calc(220ms + var(--k, 0) * 90ms),
+    transform 760ms var(--ease-settle) calc(220ms + var(--k, 0) * 90ms);
+}
+
+.exec.is-sequenced.pin-grid .exec-main.is-ahead > *,
+.exec-note.is-ahead > * {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+}
+
+.exec.is-sequenced.pin-grid .exec-main.is-behind > *,
+.exec-note.is-behind > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.exec.is-sequenced.pin-grid .exec-main:not(.is-on) {
+  pointer-events: none;
+}
+
+.exec-main > :nth-child(2),
+.exec-note > .note-problem {
+  --k: 1;
+}
+
+.exec-main > :nth-child(3),
+.exec-note > .note-answer {
+  --k: 2;
+}
+
+.exec-main > :nth-child(4) {
+  --k: 3;
+}
+
+.exec-main > :nth-child(5) {
+  --k: 4;
+}
+
+/* wide: while the cards play the note is the only text in the column, so it carries the weight the heading had
+   and stands level with the middle of the picture */
+.exec.is-sequenced.pin-grid .exec-copy .exec-notes {
+  align-self: center;
+}
+
+.exec.is-sequenced.pin-grid .exec-copy .exec-note {
+  gap: clamp(18px, 2.4vh, 26px);
+}
+
+.exec.is-sequenced.pin-grid .exec-copy .note-title {
+  font-size: clamp(2rem, 1.15rem + 1.75vw, 3rem);
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+}
+
+.exec.is-sequenced.pin-grid .exec-copy .note-problem {
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  max-width: 26em;
+}
+
+.exec.is-sequenced.pin-grid .exec-copy .note-answer {
+  max-width: 20em;
+  font-size: clamp(1.25rem, 0.95rem + 0.62vw, 1.625rem);
+  line-height: 1.28;
+}
+
+/* the title is drawn downward when it arrives (a wipe from its top edge, at any number of lines) and wiped away
+   downward when it leaves; it does not fade with the lines, so it is never a ghost over the text that follows */
+.exec-note > .note-title,
+.exec-note.is-ahead > .note-title,
+.exec-note.is-behind > .note-title {
+  opacity: 1;
+  transform: none;
+}
+
+.note-title-in {
+  transition:
+    clip-path 360ms var(--ease-inout),
+    transform 360ms var(--ease-settle),
+    opacity 200ms var(--ease-out) 120ms;
+}
+
+.exec-note.is-ahead .note-title-in {
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, -14px, 0);
+  opacity: 0;
+}
+
+.exec-note.is-behind .note-title-in {
+  clip-path: inset(100% 0 0 0);
+  transform: translate3d(0, 14px, 0);
+  opacity: 0;
+}
+
+.exec-note.is-on .note-title-in {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  opacity: 1;
+  transition:
+    clip-path 820ms var(--ease-settle) 160ms,
+    transform 820ms var(--ease-settle) 160ms,
+    opacity 240ms var(--ease-out) 160ms;
+}
+
+/* inside the card in view: the answer waits above its line until the parts are in place */
+.exec-note.is-on:not(.is-solved) > .note-answer {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0);
+  transition: opacity 220ms var(--ease-out), transform 360ms var(--ease-settle);
+}
+
+.exec-note.is-on.is-solved > .note-answer {
+  transition:
+    opacity 480ms var(--ease-out) 160ms,
+    transform 760ms var(--ease-settle) 160ms;
+}
+
+/* narrow screens: the held picture is the whole picture, its words carry a little more weight */
+.exec.is-sequenced.pin-stage .exec-note {
+  gap: 12px;
+}
+
+.exec.is-sequenced.pin-stage .note-title {
+  font-size: clamp(1.375rem, 1rem + 1.5vw, 1.75rem);
+}
+
+.exec.is-sequenced.pin-stage .note-problem {
+  font-size: var(--fs-ui);
+  line-height: 1.55;
+}
+
+.exec.is-sequenced.pin-stage .note-answer {
+  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.25rem);
+}
+
+/* --- the board: the outcome of the sequence, and the whole section without motion --- */
+
+.board {
+  position: relative;
+  margin-top: clamp(4px, 1vh, 16px);
+}
+
+.board-field {
+  position: relative;
+  padding: 26px 24px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background:
+    radial-gradient(circle at 1px 1px, rgb(190 222 238 / 0.09) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    linear-gradient(180deg, #10233a, #0c1d31);
+  box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.7);
+}
+
+html[data-day='light'] .board-field {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(10 22 40 / 0.11) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    linear-gradient(180deg, #ffffff, var(--day-100));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -40px rgb(10 22 40 / 0.35);
+}
+
+.board-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  column-gap: 14px;
+}
+
+/* columns share their rows (subgrid) so cards line up across the board */
+.board-col {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
+}
+
+.board-col-title {
+  padding-bottom: 10px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--fg-3);
+}
+
+.board-cards {
+  display: contents;
+}
+
+/* straight connector inside a column */
+.board-col::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 46px;
+  bottom: 24px;
+  width: 1px;
+  background: rgb(1 135 144 / 0.4);
+  transform-origin: top;
+  transform: scaleY(var(--link, 1));
+  z-index: 0;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  min-height: 96px;
+  padding: 14px 14px 16px 28px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-s);
+  box-shadow: var(--card-shadow);
+  font-size: 0.9375rem;
+  line-height: 1.42;
+  color: var(--fg);
+}
+
+.card-light {
+  position: absolute;
+  left: 10px;
+  top: 19px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal-500);
+  box-shadow: 0 0 0 3px rgb(1 135 144 / 0.14);
+}
+
+.card-light.is-risk {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgb(245 181 68 / 0.18);
+}
+
+.card-tag {
+  display: none;
+  margin-bottom: 6px;
+  color: var(--fg-3);
+  font-size: 0.6875rem;
+}
+
+/* the problem it answers, crossed out, above the practice that answers it */
+.card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-pain {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--fg-3);
+  text-decoration: line-through;
+  text-decoration-color: rgb(245 181 68 / 0.6);
+  text-decoration-thickness: 1px;
+}
+
+.card-pain::first-letter {
+  text-transform: lowercase;
+}
+
+/* --- responsive ---------------------------------------------------------------------- */
+
+@media (max-width: 1079.98px) {
+  .exec-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .board {
+    margin-top: 8px;
+  }
+
+}
+
+@media (max-width: 719.98px) {
+  .board-field {
+    padding: 18px 14px 20px;
+  }
+
+  .board-cols {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 10px;
+  }
+
+  .board-col {
+    grid-row: auto;
+    grid-template-rows: none;
+    row-gap: 10px;
+  }
+
+  .board-col-title {
+    display: none;
+  }
+
+  .board-col::after {
+    display: none;
+  }
+
+  .card-desktop,
+  .sv-desktop,
+  .note-desktop,
+  .scene-ticks .tick-desktop {
+    display: none;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 12px 14px 14px 30px;
+  }
+
+  .card-tag {
+    display: block;
+  }
+
+  .card-light {
+    top: 17px;
+  }
+
+  .scene-ticks i {
+    width: 14px;
+  }
+
+}

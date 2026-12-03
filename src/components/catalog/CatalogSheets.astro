@@ -1,0 +1,72 @@
+---
+/**
+ * The six sheets (TASARIM.md §9.2, “üst üste binme”). Dusk. Each service is a sheet that fills most of the screen:
+ * a dark plate with light along its top edge. On the left its code, large, and its full name; under them the
+ * catalog's long paragraph and the one-sentence promise from the service's own page, and the link to that page.
+ * On the right “What We Offer”, its four items row by row like a specification; above them, in the corner, the
+ * service's object, small, in its calm loop.
+ *
+ * The sheets do not follow one another: they stack. The page scrolls as it always does; each sheet that reaches the
+ * top of the screen stays there and the next one comes up over it (a local `sticky`: nothing stops the scroll, no
+ * steps). Every sheet carries a tab with its code on its top edge, each at its own place along it, so the tabs of
+ * the sheets passed gather there: at the sixth, six tabs stand side by side, a file index. A tab is a link to its
+ * sheet. As a sheet settles, its tab locks (its light is drawn) and its four rows are written in turn; the sheet
+ * under it shrinks very slightly and darkens (scripts/catalog/sheets.ts). Phones: they stack too, without the
+ * shrinking; the tabs become one strip under the header, scrolled sideways. Without script: one under the other.
+ */
+import Arrow from '../Arrow.astro';
+import ObjectView from '../ObjectView.astro';
+import { catalog } from '../../data/catalog';
+import { services } from '../../data/site';
+import { servicePages } from '../../data/services';
+
+const sheets = catalog.sheets.map((sh, i) => ({
+  ...sh,
+  code: services[i].code,
+  short: services[i].short,
+  promise: servicePages.find((p) => p.object === sh.object)?.hero.promise ?? '',
+}));
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="cat-sheets surface-day" data-surface="day" aria-labelledby="cat-title" data-cat-sheets>
+  <nav class="cat-strip" aria-label={catalog.cover.title} data-cat-strip>
+    <ol class="cat-strip-list" role="list">
+      {sheets.map((sh) => (
+        <li><a class="mono cat-strip-link" href={`#${sh.anchor}`} data-strip-link><span>{sh.code}</span> {sh.short}</a></li>
+      ))}
+    </ol>
+  </nav>
+  <div class="container">
+    <div class="foys" data-foys>
+      {sheets.map((sh, i) => (
+        <>
+          <span class="foy-anchor" id={sh.anchor} data-foy-anchor></span>
+          <article class={`foy foy-${sh.object}`} style={`--i:${i}`} aria-labelledby={`foy-t${i + 1}`} data-foy>
+            <a class="foy-tab mono" href={`#${sh.anchor}`} aria-label={`${sh.code} ${sh.short}`} data-foy-tab><span>{sh.code}</span></a>
+            <div class="foy-sheet" data-foy-sheet>
+              <div class="foy-main">
+                <p class="foy-code mono" aria-hidden="true">{sh.code}</p>
+                <h2 class="foy-name" id={`foy-t${i + 1}`}>{sh.name}</h2>
+                <p class="foy-intro">{sh.intro}</p>
+                <p class="foy-promise">{sh.promise}</p>
+                <a class="link-arrow foy-more" href={sh.learnMore.href}><span>{sh.learnMore.label}</span><Arrow /></a>
+              </div>
+              <div class="foy-side">
+                <div class="foy-obj obj-host obj-keep" data-obj-host data-foy-obj>
+                  <ObjectView id={sh.object} state="live" frame="whole" sizes="(max-width: 759.98px) 84vw, (max-width: 1023.98px) 38vw, 23vw" />
+                </div>
+                <h3 class="foy-offer-title mono">{sh.offerTitle}</h3>
+                <ul class="foy-offers" role="list">
+                  {sh.offers.map((o, k) => (
+                    <li class="foy-offer" style={`--k:${k}`} data-foy-row><span class="foy-offer-n mono" aria-hidden="true">{n2(k)}</span><span class="foy-offer-text">{o}</span></li>
+                  ))}
+                </ul>
+              </div>
+              <i class="foy-shade" aria-hidden="true" data-foy-shade></i>
+            </div>
+          </article>
+        </>
+      ))}
+    </div>
+  </div>
+</section>

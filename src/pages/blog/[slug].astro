@@ -1,0 +1,27 @@
+---
+/**
+ * An Insights record, /blog/<file name> (TASARIM.md §14.5): one per Markdown file in src/insights/ (data/posts.ts).
+ * Today there are none, so no address is made. Previous: the older record; next: the newer.
+ */
+import Base from '../../layouts/Base.astro';
+import ArticleLayout from '../../components/insights/ArticleLayout.astro';
+import { posts, type Post } from '../../data/posts';
+import '../../styles/insights.css';
+
+export function getStaticPaths() {
+  return posts.map((post, i) => ({ params: { slug: post.slug }, props: { post, prev: posts[i + 1], next: posts[i - 1] } }));
+}
+const { post, prev, next } = Astro.props as { post: Post; prev?: Post; next?: Post };
+---
+<Base
+  page="blog-post"
+  title={`${post.title} — TT Solutions`}
+  description={post.lead}
+  article={{ slug: post.slug, title: post.title, lead: post.lead, type: post.type, date: post.date, author: post.author }}
+>
+  <ArticleLayout post={post} prev={prev} next={next} />
+</Base>
+
+<script>
+  import '../../scripts/pages/article';
+</script>

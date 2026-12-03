@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Opening sequence (home, once per session): the signal lock
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  contain: strict;
+}
+
+.intro-field {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 1px 1px, rgb(190 222 238 / 0.16) 1px, transparent 1.6px) 0 0 / 32px 32px;
+  -webkit-mask: radial-gradient(46% 44% at 50% 50%, #000, transparent 100%);
+  mask: radial-gradient(46% 44% at 50% 50%, #000, transparent 100%);
+  opacity: 0;
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(132px, 14vw, 204px);
+  margin-left: calc(clamp(132px, 14vw, 204px) / -2);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.intro-emblem svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ie-ch-w use {
+  fill: #ffffff;
+}
+
+.ie-ch-a {
+  mix-blend-mode: screen;
+}
+
+.ie-ch-a use {
+  fill: var(--aqua-400);
+}
+
+.ie-ch-b {
+  mix-blend-mode: screen;
+}
+
+.ie-ch-b use {
+  fill: var(--azure-400);
+}
+
+.ie-scanlines {
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+
+.ie-solid {
+  fill: #ffffff;
+}
+
+.ie-seam {
+  opacity: 0;
+}
+
+.ie-seam path {
+  fill: none;
+  stroke-linecap: butt;
+}
+
+.ie-seam-glow {
+  stroke: rgb(44 229 213 / 0.55);
+}
+
+.ie-seam-core {
+  stroke: #e9fffc;
+}
+
+/* the line the emblem leaves behind: it becomes the header's bottom edge */
+.intro-trace {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 79;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(183 246 239 / 0.55) 30%, rgb(183 246 239 / 0.55) 70%, transparent);
+  transform-origin: 50% 50%;
+}

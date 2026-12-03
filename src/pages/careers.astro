@@ -1,0 +1,34 @@
+---
+/**
+ * Careers, /careers (TASARIM.md §15): small and honest; no open role, and the page does not hide it. The opening, the
+ * board, why work here, and the plain closing (its button to the contact form with the career reason chosen).
+ */
+import Base from '../layouts/Base.astro';
+import SurfaceBand from '../components/SurfaceBand.astro';
+import Closing from '../components/Closing.astro';
+import CareersBoard from '../components/careers/CareersBoard.astro';
+import CareersWhy from '../components/careers/CareersWhy.astro';
+import { careers } from '../data/careers';
+import { pages } from '../data/pages';
+import '../styles/careers.css';
+
+const closing = { ...pages.careers.closing!, action: { ...pages.careers.closing!.action, href: careers.board.apply.href } };
+---
+<Base page="careers">
+  <section class="cr-hero surface-night" data-surface="night" aria-labelledby="cr-title">
+    <div class="container">
+      <h1 class="cr-title" id="cr-title">{careers.title}</h1>
+      <p class="cr-lead">{careers.lead}</p>
+      <p class="cr-text">{careers.text}</p>
+    </div>
+  </section>
+  <CareersBoard />
+  <SurfaceBand kind="horizon" />
+  <CareersWhy />
+  <SurfaceBand kind="seam" />
+  <Closing closing={closing} id="cr-call" />
+</Base>
+
+<script>
+  import '../scripts/pages/careers';
+</script>

@@ -1,0 +1,314 @@
+/* ==========================================================================
+   The legal documents (TASARIM.md §16): one reader. Dusk, a comfortable line, the contents beside it; no motion;
+   printing considered.
+   ========================================================================== */
+
+.lg {
+  padding-top: calc(var(--header-h) + clamp(56px, 9vh, 112px));
+  padding-bottom: clamp(80px, 12vh, 152px);
+}
+.lg-head {
+  padding-bottom: clamp(28px, 4vh, 44px);
+  border-bottom: 1px solid var(--line);
+}
+.lg-title {
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.026em;
+  line-height: 1.04;
+  color: var(--fg);
+}
+.lg-updated {
+  margin-top: 14px;
+  color: rgb(43 230 214 / 0.85);
+}
+.lg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr);
+  gap: clamp(24px, 4vw, 80px);
+  align-items: start;
+  margin-top: clamp(32px, 5vh, 56px);
+}
+.lg-toc {
+  position: sticky;
+  top: calc(var(--header-h-condensed) + 28px);
+}
+.lg-toc-sum {
+  list-style: none;
+  margin-bottom: 12px;
+  color: var(--fg-3);
+  cursor: default;
+}
+.lg-toc-sum::-webkit-details-marker {
+  display: none;
+}
+.lg-toc-list {
+  display: grid;
+  gap: 2px;
+  border-left: 1px solid var(--line);
+}
+.lg-toc-list a {
+  display: block;
+  padding: 7px 0 7px 14px;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--fg-3);
+  transition: color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+.lg-toc-list a.is-on {
+  color: var(--fg);
+  border-left-color: rgb(43 230 214);
+}
+.lg-toc-list a:hover {
+  color: var(--fg);
+}
+.lg-body {
+  max-width: 44em;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: rgb(232 241 246 / 0.88);
+}
+.lg-body > * + * {
+  margin-top: 1em;
+}
+.lg-body h2 {
+  margin-top: 2.4em;
+  scroll-margin-top: calc(var(--header-h-condensed) + 24px);
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  font-stretch: 104%;
+  line-height: 1.25;
+  color: var(--fg);
+}
+.lg-body h2:first-of-type {
+  margin-top: 1.6em;
+}
+.lg-body h3 {
+  margin-top: 1.8em;
+  font-size: calc(var(--fs-body) * 1.12);
+  font-weight: 560;
+  color: var(--fg);
+}
+.lg-body h4 {
+  margin-top: 1.4em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(43 230 214 / 0.85);
+}
+.lg-body a {
+  color: rgb(126 240 228);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.lg-body ul {
+  list-style: none;
+  padding: 0;
+}
+.lg-body ul > li {
+  position: relative;
+  padding-left: 22px;
+}
+.lg-body ul > li + li {
+  margin-top: 0.5em;
+}
+.lg-body ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.85em;
+  width: 10px;
+  height: 1px;
+  background: rgb(43 230 214 / 0.85);
+}
+/* the definitions: a glossary table */
+.lg-defs,
+.lg-cookie {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--line);
+}
+.lg-defs th,
+.lg-defs td,
+.lg-cookie th,
+.lg-cookie td {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.lg-defs th {
+  width: 30%;
+  padding-right: 24px;
+  font-weight: 560;
+  color: var(--fg);
+}
+.lg-cookie {
+  margin-top: 1.4em;
+}
+.lg-cookie caption {
+  padding-bottom: 10px;
+  text-align: left;
+  font-weight: 560;
+  color: var(--fg);
+}
+.lg-cookie th {
+  width: 30%;
+  padding-right: 24px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+/* the contact plate at its end */
+.lg-body .lg-contact {
+  --plate-cut: 16px;
+  display: grid;
+  gap: 10px;
+  padding: 22px 26px;
+}
+.lg-body .lg-contact > li {
+  padding-left: 0;
+}
+.lg-body .lg-contact > li::before {
+  display: none;
+}
+.lg-contact-label {
+  color: var(--fg-3);
+}
+
+@media (max-width: 1079.98px) {
+  .lg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lg-toc {
+    position: static;
+  }
+  /* the contents: a pill that opens */
+  .lg-toc-d {
+    border: 1px solid var(--line);
+    padding: 0 16px;
+  }
+  .lg-toc-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .lg-toc-sum::after {
+    content: '+';
+    color: var(--fg-2);
+  }
+  .lg-toc-d[open] .lg-toc-sum::after {
+    content: '−';
+  }
+  .lg-toc-list {
+    padding-bottom: 12px;
+  }
+}
+@media (max-width: 759.98px) {
+  .lg-defs th,
+  .lg-cookie th {
+    display: block;
+    width: auto;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .lg-defs td,
+  .lg-cookie td {
+    display: block;
+    padding-top: 4px;
+  }
+}
+
+/* --- printing: the document alone, black on white ---------------------------------------------------------- */
+@media print {
+  .site-header,
+  .site-footer,
+  .lg-toc,
+  .skip-link,
+  [data-interlude] {
+    display: none !important;
+  }
+  html,
+  body,
+  .lg,
+  .surface-day {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .lg {
+    padding: 0;
+  }
+  .lg-grid {
+    display: block;
+    margin-top: 16pt;
+  }
+  .lg-title,
+  .lg-body,
+  .lg-body h2,
+  .lg-body h3,
+  .lg-body h4,
+  .lg-defs th,
+  .lg-cookie caption,
+  .lg-cookie th,
+  .lg-contact-label,
+  .lg-updated {
+    color: #000 !important;
+  }
+  .lg-body {
+    max-width: none;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  .lg-body a {
+    color: #000 !important;
+  }
+  .lg-body a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 9pt;
+  }
+  .lg-defs th,
+  .lg-defs td,
+  .lg-cookie th,
+  .lg-cookie td,
+  .lg-head,
+  .lg-defs,
+  .lg-cookie {
+    border-color: #999 !important;
+  }
+  .lg-body .lg-contact {
+    clip-path: none;
+    background: none;
+    border: 1px solid #999;
+  }
+  .lg-body ul > li::before {
+    background: #000;
+  }
+  .lg-body h2,
+  .lg-body h3 {
+    break-after: avoid;
+  }
+  .lg-defs tr,
+  .lg-cookie {
+    break-inside: avoid;
+  }
+}
+
+/* a finger's height for the contents' links on touch screens (site/DEVIR.md §15) */
+@media (pointer: coarse) {
+  .lg-toc-list a {
+    padding-block: 12px;
+  }
+}
+

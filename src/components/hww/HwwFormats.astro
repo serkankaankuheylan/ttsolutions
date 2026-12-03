@@ -1,0 +1,59 @@
+---
+/**
+ * How We Work, the formats (TASARIM.md §11.5): the situation chooser. The engagement options at their fullest. The
+ * visitor picks the situation that fits them; the three situations are the first sentences of the inventory's
+ * descriptions, three large lines one under the other in the site's two tones: the chosen one bright, the others
+ * soft. Beside them a plate is rewritten for the choice: the format's name, its span (with its bar on the week ruler,
+ * as on the home page), its sentence, and the first step that stays the same in every case: the discovery meeting.
+ * Under them the Contact FAQ's answer on fixed price and retainers. Phones: three wide buttons, the chosen one's plate
+ * opening right under it. Script: scripts/hww/formats.ts. Without script: the three plates, open.
+ */
+import { hwwFormats as F } from '../../data/how-we-work';
+import '../../styles/components.css';
+
+const WEEKS = 13;
+const at = (w: number) => `${Math.round((w / WEEKS) * 100000) / 1000}%`;
+const ticks = Array.from({ length: 12 }, (_, i) => i + 1);
+---
+<section class="hwf surface-day" id="formats" data-surface="day" aria-labelledby="formats-title" data-hwf>
+  <div class="container">
+    <header class="hwf-head">
+      <h2 class="hwf-title" id="formats-title">{F.title}</h2>
+      <p class="hwf-lead">{F.lead}</p>
+    </header>
+
+    <div class="hwf-chooser" data-hwf-chooser>
+      {F.formats.map((f, i) => (
+        <>
+          <button type="button" class:list={['hwf-case', { 'is-on': i === 0 }]} style={`--row:${i + 1}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`hwf-plate-${f.id}`} data-hwf-case={i}>
+            <span class="mono hwf-case-n">{`0${i + 1}`}</span>
+            <span class="hwf-case-text">{f.situation}</span>
+          </button>
+          <div class:list={['hwf-plate plate', { 'is-on': i === 0 }]} id={`hwf-plate-${f.id}`} data-hwf-plate={i}>
+            <p class="mono hwf-span" data-hwf-line>{f.span}</p>
+            <h3 class="hwf-name" data-hwf-line>{f.name}</h3>
+            <div class="hwf-ruler" aria-hidden="true" data-hwf-line>
+              <i class="hwf-ruler-line"></i>
+              {ticks.map((w) => <i class:list={['hwf-tick', { 'is-major': w % 4 === 0 }]} style={`left:${at(w)}`}>{w % 4 === 0 && <span class="mono">{w}</span>}</i>)}
+              <i class="hwf-zero"></i>
+              {f.bar.beats ? (
+                <i class="hwf-line" style={`width:${at(f.bar.to)};--solid:${Math.round((f.bar.solid / f.bar.to) * 1000) / 10}%`} data-hwf-bar></i>
+              ) : (
+                <i class="hwf-bar" style={`width:${at(f.bar.to)};--solid:${Math.round((f.bar.solid / f.bar.to) * 1000) / 10}%`} data-hwf-bar></i>
+              )}
+              {f.bar.mark > 0 && <i class="hwf-end" style={`left:${at(f.bar.mark)}`}></i>}
+              {f.bar.beats?.map((b) => <i class="hwf-beat" style={`left:${at(b)}`}></i>)}
+            </div>
+            {f.text && <p class="hwf-text" data-hwf-line>{f.text}</p>}
+            <p class="hwf-first" data-hwf-line><i class="hwf-first-node" aria-hidden="true"></i><span>{F.first}</span></p>
+          </div>
+        </>
+      ))}
+    </div>
+
+    <div class="hwf-price">
+      <p class="hwf-price-q">{F.price_q}</p>
+      <p class="hwf-price-a">{F.price}</p>
+    </div>
+  </div>
+</section>

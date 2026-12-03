@@ -1,0 +1,92 @@
+---
+/**
+ * Our Services (TASARIM.md §8.4): the shelf. Six services are not six cards but six modules in one rack, each
+ * holding the one object that carries its idea (scene/objects.ts; the same material and platform as the second
+ * section). Night. A closed compartment is narrow: its code and short name on top, at its foot its object seen
+ * through dots, not resolved yet. The open one takes close to half the rack: the service's full name (a link to its
+ * page), its home card's sentence, and its object, resolved and living its calm loop. One open at a time; the others
+ * narrow but stay readable. The rack's base is a horizon.
+ * Opening (scripts/sections/shelf.ts): pointer, click, arrow keys; it stays open when the pointer leaves; it never
+ * turns by itself. As the section comes into view the six slide up into the rack one after another, a light runs
+ * along each top edge as it seats, and the compartment the visitor's choice in Who We Help points to opens (its
+ * matching neighbours' top edges lit). Phones and tablets: six plates one under the other, the open one taller.
+ * One canvas draws the open compartment's object (objects/canvas.ts); a closed compartment's dots are its complete
+ * picture, cropped to its close frame and seen through a lattice in CSS (no GPU, and they stand without script).
+ * Without script: the six stand as a board, each with its name, sentence and picture.
+ */
+import Arrow from '../Arrow.astro';
+import ObjectView from '../ObjectView.astro';
+import { OBJECTS } from '../../scripts/scene/objects';
+import { services, shelf as S } from '../../data/site';
+import '../../styles/components.css';
+
+const f = (v: number) => Math.round(v * 1000) / 1000;
+/** a closed compartment's picture: the complete still cropped to the object's close frame (stage px) */
+const crop = (id: string) => {
+  const d = OBJECTS[id];
+  const [l, r, t, b] = d.tight;
+  const tw = r - l;
+  const th = b - t;
+  return `--ar:${tw}/${th};--w:${f((1054 / tw) * 100)}%;--x:${f((-l / tw) * 100)}%;--y:${f((-(t - d.frame.top) / th) * 100)}%`;
+};
+---
+<section class="shelf surface-night" data-surface="night" id="services" aria-labelledby="shelf-title" data-shelf>
+  <div class="container">
+    <header class="shelf-head">
+      <h2 class="shelf-title" id="shelf-title" data-shelf-title>{S.title}</h2>
+      <p class="shelf-lead" data-shelf-lead>{S.lead}</p>
+    </header>
+
+    <ol class="shelf-rack obj-host" data-obj-host data-shelf-rack>
+      {services.map((s, i) => {
+        const id = S.objects[i];
+        return (
+          <li class:list={['shelf-bay plate', i === 0 && 'is-open']} style={`--i:${i}`} data-shelf-bay={i} data-code={s.code}>
+            <i class="shelf-glint" aria-hidden="true"></i>
+            <h3 class="shelf-h">
+              <button
+                type="button"
+                class="shelf-tab"
+                id={`shelf-tab-${i + 1}`}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`shelf-panel-${i + 1}`}
+                data-shelf-tab={i}
+              >
+                <span class="mono shelf-code">{s.code}</span>
+                <span class="shelf-short">{s.short}</span>
+              </button>
+            </h3>
+            <div class="shelf-panel" id={`shelf-panel-${i + 1}`} data-shelf-panel>
+              <p class="shelf-name">
+                <a class="shelf-link" href={s.href}><span>{s.name}</span><Arrow /></a>
+              </p>
+              <p class="shelf-text">{S.cards[i]}</p>
+            </div>
+            {/* closed: the object through dots (its complete picture, cropped to its close frame) */}
+            <div class="shelf-dots" aria-hidden="true" style={crop(id)}>
+              <img
+                src={`/media/objects/${id}-complete-560w.webp`}
+                srcset={`/media/objects/${id}-complete-560w.webp 560w, /media/objects/${id}-complete-1050w.webp 1050w`}
+                sizes="(max-width: 1099px) 220px, 280px"
+                width="1054"
+                height="870"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            {/* open: the object itself, drawn by the rack's canvas (its still stands without script or WebGL) */}
+            <div class="shelf-stage" data-shelf-stage>
+              <ObjectView id={id} state="complete" sizes="(max-width: 1099px) 86vw, 46vw" class="shelf-obj" />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    <i class="shelf-horizon" aria-hidden="true"></i>
+
+    <p class="shelf-more">
+      <a class="link-arrow" href={S.link.href}><span>{S.link.label}</span><Arrow /></a>
+    </p>
+  </div>
+</section>

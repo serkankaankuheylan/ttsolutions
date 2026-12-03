@@ -1,0 +1,20 @@
+---
+/**
+ * What the reading column says while the cards of “Built for execution” play: one note per card.
+ * A note has a title, the problem the scattered picture shows (its verbatim pain phrase marked, so it can be
+ * struck through once the parts are in place) and the answer the gathered picture shows (the verbatim fix).
+ * Script sets the state of each note (`is-ahead` / `is-on` / `is-behind`, plus `is-solved` on the current one);
+ * without script, or with reduced motion, the notes are not shown and the board carries the same content.
+ * The board is the source for assistive tech: the notes repeat it with a few words around, so they are hidden.
+ */
+import { execution as E } from '../../data/site';
+---
+<ol class="exec-notes" data-exec-notes aria-hidden="true">
+  {E.cards.map((card, i) => (
+    <li class={`exec-note${card.mobile ? '' : ' note-desktop'}`} data-note={i}>
+      <p class="note-title"><span class="note-title-in">{card.note.title}</span></p>
+      <p class="note-problem">{card.note.problem[0]}<span class="note-pain">{card.note.problem[1]}</span>{card.note.problem[2]}</p>
+      <p class="note-answer">{card.fix}</p>
+    </li>
+  ))}
+</ol>

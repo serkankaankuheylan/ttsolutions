@@ -1,0 +1,49 @@
+---
+/**
+ * Contact, the offices and the hour (TASARIM.md §13.3): the two offices, their phones (a tap calls) and the business
+ * hours; beside them the hour overlap: one day across, the visitor's own (local time), with the hours TT is open
+ * (from the site's Business Hours, Pacific Time) laid on it in aqua, and now marked; from Istanbul, Dubai or London one
+ * sees at a glance when a call can reach TT. Its state says whether TT is open now. All of it computed from the real
+ * hours (data/site.ts footer.hours), in the visitor's time zone (scripts/contact/overlap.ts). Without script: the hours
+ * as text.
+ */
+import { offices as O } from '../../data/contact';
+---
+<section class="co surface-day" id="offices" data-surface="day" aria-labelledby="co-title">
+  <div class="container co-grid">
+    <div class="co-info">
+      <h2 class="co-title" id="co-title">{O.title}</h2>
+      <ul class="co-list">
+        {O.list.map((o) => (
+          <li class="co-office">
+            <h3 class="co-h3">{o.label}</h3>
+            <p class="co-city">{o.city}</p>
+            <a class="co-phone" href={o.phone.href}>{o.phone.display}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="co-hours plate">
+      <h3 class="co-h3">{O.hours.title}</h3>
+      <dl class="co-rows">
+        {O.hours.rows.map((r) => (
+          <div class="co-row"><dt>{r.days}</dt><dd class="mono">{r.time}</dd></div>
+        ))}
+      </dl>
+      <p class="co-zone"><span>{O.zoneName}</span> <span class="co-zone-city">{O.zoneCity}</span></p>
+      {/* the overlap (script): the visitor's day, TT's open hours on it, now */}
+      <div class="co-day" data-co-day hidden>
+        <p class="co-state"><span class="status" data-co-state></span><span class="mono co-local" data-co-local></span></p>
+        <div class="co-strip" aria-hidden="true" data-co-strip>
+          <i class="co-open" data-co-open></i>
+          <i class="co-open co-open-2" data-co-open2></i>
+          <i class="co-now" data-co-now></i>
+        </div>
+        <ol class="mono co-ticks" aria-hidden="true">
+          {[0, 6, 12, 18, 24].map((h) => <li style={`left:${(h / 24) * 100}%`}>{String(h).padStart(2, '0')}</li>)}
+        </ol>
+        <p class="co-span" data-co-span></p>
+      </div>
+    </div>
+  </div>
+</section>

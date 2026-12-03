@@ -1,0 +1,262 @@
+/* ==========================================================================
+   The closing call (TASARIM.md §7.3): components/Closing.astro,
+   scripts/components/closing.ts. Night, the hero's horizon, copy on the
+   left axis, the page's object on the right.
+   ========================================================================== */
+
+.closing {
+  --horizon: 62%;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: clamp(620px, 92svh, 1040px);
+  display: grid;
+  align-items: center;
+  padding-top: clamp(104px, 14vh, 180px);
+  padding-bottom: clamp(88px, 12vh, 150px);
+  background: var(--night-950);
+}
+
+/* --- the ground: the hero's sky, its horizon, its floor ------------------------------------------- */
+
+.closing-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.closing-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(46% 42% at 70% var(--horizon), rgb(22 84 140 / 0.36), rgb(12 52 96 / 0.12) 55%, transparent 80%),
+    linear-gradient(180deg, #010913 0%, #020b18 34%, #04142a 52%, #071f37 var(--horizon), #041527 calc(var(--horizon) + 10%), #010913 100%);
+}
+
+/* the hairline of light, across the whole width, drawn from the left when the block comes into view */
+.closing-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  height: 0;
+}
+
+.closing-horizon::before {
+  /* the glow rising from it, brightest behind the object */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44vh;
+  background:
+    radial-gradient(28% 70% at 70% 100%, rgb(143 208 255 / 0.17), rgb(77 181 255 / 0.06) 52%, transparent 80%),
+    radial-gradient(54% 22% at 70% 100%, rgb(44 229 213 / 0.11), transparent 76%);
+}
+
+.closing-horizon i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.5px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 4%, rgb(183 246 239 / 0.08) 28%, rgb(214 250 246 / 0.55) 70%, rgb(183 246 239 / 0.08) 94%, transparent);
+  transform-origin: 0 50%;
+}
+
+.closing .grain {
+  opacity: 0.06;
+}
+
+/* --- layout ----------------------------------------------------------------------------------------- */
+
+.closing-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
+  gap: clamp(28px, 4vw, 96px);
+  align-items: center;
+}
+
+.closing-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.closing-title {
+  font-size: calc(var(--fs-h2) * 1.08);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.032em;
+  line-height: 1;
+  color: #eef5f8;
+}
+
+.closing-title > span {
+  display: block;
+}
+
+.closing-title .tone-2 {
+  color: rgb(206 224 234 / 0.58);
+}
+
+.closing-lead {
+  margin-top: clamp(20px, 3vh, 30px);
+  max-width: 31em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+.closing-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 34px;
+  margin-top: clamp(28px, 4.2vh, 44px);
+}
+
+.closing-assure {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--fg-2); /* (a sentence that is read, over the scene's light too: 4.5:1) */
+}
+
+/* --- what happens next: three nodes on a short rail beside the button --------------------------------- */
+
+.closing-rail {
+  --pulse: 0;
+  position: relative;
+  display: flex;
+  gap: 26px;
+  color: var(--fg-2);
+}
+
+.closing-rail::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(44 229 213 / 0.55), rgb(44 229 213 / 0.25));
+}
+
+/* the pulse sent along it when the button is hovered or focused */
+.closing-rail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(214 250 246 / 0.95), transparent);
+  opacity: 0;
+}
+
+.closing-rail.is-pulsing::after {
+  animation: closing-pulse 0.9s var(--ease-inout) 1;
+}
+
+@keyframes closing-pulse {
+  0% {
+    transform: translateX(-36px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(var(--rail-w, 320px)));
+    opacity: 0;
+  }
+}
+
+.closing-rail li {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.closing-rail i {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aqua-300);
+  box-shadow: 0 0 0 3px var(--night-950), 0 0 9px rgb(44 229 213 / 0.4);
+}
+
+.closing-rail span {
+  max-width: 9em;
+  line-height: 1.5;
+}
+
+/* --- the object: the page's own, standing on the horizon --------------------------------------------- */
+
+.closing-scene {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  justify-self: end;
+  aspect-ratio: 1050 / 747;
+}
+
+.closing-scene > img,
+.closing-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.closing-img.is-held {
+  visibility: hidden;
+}
+
+@media (max-width: 1079.98px) {
+  .closing {
+    --horizon: 74%;
+    min-height: 0;
+  }
+
+  .closing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .closing-scene {
+    justify-self: center;
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .closing-act {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .closing-btn {
+    width: 100%;
+  }
+
+  .closing-rail {
+    gap: 18px;
+  }
+
+  .closing-rail span {
+    font-size: 0.6875rem; /* 11 px: the smallest the review's sweep lets text be */
+  }
+}

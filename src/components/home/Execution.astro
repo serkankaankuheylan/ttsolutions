@@ -1,0 +1,104 @@
+---
+import Arrow from '../Arrow.astro';
+import Notes from './ExecNotes.astro';
+import { execution as E } from '../../data/site';
+
+/* The dawn dot-matrix tile comes from scripts/make-halftone.py.
+   The scene visuals come from generated-assets/execution/ (briefs, raw renders, edits). */
+const cols = E.columns;
+const media = (scene: string, state: 'problem' | 'resolved') => ({
+  src: `/media/exec/${scene}-${state}-1050w.webp`,
+  srcset: `/media/exec/${scene}-${state}-560w.webp 560w, /media/exec/${scene}-${state}-1050w.webp 1050w`,
+});
+---
+<div class="dawn" aria-hidden="true" data-dawn data-surface-split="night day">
+  <div class="dawn-light" data-dawn-light></div>
+  <div class="dawn-dots" data-dawn-dots></div>
+  <canvas class="dawn-grid" data-dawn-grid></canvas>
+</div>
+
+<section class="exec surface-day" data-surface="day" id="built-for-execution" aria-labelledby="exec-title">
+  {/* With motion, the track is made tall by script and the stage stays in view while the cards play.
+      Without script or with reduced motion it is an ordinary block and only the board shows. */}
+  <div class="exec-pin" data-exec-pin>
+    <div class="exec-sticky" data-exec-sticky>
+      <div class="container exec-grid">
+        <div class="exec-copy">
+          {/* the reading cell: the section's heading and text, and while the cards play, what the picture on the
+              right says (the heading steps aside then). They share one grid cell, so the column never changes height. */}
+          <div class="exec-read" data-exec-read>
+            <div class="exec-main" data-exec-main>
+              <p class="mono exec-eyebrow">{E.eyebrow}</p>
+              <h2 class="exec-title" id="exec-title" data-exec-title>{E.title}</h2>
+              <div class="exec-body">
+                {E.body.map((p) => <p>{p}</p>)}
+              </div>
+              <p class="exec-signature">{E.signature}</p>
+              <a class="link-arrow exec-link" href={E.link.href}><span>{E.link.label}</span><Arrow /></a>
+            </div>
+            <Notes />
+          </div>
+        </div>
+
+        <div class="exec-track" data-exec-track>
+          {/* the stage holds the scene; on wide screens it shares one cell with the board, on narrow ones the board follows it */}
+          <div class="exec-stage" data-exec-stage>
+            {/* the scene repeats the board's content in pictures: hidden from assistive tech, the board stays the source */}
+            <div class="scene" data-scene aria-hidden="true">
+              {/* narrow screens: the section title travels with the held stage (the real heading stays in the copy) */}
+              <div class="scene-title" data-scene-title>
+                <p class="mono exec-eyebrow">{E.eyebrow}</p>
+                <p class="scene-title-text">{E.title}</p>
+              </div>
+              <div class="scene-head">
+                <ol class="scene-ticks">
+                  {E.cards.map((card, i) => (
+                    <li class={card.mobile ? '' : 'tick-desktop'} data-tick={i} data-col={card.col}><i></i></li>
+                  ))}
+                </ol>
+              </div>
+              <div class="scene-visual" data-scene-visual style="--sv-ar:1.4056">
+                {/* the section's own picture (the sphere alone on the platform), shown while its text is read */}
+                <img class="sv-img" data-arrival data-src="/media/exec/00-owner-1050w.webp" data-srcset="/media/exec/00-owner-560w.webp 560w, /media/exec/00-owner-1050w.webp 1050w" sizes="(max-width: 1079px) 92vw, 46vw" width="1050" height="747" alt="" decoding="async" />
+                {E.cards.map((card, i) => (
+                  <div class={`sv${card.mobile ? '' : ' sv-desktop'}`} data-sv={i} data-scene={card.scene} data-col={card.col} data-mobile={card.mobile ? '1' : '0'}>
+                    <img class="sv-img" data-state="problem" data-src={media(card.scene, 'problem').src} data-srcset={media(card.scene, 'problem').srcset} sizes="(max-width: 1079px) 92vw, 46vw" width="1050" height="747" alt="" decoding="async" />
+                    <img class="sv-img" data-state="resolved" data-src={media(card.scene, 'resolved').src} data-srcset={media(card.scene, 'resolved').srcset} sizes="(max-width: 1079px) 92vw, 46vw" width="1050" height="747" alt="" decoding="async" />
+                  </div>
+                ))}
+              </div>
+              {/* narrow screens: the notes travel under the held picture (wide screens read them in the copy column) */}
+              <div class="scene-card" data-scene-card>
+                <Notes />
+              </div>
+            </div>
+          </div>
+
+          <div class="board" data-board>
+            <div class="board-field" data-board-field>
+              <ol class="board-cols">
+                {cols.map((name, ci) => (
+                  <li class="board-col" data-col={ci}>
+                    <h3 class="mono board-col-title" data-col-title>{name}</h3>
+                    <ul class="board-cards">
+                      {E.cards.map((card, i) => card.col === ci && (
+                        <li class={`card${card.mobile ? '' : ' card-desktop'}`} data-card={i}>
+                          <span class="card-light" aria-hidden="true"></span>
+                          <span class="mono card-tag" aria-hidden="true">{name}</span>
+                          <span class="card-text">
+                            <span class="card-pain" aria-hidden="true">{card.pain}</span>
+                            <span class="card-fix">{card.fix}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

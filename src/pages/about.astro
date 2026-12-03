@@ -1,0 +1,63 @@
+---
+/**
+ * About, /about (TASARIM.md §12): the firm itself; the method is How We Work's page now (§6.1). The hero (the emblem
+ * structure and its three labels), Why TT Solutions (two banks and the plate cut in two), the three words (the width
+ * axis), the founder's note (only when TT sends its content: §12.4), the core team and its network (docking), the
+ * values (one plate), representative engagements (diffs), the testimonials' register and the careers band, the
+ * questions, and the closing with the emblem structure once more.
+ */
+import Base from '../layouts/Base.astro';
+import SurfaceBand from '../components/SurfaceBand.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import AboutHero from '../components/about/AboutHero.astro';
+import AboutWhy from '../components/about/AboutWhy.astro';
+import AboutWords from '../components/about/AboutWords.astro';
+import AboutNetwork from '../components/about/AboutNetwork.astro';
+import AboutValues from '../components/about/AboutValues.astro';
+import AboutCases from '../components/about/AboutCases.astro';
+import AboutVoices from '../components/about/AboutVoices.astro';
+import { faq } from '../data/faq';
+import { pages } from '../data/pages';
+import '../styles/objects.css';
+import '../styles/about.css';
+
+const scene = '/media/objects/emblem-scene';
+---
+<Base page="about">
+  <div class="ab">
+    <AboutHero />
+    <SurfaceBand kind="horizon" />
+    <AboutWhy />
+    <AboutWords />
+    <SurfaceBand kind="seam" />
+    <AboutNetwork />
+    <SurfaceBand kind="horizon" />
+    <AboutValues />
+    <SurfaceBand kind="seam" />
+    <AboutCases />
+    <SurfaceBand kind="horizon" />
+    <AboutVoices />
+    <Faq id="faq" items={faq.about} surface="day" />
+    <SurfaceBand kind="seam" />
+    <Closing closing={pages.about.closing} id="ab-call">
+      <img
+        slot="scene"
+        class="closing-img"
+        src={`${scene}-1050w.webp`}
+        srcset={`${scene}-560w.webp 560w, ${scene}-1050w.webp 1050w, ${scene}-2100w.webp 2100w`}
+        sizes="(max-width: 1079.98px) min(92vw, 620px), min(49.2vw, 760px)"
+        width="1050"
+        height="747"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        data-closing-img
+      />
+    </Closing>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/pages/about';
+</script>

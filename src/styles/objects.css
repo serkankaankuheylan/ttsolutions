@@ -1,0 +1,172 @@
+/* The service objects (components/ObjectView.astro, scripts/objects/canvas.ts): a host lays one canvas over its slots;
+   each slot is an object's frame. Without the canvas (no script, no WebGL) a slot shows its complete picture. */
+
+.obj-host {
+  position: relative;
+}
+
+.obj-host > .scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.obj-slot {
+  position: relative;
+  width: 100%;
+}
+
+.obj-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* with script the canvas draws (a live object resolves out of nothing: its still must not show first); the still is
+   what shows without script, and, as the scenes' renders do, when the canvas cannot draw or its pictures have not
+   come within 4 s (objects/canvas.ts adds .objects-fallback) */
+.js .obj-host:not(.objects-fallback) .obj-still {
+  visibility: hidden;
+}
+
+/* the label (TASARIM.md 3.3 “Etiket ve kılavuz”), as the hero draws its own: a short label in the system voice, and a
+   hairline that reaches the object and ends in a small dot. All three stand where the label is before its step (S—01:
+   on the ground, 0) and rise with it to where it ends (the floor, 1) */
+.obj-tag {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform: translateY(var(--rise, 0%));
+  transition: transform 0.46s var(--ease-settle);
+}
+
+.obj-tag.is-stepped {
+  transform: none;
+}
+
+.obj-tag.is-instant,
+.obj-tag.is-instant *,
+.obj-tag.is-instant .obj-label::after {
+  transition: none !important;
+}
+
+.obj-leader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.obj-leader line {
+  stroke: rgb(214 236 244 / 0.34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.obj-dot {
+  position: absolute;
+  z-index: 3;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--aqua-300);
+  pointer-events: none;
+}
+
+.obj-label {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55em;
+  transform: translateY(-50%);
+  font-size: clamp(0.6875rem, 0.55rem + 0.3vw, 0.9375rem);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* one step: the light moves from 0 to 1 (the two tones of the site: what is current bright, the rest faint), and a
+   short aqua mark under the current figure moves one place to the right */
+.obj-label > span {
+  position: relative;
+  /* each figure, and the arrow, in a box one figure wide (the arrow's glyph may come from another font): the mark
+     under the current figure then steps exactly one place */
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  transition: color 0.32s var(--ease-settle);
+}
+
+.obj-from {
+  color: var(--fg);
+}
+
+.obj-arrow,
+.obj-to {
+  color: var(--fg-3);
+}
+
+.obj-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.42em;
+  width: 1ch;
+  height: 1.5px;
+  background: var(--aqua-400);
+  transition: transform 0.38s var(--ease-settle);
+}
+
+.obj-tag.is-stepped .obj-from {
+  color: var(--fg-3);
+}
+
+.obj-tag.is-stepped .obj-to {
+  color: var(--aqua-300);
+}
+
+/* (from the 0 to the 1: two figures and the arrow between them, each 1ch, with two gaps of 0.55em) */
+.obj-tag.is-stepped .obj-label::after {
+  transform: translateX(calc(2ch + 1.1em));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obj-tag,
+  .obj-label > span,
+  .obj-label::after {
+    transition: none;
+  }
+}
+
+/* the whole frame (ObjectView frame="whole"): the full-frame still, cropped to the window the canvas draws */
+.obj-slot[data-crop] {
+  overflow: hidden;
+}
+
+.obj-still.obj-still-crop {
+  inset: auto;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+}
+
+/* a host that keeps its stills until its canvas has drawn (a catalog sheet's object: no empty corner meanwhile) */
+.js .obj-host.obj-keep:not(.objects-ready) .obj-still {
+  visibility: visible;
+}

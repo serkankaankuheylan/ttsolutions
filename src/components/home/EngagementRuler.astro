@@ -1,0 +1,86 @@
+---
+/**
+ * Engagement Options (TASARIM.md §8.8): the week ruler. How long it takes is not written but measured, and the
+ * first step is seen to be short: the ruler's zero is a 30-minute meeting, and from it a rail goes down to the
+ * page's closing button. Dusk. Over the three formats one ruler, its ticks weeks; each row has on the left the
+ * format's name, its span and its sentence (all always there), on the right, under the ruler, its bar: a thick glass
+ * bar with a lit edge. Strategy Sprint is short and full, its end softening between the first and second week;
+ * Execution Support is long, its right end fading after the eighth (the “+”); Virtual CTO Add-on & Advisory is a
+ * dashed line to the ruler's end with a beat each month (the site's tempo). The three start at the zero node: the
+ * discovery meeting. Under them the catalog's note and the Contact FAQ's sentence on fixed price and retainers.
+ * Motion (scripts/sections/engagement.ts): as it comes into view the ruler is drawn left to right, the zero line and
+ * the rail go down, the three bars run out one after another, overlapping, each stopping at its week with a mark;
+ * under a second and a half. Phones: each format with its own short ruler; the zero node and the rail on the left.
+ * Without script, or with reduced motion: as it ends.
+ */
+import { engagementRuler as E } from '../../data/site';
+
+const WEEKS = 13; // the ruler: 0 to 13 weeks, ticks 1–12
+const ticks = Array.from({ length: 12 }, (_, i) => i + 1);
+const at = (w: number) => `${Math.round((w / WEEKS) * 100000) / 1000}%`;
+---
+<section class="eng surface-day" data-surface="day" id="engagement" aria-labelledby="eng-title" data-eng>
+  <div class="container">
+    <header class="eng-head">
+      <h2 class="eng-title" id="eng-title">{E.title}</h2>
+      <p class="eng-lead">{E.lead}</p>
+    </header>
+
+    <div class="eng-body" data-eng-body>
+      {/* the ruler over the three (wide): its weeks, and at its zero the discovery meeting */}
+      <div class="eng-ruler" aria-hidden="true" data-eng-ruler>
+        <span class="mono eng-zero-label" data-eng-zero-label>{E.zero}</span>
+        <i class="eng-ruler-line" data-eng-line></i>
+        {ticks.map((w) => (
+          <i class:list={['eng-tick', { 'is-major': w % 4 === 0 }]} style={`left:${at(w)}`} data-eng-tick>
+            <span class="mono">{w}</span>
+          </i>
+        ))}
+        <span class="mono eng-unit" data-eng-tick>{E.unit}</span>
+      </div>
+
+      <ol class="eng-rows">
+        {E.items.map((it, i) => (
+          <li class="eng-row" data-kind={it.kind} data-eng-row={i}>
+            <div class="eng-words">
+              <h3 class="eng-name">{it.name}</h3>
+              <p class="mono eng-span">{it.span}</p>
+              <p class="eng-text">{it.text}</p>
+            </div>
+            <div class="eng-lane" aria-hidden="true">
+              {/* a phone's own short ruler */}
+              <div class="eng-mini" data-eng-mini>
+                <i class="eng-mini-line"></i>
+                {ticks.map((w) => (
+                  <i class:list={['eng-mini-tick', { 'is-major': w % 4 === 0 }]} style={`left:${at(w)}`}>
+                    {w % 4 === 0 && <span class="mono">{w}</span>}
+                  </i>
+                ))}
+              </div>
+              <div class="eng-track">
+                {it.kind === 'bar' ? (
+                  <i class="eng-bar" style={`width:${at(it.to)};--solid:${Math.round((it.solid / it.to) * 1000) / 10}%`} data-eng-bar></i>
+                ) : (
+                  <i class="eng-line" style={`width:${at(it.to)};--solid:${Math.round((it.solid / it.to) * 1000) / 10}%`} data-eng-bar></i>
+                )}
+                {it.mark > 0 && <i class="eng-end" style={`left:${at(it.mark)}`} data-eng-end></i>}
+                {it.beats?.map((b, k) => (
+                  <i class="eng-beat" style={`left:${at(b)};--k:${k}`} data-eng-end></i>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="eng-foot">
+        <p class="eng-note">{E.note}</p>
+        <p class="eng-terms">{E.terms}</p>
+      </div>
+
+      {/* the zero: its node on the ruler, and the rail going down from it (on through the closing, to its button) */}
+      <i class="eng-node" aria-hidden="true" data-eng-node></i>
+      <i class="eng-rail" aria-hidden="true" data-eng-rail></i>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,550 @@
+/* ==========================================================================
+   Footer (TASARIM.md §7.4): the deepest ground, with the old site's network globe alive behind it
+   (scripts/components/globe.ts). Four tiers: the tagline and the ways to reach TT · offices, hours, Company,
+   Services · copyright and legal links · the page-wide lock-up in the teal of What Our Clients Say.
+   Plain type throughout: one large line, then text at reading size; no codes, no monospace labels.
+   ========================================================================== */
+
+.site-footer {
+  --bg: var(--night-950);
+  /* the signal ground of What Our Clients Say (clients.css), and a lighter and a deeper step of it */
+  --ft-teal: #016069;
+  --ft-teal-hi: #037c85;
+  --ft-teal-lo: #014c54;
+  --ft-label: rgb(122 222 214 / 0.8);
+  --ft-text: rgb(226 238 244 / 0.8);
+  --ft-quiet: rgb(206 222 232 / 0.62);
+  --ft-size: clamp(1rem, 0.86rem + 0.24vw, 1.125rem);
+  --ft-small: clamp(0.875rem, 0.8rem + 0.1vw, 0.9375rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: clamp(64px, 7.5vh, 112px);
+  background: var(--night-950);
+  color: var(--fg);
+}
+
+/* --- the world behind ------------------------------------------------------------------------------- */
+
+/* where the globe stands (globe.ts reads these): its centre as fractions of the footer's width and height, its
+   radius as the smaller of a fraction of the height and of the width, and where it fades in and out down the
+   footer (fractions of the height) */
+.ft-world {
+  --globe-x: 0.79;
+  --globe-y: 0.36;
+  --globe-rh: 0.48;
+  --globe-rw: 0.3;
+  --globe-fade: 0 0.14 0.52 0.86;
+  --globe-light: 0.8;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* the air around it: a deep blue light where the globe stands, there before the script and without it */
+.ft-world::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 46% at calc(var(--globe-x) * 100%) calc(var(--globe-y) * 100%), rgb(26 86 150 / 0.2), rgb(14 52 104 / 0.08) 58%, transparent 78%),
+    radial-gradient(60% 40% at 0% 100%, rgb(1 96 105 / 0.1), transparent 70%);
+}
+
+.ft-globe {
+  position: absolute;
+  top: 0;
+  display: block;
+}
+
+/* the type keeps the globe's lines off its letters: a soft halo of the ground around it */
+.ft-top,
+.ft-grid,
+.ft-legal {
+  text-shadow:
+    0 0 6px var(--night-950),
+    0 0 18px var(--night-950);
+}
+
+/* --- tier 1: the tagline and the ways to reach TT --------------------------------------------------- */
+
+.ft-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: last baseline;
+  column-gap: clamp(48px, 6vw, 120px);
+}
+
+.ft-tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: clamp(2.5rem, 0.9rem + 3.1vw, 4.75rem);
+  font-weight: 500;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  color: var(--fg);
+}
+
+/* each word closes with the brand's light, where the inventory sets “•” between them */
+.ft-word::after {
+  content: '';
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: var(--aqua-400);
+  box-shadow: 0 0 0.18em rgb(44 229 213 / 0.45);
+}
+
+.ft-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px 40px;
+}
+
+.ft-email {
+  padding-bottom: 6px;
+  font-size: clamp(1.1875rem, 0.8rem + 0.95vw, 1.875rem);
+  font-weight: 460;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+  /* a hairline under it; on hover the brand's light draws along it from the left */
+  background:
+    linear-gradient(var(--aqua-300), var(--aqua-300)) 0 100% / 0% 1px no-repeat,
+    linear-gradient(rgb(214 232 240 / 0.26), rgb(214 232 240 / 0.26)) 0 100% / 100% 1px no-repeat;
+  transition:
+    background-size 0.7s var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
+}
+
+.ft-email:hover,
+.ft-email:focus-visible {
+  background-size: 100% 1px, 100% 1px;
+}
+
+.ft-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--ft-size);
+  font-weight: 500;
+  color: var(--ft-text);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.ft-social:hover,
+.ft-social:focus-visible {
+  color: var(--fg);
+}
+
+.ft-arrow {
+  width: 15px;
+  height: 15px;
+  transform: rotate(-45deg);
+  color: var(--aqua-300);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.ft-social:hover .ft-arrow,
+.ft-social:focus-visible .ft-arrow {
+  transform: rotate(-45deg) translateX(3px);
+}
+
+/* --- tier 2: offices and hours, Company, Services ----------------------------------------------------- */
+
+.ft-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 4vw, 72px);
+  padding-top: clamp(48px, 6vh, 80px);
+  padding-bottom: clamp(44px, 5.5vh, 64px);
+}
+
+.ft-label {
+  margin-bottom: 18px;
+  font-size: var(--ft-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ft-label);
+}
+
+.ft-office-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.ft-office {
+  display: grid;
+  align-content: start;
+}
+
+.ft-office .ft-label {
+  margin-bottom: 12px;
+}
+
+.ft-city {
+  font-size: clamp(1.1875rem, 0.95rem + 0.5vw, 1.4375rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+.ft-phone {
+  width: fit-content;
+  margin-top: 8px;
+  font-size: var(--ft-size);
+  color: var(--ft-text);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.ft-phone:hover,
+.ft-phone:focus-visible {
+  color: var(--aqua-300);
+}
+
+.ft-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: var(--ft-small);
+  color: var(--ft-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-live[hidden] {
+  display: none;
+}
+
+.ft-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--ft-quiet);
+}
+
+.ft-state i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--steel);
+  opacity: 0.6;
+}
+
+.ft-state[data-open] {
+  color: var(--aqua-300);
+}
+
+.ft-state[data-open] i {
+  background: var(--aqua-400);
+  opacity: 1;
+  box-shadow: 0 0 8px rgb(44 229 213 / 0.6);
+}
+
+/* open: the light breathes, slowly */
+.ft-state[data-open] i::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgb(44 229 213 / 0.5);
+  opacity: 0;
+  animation: ft-breathe 2.8s var(--ease-out) infinite;
+}
+
+@keyframes ft-breathe {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.ft-clock::before {
+  content: '·';
+  margin-right: 12px;
+  color: rgb(206 222 232 / 0.4);
+}
+
+.ft-hours {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.ft-hours .ft-label {
+  margin-bottom: 10px;
+}
+
+.ft-hours dl {
+  display: grid;
+  gap: 6px;
+  font-size: var(--ft-small);
+}
+
+.ft-hours dl div {
+  display: grid;
+  grid-template-columns: minmax(9.5em, max-content) 1fr;
+  gap: 16px;
+}
+
+.ft-hours dt {
+  color: var(--ft-quiet);
+}
+
+.ft-hours dd {
+  margin: 0;
+  color: var(--ft-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-col ul {
+  display: grid;
+  gap: 2px;
+}
+
+.ft-link {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: var(--ft-size);
+  color: var(--ft-text);
+  /* the brand's light drawn under it on hover */
+  background: linear-gradient(var(--aqua-300), var(--aqua-300)) 0 calc(100% - 2px) / 0% 1px no-repeat;
+  transition:
+    color var(--dur-ui) var(--ease-out),
+    background-size 0.5s var(--ease-out);
+}
+
+.ft-link:hover,
+.ft-link:focus-visible,
+.ft-link[aria-current='page'] {
+  color: var(--fg);
+  background-size: 100% 1px;
+}
+
+/* --- tier 3: copyright and legal links ------------------------------------------------------------- */
+
+.ft-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+  font-size: var(--ft-small);
+  color: var(--ft-quiet);
+}
+
+.ft-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+}
+
+.ft-legal-links a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--ft-text);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.ft-legal-links a:hover,
+.ft-legal-links a:focus-visible {
+  color: var(--fg);
+}
+
+/* --- tier 4: the lock-up, page-wide, in the brand's teal, cropped by the lower edge ---------------------- */
+
+.ft-mark-wrap {
+  overflow: hidden;
+  padding-top: clamp(14px, 2.4vh, 36px);
+}
+
+.ft-mark {
+  --sweep: 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar, 8.27);
+  /* a third of its height below the footer's edge */
+  margin-bottom: calc(-34% / var(--ar, 8.27));
+}
+
+.ft-mark > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* the outline (a hairline at any size): the teal's light, through the drawing's strokes */
+.ft-mark-line {
+  background: var(--aqua-300);
+  -webkit-mask: url('/brand/tt-lockup-line.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('/brand/tt-lockup-line.svg') 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-out);
+}
+
+/* the teal it is filled with, a little lighter at the top of the letters */
+.ft-mark-fill {
+  background: linear-gradient(180deg, var(--ft-teal-hi), var(--ft-teal) 46%, var(--ft-teal-lo));
+  -webkit-mask: url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat;
+}
+
+.ft-mark-light {
+  opacity: 0;
+}
+
+/* armed by script (the light has not come yet): outline only; --sweep runs 0 → 1 as the light crosses
+   (the band and the edge behind which the letters are filled, at the logo's cut: 134.4° is the travel) */
+.ft-mark[data-armed] .ft-mark-line {
+  opacity: 0.9;
+}
+
+.ft-mark[data-armed] .ft-mark-fill {
+  -webkit-mask:
+    url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat,
+    linear-gradient(134.4deg, #000 calc(var(--sweep) * 130% - 18%), transparent calc(var(--sweep) * 130% - 12%));
+  -webkit-mask-composite: source-in;
+  mask:
+    url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat,
+    linear-gradient(134.4deg, #000 calc(var(--sweep) * 130% - 18%), transparent calc(var(--sweep) * 130% - 12%));
+  mask-composite: intersect;
+}
+
+.ft-mark[data-armed] .ft-mark-light {
+  opacity: 1;
+  background: linear-gradient(134.4deg,
+      transparent calc(var(--sweep) * 130% - 22%),
+      rgb(115 236 225 / 0.34) calc(var(--sweep) * 130% - 14%),
+      rgb(214 250 246 / 0.92) calc(var(--sweep) * 130% - 12.4%),
+      transparent calc(var(--sweep) * 130% - 11.6%));
+  -webkit-mask: url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('/brand/tt-lockup.svg') 0 0 / 100% 100% no-repeat;
+}
+
+/* --- narrower screens --------------------------------------------------------------------------- */
+
+@media (max-width: 1079.98px) {
+  .ft-world {
+    --globe-x: 0.84;
+    --globe-y: 0.17;
+    --globe-rh: 0.3;
+    --globe-rw: 0.46;
+    --globe-fade: 0 0.06 0.3 0.48;
+  }
+
+  .ft-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ft-reach {
+    margin-top: clamp(28px, 4vh, 44px);
+  }
+
+  .ft-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ft-offices {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .ft-world {
+    --globe-x: 0.9;
+    --globe-y: 0.11;
+    --globe-rh: 0.2;
+    --globe-rw: 0.6;
+    --globe-fade: 0 0.04 0.2 0.34;
+  }
+
+  .ft-reach {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ft-grid {
+    gap: 48px 24px;
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
+  .ft-office-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .ft-phone {
+    display: inline-block;
+    padding: 4px 0;
+    font-size: 1.0625rem;
+    color: var(--fg);
+  }
+
+  .ft-hours {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+
+  .ft-legal {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .ft-hours dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* a finger's height for every link on touch screens (44 px; the pointer keeps the lighter rhythm) */
+@media (pointer: coarse) {
+  .ft-link,
+  .ft-social {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .ft-legal-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .ft-phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-state[data-open] i::after {
+    animation: none;
+  }
+}

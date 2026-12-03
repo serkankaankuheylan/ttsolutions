@@ -1,0 +1,27 @@
+---
+/**
+ * Built for Clarity, Built for Delivery (TASARIM.md §12.3, “genişlik”). Dusk. The heading and its sentence; then the
+ * three ideas not as three boxes but as three large words on one line. When one is active it widens and its
+ * definition opens under the line; the other two narrow and recede. The words open and close along the type's width
+ * axis (Mona Sans' `wdth`): wholly typographic, one line, used nowhere else on the site (scripts/about/words.ts).
+ * Wide screens: pointing at a word or focusing it; phones: three rows, a tap opens one. Without script every
+ * definition is shown.
+ */
+import SectionHead from '../SectionHead.astro';
+import { about } from '../../data/about';
+
+const w = about.words;
+---
+<section class="ab-words surface-day" data-surface="day" aria-labelledby="words-title" data-ab-words>
+  <div class="container">
+    <SectionHead title={w.title} id="words-title" lead={w.lead} />
+    <ol class="words" role="list" data-words>
+      {w.items.map((it, i) => (
+        <li class:list={['word', { 'is-on': i === 0 }]} data-word>
+          <button type="button" class="word-btn" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`word-d${i + 1}`} data-word-btn>{it.word}</button>
+          <p class="word-text" id={`word-d${i + 1}`} data-word-text>{it.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

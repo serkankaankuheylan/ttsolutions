@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Surface transitions (TASARIM.md §3.5): components/SurfaceBand.astro,
+   scripts/components/bands.ts
+   ========================================================================== */
+
+.band {
+  position: relative;
+  pointer-events: none;
+}
+
+/* --- dots: the upper ground dissolves in thinning dots into the lower one ------------------------------
+   The same tile and light as the dawn band under the home hero (execution.css .dawn), which stays as it is. */
+
+.band-dots {
+  height: clamp(220px, 38vh, 420px);
+  height: round(down, clamp(220px, 38vh, 420px), 20px);
+  margin-top: -1px;
+  overflow: hidden;
+}
+
+.band-night-day {
+  background: linear-gradient(180deg,
+      #020c19 0%,
+      #082038 13%,
+      #124466 28%,
+      #1c6488 42%,
+      #237399 55%,
+      #216e93 64%,
+      #1a5c7d 73%,
+      #144864 83%,
+      #0f2c45 93%,
+      #0b1a2c 100%);
+}
+
+/* into the signal ground (the one teal band on a page): the light opens onto the brand's teal */
+.band-night-signal {
+  background: linear-gradient(180deg,
+      #020c19 0%,
+      #05243a 16%,
+      #08455a 32%,
+      #0a6670 48%,
+      #0b7a82 60%,
+      #0a7279 72%,
+      #086a72 86%,
+      #016069 100%);
+}
+
+/* out of it: teal dots thinning out into dusk */
+.band-signal-day {
+  background: linear-gradient(180deg,
+      #016069 0%,
+      #04606a 12%,
+      #0f5f73 30%,
+      #155873 46%,
+      #144a66 62%,
+      #10384f 78%,
+      #0d263d 91%,
+      #0b1a2c 100%);
+}
+
+.band-light {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 8%;
+  height: 84%;
+  background: radial-gradient(42% 46% at 64% 52%, rgb(143 236 228 / 0.2), rgb(77 181 255 / 0.08) 50%, transparent 76%);
+  transform-origin: 64% 50%;
+  mix-blend-mode: screen;
+}
+
+.band-dot-tile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  bottom: -14%;
+  background-image: url('/media/dawn/halftone.webp');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 50% 0;
+  will-change: transform;
+}
+
+/* teal dots: the tile as a mask over the signal's own colour */
+.band-signal-day .band-dot-tile {
+  background: #016069;
+  -webkit-mask: url('/media/dawn/halftone.webp') 50% 0 / auto 100% repeat-x;
+  mask: url('/media/dawn/halftone.webp') 50% 0 / auto 100% repeat-x;
+}
+
+/* --- seam: the two grounds part along the cut in the logo, a thin aqua light inside the cut --------------
+   The upper ground is the logo's left bar: wider at the top, cut at 45.6° (the emblem's own angle,
+   brand/logo-data.ts), on the site's left axis. */
+
+.band-seam {
+  --h: clamp(40px, 5.2vw, 84px);
+  --axis: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  /* the cut's run for its rise: 45.6° from the horizontal (86.91 across for 88.75 down in the emblem) */
+  --dx: calc(var(--h) * 0.9793);
+  height: var(--h);
+  margin-top: -1px;
+  background: var(--night-900);
+}
+
+.band-day-night .band-seam-upper,
+.band-day-deep .band-seam-upper {
+  background: #0b1a2c;
+}
+
+/* into the footer's ground */
+.band-seam.band-day-deep {
+  background: var(--night-950);
+}
+
+.band-seam-upper {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--h) + 1px);
+  clip-path: polygon(0 0, calc(var(--axis) + var(--dx)) 0, var(--axis) 100%, 0 100%);
+}
+
+/* the light in the cut: a hairline from the foot of the cut to its head, and a short brighter light that runs
+   up it once (bands.ts) */
+.band-seam-cut {
+  position: absolute;
+  left: var(--axis);
+  top: var(--h);
+  width: calc(var(--h) * 1.3995);
+  height: 1.5px;
+  margin-top: -0.75px;
+  transform-origin: 0 50%;
+  transform: rotate(-45.6deg);
+  background: linear-gradient(90deg, rgb(44 229 213 / 0.35), rgb(115 236 225 / 0.85) 50%, rgb(44 229 213 / 0.35));
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.35);
+}
+
+.band-seam-cut i {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 34%;
+  height: 3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(225 252 249 / 0.95), transparent);
+  opacity: 0;
+}
+
+.band-seam.is-lit .band-seam-cut i {
+  animation: band-seam-run 1.25s var(--ease-inout) 1;
+}
+
+@keyframes band-seam-run {
+  0% {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+/* armed by script before it comes into view: the cut is dark until the light has run through it */
+.band-seam[data-armed] .band-seam-cut {
+  background: rgb(44 229 213 / 0.12);
+  box-shadow: none;
+  transition: background-color 0.9s var(--ease-out) 0.55s, box-shadow 0.9s var(--ease-out) 0.55s;
+}
+
+.band-seam.is-lit .band-seam-cut {
+  background: linear-gradient(90deg, rgb(44 229 213 / 0.35), rgb(115 236 225 / 0.85) 50%, rgb(44 229 213 / 0.35));
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.35);
+}
+
+/* --- horizon: the light at a scene's base widens into the next ground ------------------------------------ */
+
+.band-horizon {
+  --line: 26%;
+  height: clamp(170px, 26vh, 300px);
+  margin-top: -1px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--night-900) 0%, var(--night-900) var(--line), #0c1d31 calc(var(--line) + 24%), #0b1a2c 100%);
+}
+
+.band-horizon-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--line);
+  bottom: 0;
+  background:
+    radial-gradient(34% 70% at 64% 0%, rgb(143 208 255 / 0.18), rgb(77 181 255 / 0.06) 52%, transparent 80%),
+    radial-gradient(60% 26% at 64% 0%, rgb(44 229 213 / 0.12), transparent 76%);
+  transform-origin: 64% 0;
+  transition: opacity 1.4s var(--ease-out) 0.2s, transform 1.6s var(--ease-out) 0.2s;
+}
+
+.band-horizon-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--line);
+  height: 1px;
+  margin-top: -0.5px;
+  background: linear-gradient(90deg, transparent 6%, rgb(183 246 239 / 0.08) 28%, rgb(214 250 246 / 0.55) 64%, rgb(183 246 239 / 0.08) 92%, transparent);
+  transform-origin: 0 50%;
+  transition: transform 1.2s var(--ease-inout);
+}
+
+.band-horizon[data-armed]:not(.is-drawn) .band-horizon-line {
+  transform: scaleX(0);
+}
+
+.band-horizon[data-armed]:not(.is-drawn) .band-horizon-glow {
+  opacity: 0;
+  transform: scaleY(0.4);
+}

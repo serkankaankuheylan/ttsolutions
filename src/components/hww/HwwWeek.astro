@@ -1,0 +1,52 @@
+---
+/**
+ * How We Work, a week's rhythm (TASARIM.md §11.3): the cycle. Night. In the middle the section's one picture: a
+ * ring lying on the platform's glass with four stops on it, numbered; the four items of “Cadence and visibility” are
+ * the stops' words (numbered the same, under it). The steel sphere stands on the ring. Left of it “Tools and
+ * collaboration” (the tools the inventory names, no logos: TT plugs into what the client uses), right of it
+ * “Working style”, each item with a small check. The picture is the family's own parts (the platform of the second
+ * section, the ring of S—02's kit, the hero's sphere), placed on the platform's measured face as the object engine
+ * places them (scene/scenes.ts FACE, objects.ts S—02's ring: 272 px across in the stage's px, flattened by the
+ * platform's ratio). Motion (scripts/hww/week.ts): at each beat of the site's tempo the sphere goes on to the next
+ * stop and that item lights; four beats are a week. An item under the pointer (or focused, or tapped) brings the
+ * sphere to its stop, and it waits there.
+ */
+import HwwRing from './HwwRing.astro';
+import { hwwWeek as W } from '../../data/how-we-work';
+---
+<section class="hwk surface-night" id="week" data-surface="night" aria-labelledby="week-title" data-hwk>
+  <div class="container">
+    <header class="hwk-head">
+      <h2 class="hwk-title" id="week-title">{W.title}</h2>
+      <p class="hwk-lead">{W.lead}</p>
+    </header>
+
+    <div class="hwk-stage">
+      <div class="hwk-side hwk-tools">
+        <h3 class="mono hwk-h3">{W.tools.title}</h3>
+        <ul class="hwk-list">
+          {W.tools.items.map((it) => <li>{it}</li>)}
+        </ul>
+      </div>
+
+      <div class="hwk-centre">
+        <HwwRing class="hwk-scene" live />
+        <div class="hwk-cadence">
+          <h3 class="mono hwk-h3">{W.cadence.title}</h3>
+          <ol class="hwk-items" data-hwk-items>
+            {W.cadence.items.map((it, i) => (
+              <li><button type="button" class="hwk-item" data-hwk-item={i}><span class="mono hwk-item-n">{i + 1}</span><span>{it}</span></button></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div class="hwk-side hwk-style">
+        <h3 class="mono hwk-h3">{W.style.title}</h3>
+        <ul class="hwk-list hwk-checks">
+          {W.style.items.map((it) => <li>{it}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

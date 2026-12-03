@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Execution from '../components/home/Execution.astro';
+import WhoWeHelp from '../components/home/WhoWeHelp.astro';
+import OurServices from '../components/home/OurServices.astro';
+import DeliveryModel from '../components/home/DeliveryModel.astro';
+import WhatYouGet from '../components/home/WhatYouGet.astro';
+import ClientsSay from '../components/home/ClientsSay.astro';
+import EngagementRuler from '../components/home/EngagementRuler.astro';
+import SurfaceBand from '../components/SurfaceBand.astro';
+import Closing from '../components/Closing.astro';
+import { pages } from '../data/pages';
+import '../styles/hero.css';
+import '../styles/execution.css';
+import '../styles/who.css';
+import '../styles/objects.css';
+import '../styles/shelf.css';
+import '../styles/delivery.css';
+import '../styles/what-you-get.css';
+import '../styles/clients.css';
+import '../styles/engagement.css';
+import '../styles/closing-home.css';
+---
+<Base page="home">
+  <Hero />
+  <Execution />
+  {/* 8.3 stays on the second section's dusk, after a wide space */}
+  <WhoWeHelp />
+  {/* 8.3 → 8.4: the seam (dusk goes down into night) */}
+  <SurfaceBand kind="seam" />
+  <OurServices />
+  {/* 8.4 → 8.5: the horizon under the rack widens and blends into dusk */}
+  <SurfaceBand kind="horizon" />
+  <DeliveryModel />
+  {/* 8.5 → 8.6: the seam (dusk goes down into night) */}
+  <SurfaceBand kind="seam" />
+  <WhatYouGet />
+  {/* 8.6 → 8.7: the night dissolves in teal dots into the signal ground */}
+  <SurfaceBand kind="dots" from="night" to="signal" />
+  <ClientsSay />
+  {/* 8.7 → 8.8: teal dots thinning out into dusk */}
+  <SurfaceBand kind="dots" from="signal" to="day" />
+  {/* 8.8 deepens into the closing's night at its foot; the closing's own horizon is the way in (8.9) */}
+  <EngagementRuler />
+  {/* 8.9: the closing call, with About's closing; the rail from the ruler's zero sends its button's light */}
+  <Closing closing={pages.home.closing} charge="page" />
+  <script>
+    import '../scripts/pages/home';
+  </script>
+</Base>

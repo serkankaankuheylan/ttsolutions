@@ -1,0 +1,209 @@
+---
+/**
+ * Review page (development only, never built for the live site): every shared component of the multi-page
+ * foundation with real inventory content, in the order a page uses them, so they can be judged and tested before
+ * the pages that use them exist. /review/components. Built by `npm run dev`, or by a build with TT_REVIEW=1.
+ *
+ * What is on it, top to bottom: a section head on night; the three surface transitions (dots night → dusk, seam
+ * dusk → night, horizon night → dusk) and the two teal dot bands (night → signal → dusk); plates with the three
+ * engagement formats; the glass document (the sample weekly report); the FAQ (contact page, 8 questions); the
+ * closing call (the home page's, with the waiting sphere); the footer. The section index above it all carries this
+ * page's own sections.
+ */
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import SectionIndex from '../../components/SectionIndex.astro';
+import SurfaceBand from '../../components/SurfaceBand.astro';
+import Plate from '../../components/Plate.astro';
+import WeeklyReport from '../../components/WeeklyReport.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import { faq } from '../../data/faq';
+import { pages } from '../../data/pages';
+import { services } from '../../data/site';
+
+export function getStaticPaths() {
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+  const on = import.meta.env.DEV || env?.TT_REVIEW === '1';
+  return on ? [{ params: { part: 'components' } }] : [];
+}
+
+/* the three engagement formats, verbatim (services.u124–u132); the advisory's span as the header's panel has it
+   (about FAQ “Advisory support can run on a monthly cadence.”) */
+const formats = [
+  { name: 'Strategy Sprint', span: '1–2 weeks', text: 'Best when you need clarity fast. We define MVP scope, priorities, and a realistic execution plan.' },
+  { name: 'Execution Support', span: '4–8+ weeks', text: 'We stay involved during delivery—guiding decisions, coordinating vendors, and keeping the build on track.' },
+  { name: 'Virtual CTO Add-on & Advisory', span: 'monthly cadence', text: 'For non-technical founders who need ongoing guidance on architecture, vendor management, and security basics.' },
+];
+const sections = [
+  { id: 'r-surfaces', label: 'Surfaces' },
+  { id: 'r-plates', label: 'Plates' },
+  { id: 'r-document', label: 'Document' },
+  { id: 'r-faq', label: 'FAQ' },
+  { id: 'r-closing', label: 'Closing' },
+];
+---
+<Base page="review" title="Review · Components — TT Solutions" description="Shared components with real content (development only)." noindex>
+  <SectionIndex code="R—00" name="Review · Components" sections={sections} />
+
+  <section class="surface-night rv-hero" data-surface="night">
+    <div class="container">
+      <SectionHead
+        level={1}
+        eyebrow="Review"
+        title={['Shared components,', 'with the site’s own words']}
+        lead="Development only. Every part of the multi-page foundation, with real inventory content, in the order a page uses them."
+      />
+      <ul class="rv-links mono">
+        <li><a href="/?debug">Home</a></li>
+        {services.slice(0, 2).map((s) => <li><a href={s.href}>{s.code} {s.short}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <div id="r-surfaces">
+    <SurfaceBand kind="dots" />
+    <section class="surface-day rv-block" data-surface="day">
+      <div class="container rv-note"><p class="mono">Dots · night → dusk</p><p class="mono">Seam · dusk → night ↓</p></div>
+    </section>
+    <SurfaceBand kind="seam" />
+    <section class="surface-night rv-block" data-surface="night">
+      <div class="container rv-note"><p class="mono">Horizon · night → dusk ↓</p></div>
+    </section>
+    <SurfaceBand kind="horizon" />
+    <section class="surface-day rv-block" data-surface="day">
+      <div class="container rv-note"><p class="mono">Dusk · the signal band follows (night → signal → dusk)</p></div>
+    </section>
+    <SurfaceBand kind="seam" />
+    <section class="surface-night rv-block rv-short" data-surface="night"></section>
+    <SurfaceBand kind="dots" from="night" to="signal" />
+    <section class="surface-signal rv-block" data-surface="signal">
+      <div class="container rv-note"><p class="mono">Signal · the one teal ground on a page</p></div>
+    </section>
+    <SurfaceBand kind="dots" from="signal" to="day" />
+  </div>
+
+  <section class="surface-day rv-section" data-surface="day" id="r-plates" aria-labelledby="r-plates-title">
+    <div class="container">
+      <SectionHead id="r-plates-title" title="Engagement Options" lead="Choose the format that fits your stage." />
+      <ul class="rv-plates">
+        {formats.map((f, i) => (
+          <Plate as="li" class="rv-plate" on={i === 0}>
+            <p class="mono rv-plate-span">{f.span}</p>
+            <h3 class="rv-plate-name">{f.name}</h3>
+            <p class="rv-plate-text">{f.text}</p>
+          </Plate>
+        ))}
+      </ul>
+      <p class="rv-caption mono">Plate: the first one selected (aqua edge light); the others light on hover.</p>
+    </div>
+  </section>
+
+  <SurfaceBand kind="seam" />
+  <section class="surface-night rv-section" data-surface="night" id="r-document" aria-labelledby="r-doc-title">
+    <div class="container rv-doc-grid">
+      <SectionHead id="r-doc-title" title="What You Get with TT" lead="Senior-led delivery with governance, visibility, and artifacts you keep." />
+      <WeeklyReport class="rv-doc" />
+    </div>
+  </section>
+  <SurfaceBand kind="horizon" />
+
+  <Faq id="r-faq" items={faq.contact} />
+
+  <SurfaceBand kind="seam" />
+  <div id="r-closing">
+    <Closing closing={pages.home.closing} id="r-closing-call" />
+  </div>
+</Base>
+
+<style>
+  .rv-hero {
+    padding-top: calc(var(--header-h) + clamp(72px, 12vh, 140px));
+    padding-bottom: clamp(72px, 12vh, 140px);
+  }
+
+  .rv-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 36px;
+  }
+
+  .rv-links a {
+    color: var(--aqua-300);
+  }
+
+  .rv-block {
+    min-height: 34vh;
+    display: grid;
+    align-items: center;
+  }
+
+  .rv-short {
+    min-height: 12vh;
+  }
+
+  .rv-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--fg-3);
+  }
+
+  .surface-signal {
+    background: #016069;
+    color: #eef8f8;
+  }
+
+  .rv-section {
+    padding-top: clamp(88px, 13vh, 160px);
+    padding-bottom: clamp(88px, 13vh, 160px);
+  }
+
+  .rv-plates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: clamp(36px, 6vh, 64px);
+  }
+
+  .rv-plate {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 28px 26px 30px;
+  }
+
+  .rv-plate-span {
+    color: var(--accent-ink);
+  }
+
+  .rv-plate-name {
+    font-size: var(--fs-h3);
+    font-weight: 540;
+  }
+
+  .rv-plate-text {
+    color: var(--fg-2);
+    font-size: var(--fs-small);
+  }
+
+  .rv-caption {
+    margin-top: 22px;
+    color: var(--fg-3);
+  }
+
+  .rv-doc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    gap: clamp(36px, 5.5vw, 104px);
+    align-items: start;
+  }
+
+  @media (max-width: 1079.98px) {
+    .rv-plates,
+    .rv-doc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

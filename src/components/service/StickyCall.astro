@@ -1,0 +1,17 @@
+---
+/**
+ * Phones (TASARIM.md §10.1, §17 “Başparmak bölgesi”): once the hero is passed, the primary button holds at the
+ * bottom of the screen, where the thumb is. It draws back while the hero's own button or the closing call is on
+ * screen (the call is never shown twice at once). Wide screens: not shown. Script: scripts/service/sticky.ts.
+ */
+import Arrow from '../Arrow.astro';
+import { cta } from '../../data/site';
+
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+<div class="svc-sticky surface-night" data-svc-sticky aria-hidden="true">
+  <a class="btn btn-primary svc-sticky-btn" href={href} tabindex="-1"><span>{cta.label}</span><Arrow /></a>
+</div>

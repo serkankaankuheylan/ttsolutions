@@ -1,0 +1,24 @@
+---
+import { EMBLEM, LOCKUP } from '../brand/logo-data';
+interface Props {
+  idPrefix?: string;
+}
+const { idPrefix = 'hdr' } = Astro.props;
+---
+{/* Lock-up: the emblem carries the TT, so only SOLUTIONS follows it (proportions in brand/logo-data.ts) */}
+<span class="logo" data-logo>
+  <svg class="logo-emblem" viewBox={`0 0 ${EMBLEM.w} ${EMBLEM.h}`} aria-hidden="true" focusable="false" data-logo-emblem>
+    <g class="logo-emblem-shapes">
+      <path d={EMBLEM.bar} />
+      <path d={EMBLEM.stem} />
+      <path d={EMBLEM.right} />
+    </g>
+    <path class="logo-seam" d={EMBLEM.seam} pathLength="1" />
+  </svg>
+  <span class="logo-word" data-logo-word>
+    <svg class="logo-wordmark" viewBox={`0 0 ${LOCKUP.wordW} ${LOCKUP.h}`} aria-hidden="true" focusable="false">
+      {LOCKUP.glyphs.map((d) => <path class="wm-solutions" d={d} />)}
+    </svg>
+  </span>
+  <span class="sr-only" id={`${idPrefix}-logo-name`}>TT Solutions</span>
+</span>

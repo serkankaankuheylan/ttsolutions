@@ -1,0 +1,537 @@
+/* ==========================================================================
+   What Our Clients Say, the focus strip (TASARIM.md §8.7): components/home/ClientsSay.astro,
+   scripts/sections/clients.ts. The page's one signal ground; the one light plate.
+   ========================================================================== */
+
+/* the signal ground: the brand's teal, deepened (the dots bands above and below open onto it and out of it) */
+.vc.surface-signal {
+  --bg: #016069;
+  --fg: #f1fbfa;
+  /* (on the teal, 4.5:1 for small type asks for these: site/DEVIR.md §15) */
+  --fg-2: rgb(228 248 246 / 0.88);
+  --fg-3: rgb(214 242 240 / 0.82);
+  --line: rgb(214 250 246 / 0.2);
+  --line-strong: rgb(214 250 246 / 0.4);
+  --focus: #e6fffc;
+  --accent: var(--aqua-200);
+  --accent-ink: var(--aqua-200);
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+.vc {
+  position: relative;
+  padding-top: clamp(16px, 3vh, 48px);
+  padding-bottom: clamp(48px, 8vh, 104px);
+  overflow-x: clip;
+}
+
+/* a soft light behind the plate in focus */
+.vc::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(1400px, 110vw);
+  height: 78%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(143 236 228 / 0.16), rgb(143 236 228 / 0.05) 60%, transparent);
+  pointer-events: none;
+}
+
+.vc-head {
+  position: relative;
+  max-width: 46rem;
+}
+
+.vc-title {
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.vc-lead {
+  margin-top: clamp(18px, 2.6vh, 28px);
+  max-width: 36em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+/* --- the strip: a sideways scroller, plate by plate ------------------------------------------------------- */
+
+.vc-strip {
+  position: relative;
+  container-type: inline-size;
+  margin-top: clamp(40px, 6vh, 72px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+.vc-strip:focus-visible {
+  outline-offset: -3px;
+}
+
+/* with script the arrows, the notches and a drag move it: no bar */
+html.js .vc-strip {
+  scrollbar-width: none;
+}
+
+html.js .vc-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* while the script moves it (an arrow, a notch, a drag), the plates do not snap under it */
+.vc-strip.is-moving {
+  scroll-snap-type: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.js .vc-strip {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html.js .vc-strip.is-dragging {
+    cursor: grabbing;
+  }
+}
+
+.vc-track {
+  --pw: min(780px, 60cqw); /* a plate */
+  --gap: clamp(16px, 2.4cqw, 40px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--pw);
+  column-gap: var(--gap);
+  width: max-content;
+  margin: 0;
+  padding: 0 calc((100cqw - var(--pw)) / 2);
+  list-style: none;
+}
+
+.vc-plate {
+  --f: 1; /* how much in focus (the script: 1 in the middle, 0 a plate away) */
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* the plate: ice white, one corner cut at the logo's angle */
+.vc-fig {
+  --cut: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: clamp(24px, 3.6cqw, 56px) clamp(22px, 3.8cqw, 60px);
+  color: var(--ink-700);
+  background: linear-gradient(172deg, #f7fcfc, #e5f0f2);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  opacity: calc(0.4 + 0.6 * var(--f));
+  transform: scale(calc(0.94 + 0.06 * var(--f)));
+}
+
+/* not in focus yet: seen through dots (the shelf's and the dawn's lattice); the dots grow into the plate as it comes
+   to the middle, and it stands whole there */
+html.js .vc-plate:not(.is-sharp) .vc-fig {
+  --r: calc(0.8px + var(--f) * 1.9px);
+  -webkit-mask:
+    radial-gradient(circle at 50% 25%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px,
+    radial-gradient(circle at 0% 75%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px,
+    radial-gradient(circle at 100% 75%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px;
+  mask:
+    radial-gradient(circle at 50% 25%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px,
+    radial-gradient(circle at 0% 75%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px,
+    radial-gradient(circle at 100% 75%, #000 0 var(--r), transparent calc(var(--r) + 0.5px)) 0 0 / 4.2px 8.4px;
+}
+
+/* its sentence, in the heading's voice; the mark drawn under it as it comes into focus */
+.vc-hl {
+  margin: 0;
+  text-indent: -0.42em; /* the opening mark hangs */
+  font-size: clamp(1.4rem, 0.86rem + 1.5vw, 2.4rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  color: var(--ink-900);
+  text-wrap: balance;
+}
+
+/* (the line runs under the descenders: the span's own padding below its line gives it room, nothing moves) */
+.vc-hl span {
+  padding-bottom: 0.1em;
+  background: linear-gradient(var(--teal-500), var(--teal-500)) 0 100% / 0% 3px no-repeat;
+  transition: background-size 900ms var(--ease-out);
+}
+
+.vc-hl span::before {
+  content: '\201C';
+  color: var(--teal-500);
+}
+
+.vc-hl span::after {
+  content: '\201D';
+  color: var(--teal-500);
+}
+
+.vc-plate.is-marked .vc-hl span {
+  background-size: 100% 3px;
+}
+
+.vc-quote {
+  margin: clamp(18px, 2.4cqw, 30px) 0 0;
+  max-width: 64ch;
+  font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem);
+  line-height: 1.62;
+  color: var(--ink-700);
+}
+
+.vc-quote p {
+  margin: 0;
+}
+
+/* (phones only: see there) */
+.vc-more {
+  display: none;
+}
+
+.vc-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: clamp(22px, 3cqw, 36px);
+}
+
+/* the initials: a small plate, as the site's (no portraits) */
+.vc-initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: 0.75rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: #eafcfa;
+  background: var(--teal-600);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+}
+
+.vc-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vc-name {
+  font-size: var(--fs-ui);
+  font-weight: 560;
+  color: var(--ink-900);
+}
+
+.vc-org {
+  font-size: var(--fs-small);
+  color: var(--ink-500);
+}
+
+.vc-tag {
+  flex: none;
+  margin-left: auto;
+  padding: 7px 10px 6px;
+  color: var(--teal-700);
+  border: 1px solid rgb(1 135 144 / 0.34);
+  white-space: nowrap;
+}
+
+/* --- under the strip: the arrows, the scale, the note ---------------------------------------------------- */
+
+.vc-controls {
+  --scale-w: min(780px, 60vw);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, var(--scale-w)) auto;
+  justify-content: center;
+  align-items: start;
+  column-gap: clamp(16px, 2.2vw, 36px);
+  margin-top: clamp(28px, 4.2vh, 48px);
+}
+
+.vc-arrow {
+  --plate-bg: rgb(234 252 250 / 0.1);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+  background: var(--plate-bg);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  transition: background-color var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
+}
+
+.vc-arrow .btn-arrow {
+  width: 16px;
+  height: 16px;
+}
+
+.vc-prev .btn-arrow {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .vc-arrow:not([aria-disabled='true']):hover {
+    background: rgb(234 252 250 / 0.2);
+  }
+}
+
+.vc-arrow[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* the scale: a thin line, five notches, each with its context; the mark slides along it with the strip */
+.vc-scale {
+  position: relative;
+  padding-top: 21px;
+}
+
+.vc-scale::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.vc-notches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vc-notch {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: -21px;
+  padding: 16px 4px 6px;
+  color: var(--fg-3);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.vc-tick {
+  display: block;
+  width: 1px;
+  height: 11px;
+  background: var(--line-strong);
+}
+
+.vc-notch-label {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.vc-notch[aria-current='true'] {
+  color: var(--fg);
+}
+
+@media (hover: hover) {
+  .vc-notch:hover {
+    color: var(--fg);
+  }
+}
+
+.vc-scale-mark {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 30px;
+  height: 3px;
+  background: #e9fffc;
+  box-shadow: 0 0 12px rgb(183 246 239 / 0.7);
+  transform: translateX(var(--x, 0px));
+  pointer-events: none;
+}
+
+.vc-note {
+  max-width: min(780px, 60vw);
+  margin: clamp(22px, 3.4vh, 36px) auto 0;
+  font-size: var(--fs-small);
+  color: var(--fg-3);
+  text-align: center;
+}
+
+/* without script: no arrows, no notches (the strip scrolls by itself, its bar shown) */
+html:not(.js) .vc-controls {
+  display: none;
+}
+
+/* --- tablets ----------------------------------------------------------------------------------------------- */
+
+@media (max-width: 1099.98px) {
+  .vc-track {
+    --pw: 74cqw;
+  }
+
+  .vc-controls {
+    --scale-w: 74vw;
+  }
+
+  .vc-note {
+    max-width: 74vw;
+  }
+}
+
+/* --- phones: a plate at a time, the next one's edge in view; the scale is five dots -------------------------- */
+
+@media (max-width: 719.98px) {
+  .vc-track {
+    --pw: 84cqw;
+    --gap: 12px;
+  }
+
+  .vc-fig {
+    --cut: 12px;
+  }
+
+  /* the testimonial at a few lines, so the plate with who said it fits a screen; “See more”, at the end of the
+     text, opens the rest (owner, 23 Nov 2026) */
+  html.js .vc-quote {
+    position: relative;
+  }
+
+  html.js .vc-quote:not(.is-open):not(.is-short) p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    /* the last line gives its end to the button */
+    -webkit-mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 1.62em) no-repeat,
+      linear-gradient(90deg, #000 calc(100% - 9.2em), transparent calc(100% - 6.2em)) bottom / 100% 1.62em no-repeat;
+    mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 1.62em) no-repeat,
+      linear-gradient(90deg, #000 calc(100% - 9.2em), transparent calc(100% - 6.2em)) bottom / 100% 1.62em no-repeat;
+  }
+
+  html.js .vc-more {
+    display: inline;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0;
+    font: inherit;
+    font-weight: 560;
+    line-height: 1.62;
+    color: var(--teal-700);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  /* (a finger's target: taller than the line it sits on) */
+  html.js .vc-more::after {
+    content: '';
+    position: absolute;
+    inset: -12px -10px;
+  }
+
+  html.js .vc-quote.is-open p {
+    display: inline;
+  }
+
+  html.js .vc-quote.is-open .vc-more {
+    position: relative;
+    margin-left: 0.4em;
+    white-space: nowrap;
+  }
+
+  html.js .vc-quote.is-short .vc-more {
+    display: none;
+  }
+
+  .vc-who {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+
+  .vc-tag {
+    margin-left: 0;
+  }
+
+  .vc-arrow {
+    display: none;
+  }
+
+  .vc-controls {
+    --scale-w: 220px;
+    grid-template-columns: minmax(0, var(--scale-w));
+  }
+
+  .vc-scale::before {
+    display: none;
+  }
+
+  .vc-tick {
+    width: 7px;
+    height: 7px;
+    margin-top: 1px;
+    border-radius: 50%;
+  }
+
+  .vc-notch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .vc-scale-mark {
+    top: 16px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .vc-note {
+    max-width: none;
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-hl span {
+    transition: none;
+  }
+}
+
+/* the old address (/#testimonials) lands where #clients does: the section's top */
+.vc-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+

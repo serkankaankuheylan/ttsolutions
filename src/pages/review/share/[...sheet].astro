@@ -1,0 +1,85 @@
+---
+/**
+ * Review only (development, or a build with TT_REVIEW=1; /review/share/): every share image on one sheet, at half size, with the
+ * words of its tags under it. The list of cards is also in the page as JSON (#share-ids), for the photographer
+ * (scripts/make-share-images.py).
+ */
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/monaspace-neon/400.css';
+import '@fontsource/monaspace-neon/500.css';
+import '../../../styles/tokens.css';
+import '../../../styles/insights.css';
+import '../../../styles/hww-line.css';
+import '../../../styles/share.css';
+import ShareCard from '../../../components/share/ShareCard.astro';
+import { shareCards, recordCard, shareAlt, type ShareCard as Card } from '../../../data/share';
+import { posts, samples } from '../../../data/posts';
+
+export function getStaticPaths() {
+  // only in development or a review build: the production build makes no page here
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+  const on = import.meta.env.DEV || env?.TT_REVIEW === '1';
+  return on ? [{ params: { sheet: undefined } }] : [];
+}
+const cards: Card[] = [...Object.values(shareCards), ...posts.map(recordCard)];
+// the sample records' cards (src/insights/_sample/): shown here to judge the record card, never photographed
+const tried: Card[] = samples.map((p) => ({ ...recordCard(p), id: `sample-${p.slug}` }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Share images</title>
+    <style is:global>
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #01060d;
+        color: #cfe0e8;
+        font: 14px/1.4 var(--font-mono);
+      }
+      .sheet {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 600px);
+        gap: 40px 32px;
+      }
+      .cell {
+        width: 600px;
+      }
+      .frame {
+        width: 600px;
+        height: 315px;
+        overflow: hidden;
+      }
+      .frame .sc {
+        transform: scale(0.5);
+        transform-origin: 0 0;
+      }
+      .cell p {
+        margin: 10px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="application/json" id="share-ids" set:html={JSON.stringify(cards.map((c) => c.id))} />
+    <div class="sheet">
+      {cards.map((card) => (
+        <figure class="cell">
+          <div class="frame"><ShareCard card={card} /></div>
+          <p>{card.id} · {shareAlt(card)}</p>
+        </figure>
+      ))}
+    </div>
+    {tried.length > 0 && <h2>ÖRNEK · sample records (not TT's words; never photographed)</h2>}
+    <div class="sheet">
+      {tried.map((card) => (
+        <figure class="cell">
+          <div class="frame"><ShareCard card={card} /></div>
+          <p>{card.id} · {shareAlt(card)}</p>
+        </figure>
+      ))}
+    </div>
+  </body>
+</html>

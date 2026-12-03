@@ -1,0 +1,45 @@
+---
+/**
+ * Review only (development, or a build with TT_REVIEW=1; never on the site): Insights as it will look once records
+ * exist, with marked samples (src/insights/_sample/): /review/insights/log (the filled index) and
+ * /review/insights/article (the reading page, every building block). The samples are not TT's words.
+ */
+import Base from '../../../layouts/Base.astro';
+import SurfaceBand from '../../../components/SurfaceBand.astro';
+import InsightsIndex from '../../../components/insights/InsightsIndex.astro';
+import ArticleLayout from '../../../components/insights/ArticleLayout.astro';
+import { insights } from '../../../data/insights';
+import { samples } from '../../../data/posts';
+import '../../../styles/insights.css';
+
+export function getStaticPaths() {
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+  const on = import.meta.env.DEV || env?.TT_REVIEW === '1';
+  return on ? [{ params: { sample: 'log' } }, { params: { sample: 'article' } }] : [];
+}
+const { sample } = Astro.params;
+const post = samples.find((p) => p.slug === 'weekly-status-report') ?? samples[0];
+const i = samples.indexOf(post);
+---
+<Base page="review" title={`Review · Insights ${sample} — TT Solutions`} description="Insights with sample records (development only)." noindex>
+  <p class="sample-band">ÖRNEK İÇERİK · İnceleme sayfası: kayıtlar ve metinleri örnektir, TT'nin sözü değildir; sitede görünmez.</p>
+  {sample === 'article' ? (
+    <ArticleLayout post={post} prev={samples[i + 1]} next={samples[i - 1]} />
+  ) : (
+    <>
+      <section class="ins-hero surface-night" data-surface="night" aria-labelledby="ins-title">
+        <div class="container">
+          <h1 class="ins-title" id="ins-title">{insights.title}</h1>
+          <p class="ins-lead">{insights.lead}</p>
+        </div>
+      </section>
+      <SurfaceBand kind="horizon" />
+      <InsightsIndex posts={samples} />
+    </>
+  )}
+</Base>
+
+<script>
+  import '../../../scripts/pages/insights';
+  import '../../../scripts/pages/article';
+</script>

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   TT Solutions — design tokens
+   Every colour, surface, type and motion decision lives here, so the tone of
+   the whole site can be tuned from this one file.
+
+   Surfaces
+   - night  : deep navy scenes (brand moments, objects, immersive scenes)
+   - day    : reading surfaces (cool paper, navy ink)
+   - signal : full brand teal, at most once per page
+   Reading surfaces are dark (“dusk”) by default; ?day=light shows them on paper (see Base.astro).
+   ========================================================================== */
+
+:root {
+  /* --- brand anchors ---------------------------------------------------- */
+  --brand-navy: #020f1f;
+  --brand-teal: #018790;
+
+  /* --- night family ----------------------------------------------------- */
+  --night-950: #010913;
+  --night-900: #020f1f;
+  --night-850: #051528;
+  --night-800: #0a1628;
+  --night-700: #102238;
+  --night-600: #1a3049;
+
+  /* --- signal family ---------------------------------------------------- */
+  --teal-500: #018790;
+  --teal-600: #017179;
+  --teal-700: #015e66;
+  --aqua-400: #2ce5d5;
+  --aqua-300: #73ece1;
+  --aqua-200: #b7f6ef;
+  --azure-300: #8fd0ff;
+  --azure-400: #4db5ff;
+  --azure-700: #1b5fd9;
+
+  /* --- day family ------------------------------------------------------- */
+  --day-50: #f4f7f8;
+  --day-100: #ebf1f3;
+  --day-150: #e3eaed;
+  --day-200: #d8e2e7;
+  --day-300: #c4d2d9;
+  --ink-900: #0a1628;
+  --ink-800: #1b2b3f;
+  --ink-700: #344659;
+  --ink-500: #5a6c7d;
+  --ink-400: #7d8d9b;
+
+  /* --- meaning (never decoration) --------------------------------------- */
+  --amber: #f5b544;
+  --amber-ink: #9a6400;
+  --coral: #f0645a;
+  --steel: #aebbc6;
+
+  /* --- type --------------------------------------------------------------- */
+  --font-sans: 'Mona Sans Variable', 'Mona Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Monaspace Neon', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --wdth-display: 108%;
+  --wdth-title: 104%;
+  --wdth-text: 100%;
+
+  --fs-display: clamp(2.5rem, 1.1rem + 3.9vw, 4.75rem);
+  --fs-h2: clamp(2.1rem, 1.2rem + 2.7vw, 3.75rem);
+  --fs-h3: clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem);
+  --fs-lead: clamp(1.0625rem, 0.98rem + 0.36vw, 1.25rem);
+  --fs-body: 1.0625rem;
+  --fs-ui: 0.9375rem;
+  --fs-small: 0.875rem;
+  --fs-mono: 0.6875rem;
+  --track-mono: 0.14em;
+
+  /* --- space & layout ------------------------------------------------------ */
+  --gutter: clamp(20px, 4.6vw, 72px);
+  --container: 1440px;
+  --header-h: 78px;
+  --header-h-condensed: 62px;
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --chamfer: 9px;      /* the logo's diagonal cut, used as one bevelled corner */
+
+  /* --- motion ------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-ui: 320ms;
+  --dur-slow: 700ms;
+  /* the shared “weekly rhythm”: every ambient pulse on the site beats at this period */
+  --tempo: 5.6s;
+}
+
+/* Large screens: the stage keeps growing instead of sitting small in the middle.
+   Continuous with the values above at 1680 px. */
+@media (min-width: 1680px) {
+  :root {
+    --container: min(86vw, 2300px);
+    --fs-display: clamp(4.75rem, 1rem + 3.6vw, 6.75rem);
+    --fs-h2: clamp(3.75rem, 0.6rem + 3vw, 5rem);
+    --fs-lead: clamp(1.25rem, 0.45rem + 0.76vw, 1.5rem);
+    --fs-body: clamp(1.0625rem, 0.6rem + 0.45vw, 1.1875rem);
+    --fs-ui: clamp(0.9375rem, 0.55rem + 0.38vw, 1.0625rem);
+    --fs-mono: clamp(0.6875rem, 0.4rem + 0.27vw, 0.8125rem);
+    --header-h: clamp(78px, 4.1vw, 96px);
+    --header-h-condensed: clamp(62px, 3.3vw, 76px);
+  }
+}
+
+/* --- surfaces ------------------------------------------------------------- */
+
+.surface-night {
+  --bg: var(--night-900);
+  --fg: #edf4f7;
+  --fg-2: rgb(220 233 240 / 0.74);
+  --fg-3: rgb(206 222 232 / 0.57); /* (4.5:1 and more on the night's grounds, for 11 px type; site/DEVIR.md §15) */
+  --line: rgb(190 222 238 / 0.11);
+  --line-strong: rgb(190 222 238 / 0.22);
+  --accent: var(--aqua-400);
+  --accent-ink: var(--aqua-300);
+  --focus: var(--aqua-300);
+  --btn-bg: #e9f2f5;
+  --btn-fg: var(--night-900);
+  --btn-derz: var(--teal-500);
+  --ghost-line: rgb(214 232 240 / 0.3);
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+.surface-day {
+  --bg: #0b1a2c;
+  --bg-2: #0f2135;
+  --fg: #eaf2f6;
+  --fg-2: rgb(214 228 236 / 0.76);
+  --fg-3: rgb(206 222 232 / 0.62);
+  --line: rgb(190 222 238 / 0.12);
+  --line-strong: rgb(190 222 238 / 0.2);
+  --accent: var(--aqua-400);
+  --accent-ink: var(--aqua-300);
+  --focus: var(--aqua-300);
+  --btn-bg: #e9f2f5;
+  --btn-fg: var(--night-900);
+  --btn-derz: var(--teal-500);
+  --ghost-line: rgb(214 232 240 / 0.3);
+  --card: #11253b;
+  --card-line: rgb(190 222 238 / 0.12);
+  --card-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 34px -18px rgb(0 0 0 / 0.6);
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+/* Alternative tone for comparison: reading surfaces on cool paper (?day=light). */
+html[data-day='light'] .surface-day {
+  --bg: var(--day-50);
+  --bg-2: var(--day-100);
+  --fg: var(--ink-900);
+  --fg-2: var(--ink-700);
+  --fg-3: var(--ink-500);
+  --line: var(--day-200);
+  --line-strong: var(--day-300);
+  --accent: var(--teal-500);
+  --accent-ink: var(--teal-700);
+  --focus: var(--teal-500);
+  --btn-bg: var(--night-900);
+  --btn-fg: #f4f8fa;
+  --btn-derz: var(--aqua-400);
+  --ghost-line: rgb(10 22 40 / 0.22);
+  --card: #ffffff;
+  --card-line: rgb(10 22 40 / 0.09);
+  --card-shadow: 0 1px 0 rgb(10 22 40 / 0.03), 0 10px 28px -14px rgb(10 22 40 / 0.22);
+}

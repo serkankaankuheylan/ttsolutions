@@ -1,0 +1,68 @@
+---
+/**
+ * What You Get: a deck of glass documents (TASARIM.md §10.1, “Dağıtma”). Dusk. Every core deliverable is a page:
+ * its name on top, its contents under it (the inventory's parenthesis, item by item). The pages stand as a deck
+ * fanned a little; arrow keys, a click or a drag turn it, and the page in front reads in full. The optional add-ons
+ * are not in the deck: they stand beside it as small labels in a dashed frame (dashed means optional). Under it the
+ * inventory's note. As the section comes into view the deck is dealt out like on a table (the gathering in reverse:
+ * the pages slide to their places on the same curve) and the front page's lines are written (scripts/service/
+ * deck.ts). Phones: the pages are scrolled sideways, the next one's edge showing; the add-ons a list that opens.
+ * Without script: the pages stand side by side, all of them readable.
+ */
+import SectionHead from '../SectionHead.astro';
+import type { ServicePage } from '../../data/services';
+import { deckUi } from '../../data/service-ui';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const d = page.deliverables;
+const n = d.core.length;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="svc-deck surface-day" data-surface="day" id="deliverables" aria-labelledby="deck-title" data-svc-deck>
+  <div class="container">
+    <SectionHead title={d.title} id="deck-title" lead={d.lead} />
+    <div class="deck-wrap">
+      <div class="deck" data-deck>
+        <p class="deck-label mono" id="deck-core">{d.coreTitle}</p>
+        <ol class="deck-pages" role="list" aria-labelledby="deck-core" data-deck-pages>
+          {d.core.map((doc, i) => (
+            <li class="deck-page" data-deck-page>
+              {/* a page of TT's documents (the glass document's body, TASARIM.md §7.6): whose and which page at the top,
+                  its name, its contents, and the line at its foot that ends a page */}
+              <article class="glass-doc deck-doc" aria-labelledby={`deck-t${i + 1}`}>
+                <header class="deck-head mono">
+                  <span>{page.code} · {page.short}</span>
+                  <span class="deck-num">{num(i)} / {num(n - 1)}</span>
+                </header>
+                <h3 class="deck-title" id={`deck-t${i + 1}`}>{doc.name}</h3>
+                <ul class="deck-rows" role="list">
+                  {doc.contents.map((c) => <li class="deck-row" data-deck-row><span>{c}</span></li>)}
+                </ul>
+                <footer class="deck-foot mono"><span>{d.coreTitle}</span></footer>
+              </article>
+            </li>
+          ))}
+        </ol>
+        <div class="deck-ctl" data-deck-ctl hidden>
+          <button type="button" class="deck-btn" data-deck-prev aria-label={deckUi.prev}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg></button>
+          <p class="deck-count mono" aria-live="polite" data-deck-count>{num(0)} / {num(n - 1)}</p>
+          <button type="button" class="deck-btn" data-deck-next aria-label={deckUi.next}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg></button>
+        </div>
+      </div>
+      <div class="deck-addons">
+        <details class="addons-list" open data-addons>
+          <summary class="deck-label mono"><span>{d.addonsTitle}</span></summary>
+          <ul class="addons" role="list">
+            {d.addons.map((a) => (
+              <li class="addon"><span class="addon-name">{a.name}</span>{a.contents && <> <span class="addon-text">{a.contents}</span></>}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </div>
+    <div class="deck-notes">{d.note.map((t) => <p class="deck-note">{t}</p>)}</div>
+  </div>
+</section>

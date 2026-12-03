@@ -1,0 +1,55 @@
+---
+/**
+ * The three surface transitions (TASARIM.md §3.5). A border between two sections is never a straight line, and
+ * each of the three says something:
+ *  - dots (nokta bandı): the upper ground dissolves in thinning dots into the lower one. Large section changes and
+ *    both edges of the signal band. Night → dusk is the dawn band under the home hero (components/home/
+ *    Execution.astro keeps its own copy of it, with its parallax, untouched); here the same tile and light for any
+ *    page, and the teal versions (night → signal, signal → dusk).
+ *  - seam (derz): the two grounds part along the cut in the logo; a thin aqua light runs inside the cut. Going down
+ *    from dusk to night.
+ *  - horizon (ufuk): the horizon light at a scene's base widens and blends into the next ground. Going from night
+ *    up to dusk, and at the closing call.
+ * Script (scripts/components/bands.ts): the dots drift with the scroll; the seam's light runs once through the cut
+ * and the horizon is drawn once as they come into view. Without script, or with reduced motion: as they end.
+ */
+import '../styles/bands.css';
+
+interface Props {
+  kind: 'dots' | 'seam' | 'horizon';
+  /** the ground above and below (dots: night → day, night → signal, signal → day; seam: day → night;
+   *  horizon: night → day) */
+  from?: 'night' | 'day' | 'signal';
+  /** 'deep': the footer's ground (a seam right above the footer) */
+  to?: 'night' | 'day' | 'signal' | 'deep';
+}
+const { kind } = Astro.props;
+const defaults = { dots: ['night', 'day'], seam: ['day', 'night'], horizon: ['night', 'day'] } as const;
+const from = Astro.props.from ?? defaults[kind][0];
+const to = Astro.props.to ?? defaults[kind][1];
+---
+<div
+  class={`band band-${kind} band-${from}-${to}`}
+  data-band={kind}
+  data-surface-split={`${from} ${to === 'deep' ? 'night' : to}`}
+  aria-hidden="true"
+>
+  {kind === 'dots' && (
+    <>
+      <div class="band-light" data-band-light></div>
+      <div class="band-dot-tile" data-band-dots></div>
+    </>
+  )}
+  {kind === 'seam' && (
+    <>
+      <div class="band-seam-upper"></div>
+      <div class="band-seam-cut" data-band-cut><i></i></div>
+    </>
+  )}
+  {kind === 'horizon' && (
+    <>
+      <div class="band-horizon-glow" data-band-glow></div>
+      <div class="band-horizon-line" data-band-line></div>
+    </>
+  )}
+</div>

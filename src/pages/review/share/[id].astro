@@ -1,0 +1,48 @@
+---
+/**
+ * Review only (development, or a build with TT_REVIEW=1; never on the site): one share image at its own size,
+ * 1200 × 630, alone on the page, to be photographed into public/share/<id>.jpg (scripts/make-share-images.py).
+ * The cards: data/share.ts (every page's, and one per Insights record); sample-<slug>: a sample record's card,
+ * to look at, never photographed.
+ */
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/monaspace-neon/400.css';
+import '@fontsource/monaspace-neon/500.css';
+import '../../../styles/tokens.css';
+import '../../../styles/insights.css';
+import '../../../styles/hww-line.css';
+import '../../../styles/share.css';
+import ShareCard from '../../../components/share/ShareCard.astro';
+import { shareCards, recordCard, type ShareCard as Card } from '../../../data/share';
+import { posts, samples } from '../../../data/posts';
+
+export function getStaticPaths() {
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+  const on = import.meta.env.DEV || env?.TT_REVIEW === '1';
+  if (!on) return [];
+  const cards: Card[] = [...Object.values(shareCards), ...posts.map(recordCard)];
+  // the sample records' cards, to look at the record card before there is a record (never photographed)
+  const tried: Card[] = samples.map((p) => ({ ...recordCard(p), id: `sample-${p.slug}` }));
+  return [...cards, ...tried].map((card) => ({ params: { id: card.id }, props: { card } }));
+}
+const { card } = Astro.props as { card: Card };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Share image · {card.id}</title>
+    <style is:global>
+      html,
+      body {
+        margin: 0;
+        background: #020b16;
+      }
+    </style>
+  </head>
+  <body>
+    <ShareCard card={card} />
+  </body>
+</html>

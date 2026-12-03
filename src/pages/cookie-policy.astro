@@ -1,0 +1,14 @@
+---
+/** cookie policy (TASARIM.md §16): the document reader (components/legal/LegalDoc.astro), its whole text verbatim (data/legal.ts). */
+import Base from '../layouts/Base.astro';
+import LegalDoc from '../components/legal/LegalDoc.astro';
+import { cookie } from '../data/legal';
+import '../styles/legal.css';
+---
+<Base page="cookie-policy">
+  <LegalDoc doc={cookie} />
+</Base>
+
+<script>
+  import '../scripts/pages/legal';
+</script>

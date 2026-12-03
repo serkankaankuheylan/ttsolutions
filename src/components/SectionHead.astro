@@ -1,0 +1,31 @@
+---
+/**
+ * Section head (TASARIM.md §3.3): a short, real eyebrow in the system voice if the inventory gives one (a service
+ * code, a page name, the heading above), never a made-up one; under it the large two-tone title (`title` parts:
+ * the first bright, the rest soft; joined by a space they are the verbatim heading); then an optional lead.
+ */
+import '../styles/components.css';
+
+interface Props {
+  title: string | string[];
+  eyebrow?: string;
+  lead?: string;
+  /** heading level (h2 by default) */
+  level?: 1 | 2 | 3;
+  id?: string;
+  class?: string;
+}
+const { title, eyebrow, lead, level = 2, id, class: cls } = Astro.props;
+const parts = Array.isArray(title) ? title : [title];
+const Tag = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+<header class:list={['sec-head', cls]}>
+  {eyebrow && <p class="mono sec-eyebrow">{eyebrow}</p>}
+  <Tag class="sec-title" id={id}>
+    {parts.map((p, i) => (
+      <span class={i === 0 ? 'tone-1' : 'tone-2'}>{p}{i < parts.length - 1 ? ' ' : ''}</span>
+    ))}
+  </Tag>
+  {lead && <p class="sec-lead">{lead}</p>}
+  <slot />
+</header>

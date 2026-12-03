@@ -1,0 +1,74 @@
+---
+/**
+ * What Our Clients Say (TASARIM.md §8.7): the focus strip. The page's one signal ground (the brand's teal at full
+ * strength, where people speak) and its one light plate: the testimonial in focus. The five stand side by side on
+ * one strip; the one in the middle is in focus: ice white and sharp, on top its one sentence in the heading's voice
+ * (their own words), under it the whole testimonial, at its foot who said it (a small plate with their initials, no
+ * portrait), where and in what context. Its neighbours are half in view, seen through dots: not in focus yet.
+ * Under the strip a thin scale with five notches, each with its context: a visitor can pick the one closest to them.
+ * Under it the inventory's note on withheld names.
+ * The strip is a native sideways scroller, plate by plate (a finger, a trackpad, the keyboard); with script a mouse
+ * drags it and the arrows and notches move it (scripts/sections/clients.ts). As a plate comes to the middle its dots
+ * resolve and it sharpens; a mark is drawn under its sentence. It never turns by itself.
+ * Without script: the strip scrolls by itself, every plate sharp.
+ */
+import Arrow from '../Arrow.astro';
+import { clientsSay as C } from '../../data/site';
+---
+<section class="vc surface-signal" data-surface="signal" id="clients" aria-labelledby="vc-title" data-vc>
+  {/* the live site's menu linked here as /#testimonials: the old address lands on this section too */}
+  <span class="vc-anchor" id="testimonials" aria-hidden="true"></span>
+  <div class="container">
+    <header class="vc-head">
+      <h2 class="vc-title" id="vc-title">{C.title}</h2>
+      <p class="vc-lead">{C.lead}</p>
+    </header>
+  </div>
+
+  <div class="vc-strip" role="region" tabindex="0" aria-labelledby="vc-title" data-vc-strip data-lenis-prevent-horizontal>
+    <ol class="vc-track">
+      {C.items.map((t, i) => (
+        <li class="vc-plate" id={`vc-${i + 1}`} data-vc-plate={i}>
+          <figure class="vc-fig">
+            {/* the sentence, in the heading's voice (it is in the testimonial under it: read once) */}
+            <p class="vc-hl" aria-hidden="true"><span>{t.highlight}</span></p>
+            <blockquote class="vc-quote" data-vc-quote>
+              <p id={`vc-q-${i + 1}`}>{t.quote}</p>
+              {/* phones: the testimonial stands at a few lines; this, at the end of the text, opens the rest */}
+              <button type="button" class="vc-more" aria-expanded="false" aria-controls={`vc-q-${i + 1}`} data-vc-more data-more={C.more} data-less={C.less}>{C.more}</button>
+            </blockquote>
+            <figcaption class="vc-who">
+              <i class="mono vc-initials" aria-hidden="true">{t.initials}</i>
+              <span class="vc-id">
+                <span class="vc-name">{t.attribution}</span>
+                <span class="vc-org">{t.org}</span>
+              </span>
+              <span class="mono vc-tag">{t.tag}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="container">
+    <div class="vc-controls">
+      <button type="button" class="vc-arrow vc-prev" aria-label={C.prev} data-vc-prev><Arrow /></button>
+      <div class="vc-scale" data-vc-scale>
+        <ol class="vc-notches">
+          {C.items.map((t, i) => (
+            <li>
+              <button type="button" class="vc-notch" aria-controls={`vc-${i + 1}`} data-vc-notch={i}>
+                <i class="vc-tick" aria-hidden="true"></i>
+                <span class="mono vc-notch-label">{t.tag}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <i class="vc-scale-mark" aria-hidden="true" data-vc-mark></i>
+      </div>
+      <button type="button" class="vc-arrow vc-next" aria-label={C.next} data-vc-next><Arrow /></button>
+    </div>
+    <p class="vc-note">{C.note}</p>
+  </div>
+</section>

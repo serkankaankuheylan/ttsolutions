@@ -1,0 +1,26 @@
+---
+/**
+ * Our Values (TASARIM.md §12.6, “sıralı yazım”). Dusk. The six values not as six cards with icons but as six rows of
+ * one plate: a firm that puts the document before everything, its own working charter. Each row the value's name in
+ * the heading's voice, its one-sentence definition in the text's; rows parted by hairlines, one corner of the plate
+ * cut. As the plate comes into view the rows are written from the top down; the row under the pointer lights, the
+ * others recede a little (scripts/about/values.ts; CSS). Phones: each row on two levels, the name over its sentence.
+ */
+import SectionHead from '../SectionHead.astro';
+import { about } from '../../data/about';
+
+const v = about.values;
+---
+<section class="ab-values surface-day" data-surface="day" aria-labelledby="values-title" data-ab-values>
+  <div class="container">
+    <SectionHead title={v.title} id="values-title" lead={v.lead} />
+    <ol class="plate values" role="list" data-values>
+      {v.items.map((it, i) => (
+        <li class="value" style={`--k:${i}`}>
+          <h3 class="value-name">{it.name}</h3>
+          <p class="value-text">{it.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

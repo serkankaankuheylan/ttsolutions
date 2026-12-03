@@ -1,0 +1,67 @@
+---
+/**
+ * How We Work and Engagement Options (TASARIM.md §10.1): the two sections the six pages repeat word for word, in one
+ * calm band that leaves their depth to the How We Work page. Night. On the left the method, the home page's delivery
+ * line (§8.5) set upright for this narrower place (owner, 23 Nov: the home page's line looked cramped and tiring
+ * here): TT's lane comes down the left edge from its name through the four phases, each phase with its whole text
+ * beside it (nothing to open); at the handover it changes lanes at the logo's cut angle and goes on, lit, in the
+ * team's lane to the team's name; the team's lane runs beside it dotted until then. The line draws itself once when
+ * the band comes into view (scripts/service/method.ts); without script or with reduced motion it stands drawn. On the
+ * right the engagement formats, three rows: name, length, description. Under them the link to the full page. Phones:
+ * one under the other. The catalog (§9.4) carries the same band with its own texts.
+ * Its styles: styles/method-band.css (the light's tone comes from the page: .svc or .cat).
+ */
+import Arrow from '../Arrow.astro';
+import type { ServicePage } from '../../data/services';
+import { deliveryModel } from '../../data/site';
+import '../../styles/method-band.css';
+
+interface Props {
+  how: ServicePage['how'];
+  engagement: ServicePage['engagement'];
+  /** the band's and the formats' anchors (the service pages' section index: #how, #engagement) */
+  ids?: [string, string];
+}
+const { how: h, engagement: e, ids = ['how', 'engagement'] } = Astro.props;
+const lanes = deliveryModel.lanes;
+---
+<section class="svc-method surface-night" data-surface="night" id={ids[0]} aria-labelledby="how-title" data-svc-method>
+  <div class="container svc-method-grid">
+    <div class="method">
+      <h2 class="method-title" id="how-title">{h.title}</h2>
+      <p class="method-lead">{h.lead}</p>
+      <div class="mv" data-mv style={`--steps:${h.phases.length}`}>
+        <p class="mv-row mv-cap mv-start mono" aria-hidden="true"><i class="mv-node"></i>{lanes[0]}</p>
+        <ol class="mv-list" role="list">
+          {h.phases.map((p, i) => (
+            <li
+              class:list={['mv-row', 'mv-step', i === h.phases.length - 2 && 'mv-pre', i === h.phases.length - 1 && 'mv-hand']}
+              style={`--k:${i + 1}`}
+            >
+              <i class="mv-node" aria-hidden="true"></i>
+              {i === h.phases.length - 1 && <i class="mv-jog" aria-hidden="true"></i>}
+              <h3 class="mv-head"><span class="mv-n mono">{p.n}</span><span class="mv-name">{p.title}</span></h3>
+              <p class="mv-text">{p.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="mv-row mv-cap mv-end mono" aria-hidden="true"><i class="mv-node"></i>{lanes[1]}</p>
+      </div>
+      <p class="method-note">{h.note}</p>
+    </div>
+    <div class="options" id={ids[1]} aria-labelledby="options-title">
+      <h2 class="method-title" id="options-title">{e.title}</h2>
+      <p class="method-lead">{e.lead}</p>
+      <ul class="opt-list" role="list">
+        {e.options.map((o) => (
+          <li class="opt">
+            <p class="opt-head"><span class="opt-name">{o.name}</span>{o.span && <span class="opt-span mono">{o.span}</span>}</p>
+            <p class="opt-text">{o.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="method-note">{e.note}</p>
+      <a class="link-arrow method-link" href={deliveryModel.link.href}><span>{deliveryModel.link.label}</span><Arrow /></a>
+    </div>
+  </div>
+</section>

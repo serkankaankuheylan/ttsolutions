@@ -1,0 +1,57 @@
+---
+/**
+ * About's hero (TASARIM.md §12.1, “tabliyenin oturması”). Night. On the site's axis “About TT Solutions”, the
+ * inventory's sentence and two buttons. On the right, where the home hero has its structure, the logo itself stands
+ * built of the site's material: two legs of navy metal, one deck over them, the diagonal joint and its teal light (the
+ * emblem object, 2nd step: its proportions are the vector emblem's). As the page opens it resolves out of the dot
+ * matrix with its legs in place; the deck slides in and settles on them, a single light passes through the joint and
+ * stays lit (objects/canvas.ts plays the object's own signature). Then the three labels are drawn, each on a hairline
+ * to its part (the deck, the left leg, the right leg: scene/objects.ts GEOMETRY.emblem), and the structure rests, the
+ * joint's light beating on the site's tempo. Phones: the structure under the copy, the width of the screen.
+ */
+import Arrow from '../Arrow.astro';
+import ObjectView from '../ObjectView.astro';
+import { about } from '../../data/about';
+import { GEOMETRY, OBJECTS } from '../../scripts/scene/objects';
+
+const h = about.hero;
+const def = OBJECTS.emblem;
+const top = def.frame.top;
+const H = def.frame.bottom - top;
+const f = (v: number) => Math.round(v * 100) / 100;
+// the deck's label and the left leg's stand to the left of their parts, the right leg's to the right
+const sides = ['left', 'left', 'right'] as const;
+const tags = h.labels.map((name, i) => {
+  const [x, y] = GEOMETRY.emblem.labels[name];
+  return { name, x: f((x / 1054) * 100), y: f(((y - top) / H) * 100), side: sides[i] };
+});
+---
+<section class="ab-hero surface-night" data-surface="night" aria-labelledby="ab-title" data-ab-hero>
+  <div class="ab-hero-bg" aria-hidden="true">
+    <div class="ab-sky"></div>
+    <div class="ab-horizon" data-ab-horizon><i></i></div>
+    <div class="grain"></div>
+  </div>
+  <div class="container ab-hero-grid">
+    <div class="ab-hero-copy">
+      <h1 class="ab-title" id="ab-title">{h.title}</h1>
+      <p class="ab-lead">{h.lead}</p>
+      <div class="ab-actions">
+        {h.actions.map((a) => (
+          <a class:list={['btn', a.primary ? 'btn-primary' : 'btn-ghost']} href={a.href}><span>{a.label}</span><Arrow /></a>
+        ))}
+      </div>
+    </div>
+    <div class="ab-hero-obj obj-host" data-obj-host data-ab-obj>
+      <ObjectView id="emblem" state="live" sizes="(max-width: 1079.98px) 100vw, 60vw" class="ab-obj" />
+      <ul class="ab-tags" role="list" data-ab-tags>
+        {tags.map((t, i) => (
+          <li class:list={['ab-tag', `ab-tag-${t.side}`]} style={`--x:${t.x}%;--y:${t.y}%;--k:${i}`}>
+            <i class="ab-tag-line" aria-hidden="true"></i>
+            <span class="mono ab-tag-text">{t.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

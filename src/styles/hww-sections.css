@@ -1,0 +1,800 @@
+/* ==========================================================================
+   How We Work, the week's ring, the documents, the formats (TASARIM.md §11.3–11.5):
+   components/hww/HwwRing|HwwWeek|HwwDocs|HwwFormats.astro, scripts/hww/week|docs|formats.ts
+   ========================================================================== */
+
+/* --- the shared heading ---------------------------------------------------------------------------------------- */
+
+.hwk-head,
+.hwd-head,
+.hwf-head {
+  max-width: 46rem;
+}
+
+.hwk-title,
+.hwd-title,
+.hwf-title {
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.hwk-lead,
+.hwd-lead,
+.hwf-lead {
+  max-width: 36em;
+  margin-top: clamp(18px, 2.6vh, 28px);
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+/* =========================================================================================================
+   The ring (a week): the family's platform, S—02's ring, four stops, the sphere
+   ========================================================================================================= */
+
+.hwr {
+  position: relative;
+  aspect-ratio: 1054 / 750;
+  margin: 0;
+}
+
+.hwr > img {
+  position: absolute;
+  max-width: none;
+}
+
+.hwr-platform {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hwr-ring {
+  height: auto;
+}
+
+.hwr-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hwr-stop circle {
+  fill: rgb(1 12 24 / 0.7);
+  stroke: rgb(115 236 225 / 0.85);
+  stroke-width: 2.5;
+  transition: fill 400ms var(--ease-out), stroke 400ms var(--ease-out);
+}
+
+.hwr-stop .hwr-stop-core {
+  fill: rgb(115 236 225 / 0.35);
+  stroke: none;
+}
+
+.hwr-stop.is-on circle {
+  stroke: #e9fffc;
+}
+
+.hwr-stop.is-on .hwr-stop-core {
+  fill: var(--aqua-300);
+  filter: drop-shadow(0 0 6px rgb(44 229 213 / 0.9));
+}
+
+/* each stop's number, outside the ring */
+.hwr-num {
+  position: absolute;
+  color: var(--fg-2); /* (over the platform's light: 4.5:1) */
+  transform: translate(-50%, -50%);
+  transition: color 400ms var(--ease-out);
+}
+
+.hwr-num[data-at='left'] {
+  transform: translate(calc(-50% - 28px), -50%);
+}
+
+.hwr-num[data-at='back'] {
+  transform: translate(-50%, calc(-50% - 22px));
+}
+
+.hwr-num[data-at='right'] {
+  transform: translate(calc(-50% + 28px), -50%);
+}
+
+.hwr-num[data-at='front'] {
+  transform: translate(-50%, calc(-50% + 22px));
+}
+
+.hwr-num.is-on {
+  color: var(--aqua-200);
+}
+
+/* the sphere and its contact shadow on the glass (placed in % here; the live ring moves them by transform) */
+.hwr-ball {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.hwr-ball img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hwr-shadow {
+  position: absolute;
+  z-index: 1;
+  width: 9%;
+  aspect-ratio: 3.2;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* =========================================================================================================
+   A week (11.3)
+   ========================================================================================================= */
+
+.hwk {
+  position: relative;
+  padding: clamp(80px, 12vh, 150px) 0 clamp(88px, 13vh, 160px);
+  overflow-x: clip;
+}
+
+.hwk-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(440px, 44vw, 680px)) minmax(0, 1fr);
+  column-gap: clamp(28px, 3.4vw, 64px);
+  align-items: center;
+  margin-top: clamp(40px, 6vh, 72px);
+}
+
+.hwk-h3 {
+  margin-bottom: 14px;
+  color: var(--aqua-200);
+}
+
+.hwk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hwk-list li {
+  position: relative;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.hwk-tools {
+  text-align: right;
+}
+
+/* working style: each with a small check */
+.hwk-checks li {
+  padding-left: 22px;
+}
+
+.hwk-checks li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: calc(12px + 0.42em);
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid var(--aqua-400);
+  border-bottom: 1.5px solid var(--aqua-400);
+  transform: rotate(-45deg);
+}
+
+.hwk-cadence {
+  margin-top: clamp(12px, 2vh, 24px);
+}
+
+.hwk-cadence .hwk-h3 {
+  text-align: center;
+}
+
+.hwk-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hwk-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 2px;
+  line-height: 1.45;
+  color: var(--fg-2);
+  outline-offset: 2px;
+  transition: color 400ms var(--ease-out), background-color 400ms var(--ease-out);
+}
+
+.hwk-item-n {
+  color: var(--fg-3);
+  transition: color 400ms var(--ease-out);
+}
+
+.hwk-item.is-on {
+  color: var(--fg);
+  background: rgb(44 229 213 / 0.07);
+}
+
+.hwk-item.is-on .hwk-item-n {
+  color: var(--aqua-300);
+}
+
+/* =========================================================================================================
+   The documents (11.4)
+   ========================================================================================================= */
+
+.hwd {
+  position: relative;
+  padding: clamp(80px, 12vh, 150px) 0 clamp(80px, 12vh, 150px);
+}
+
+.hwd-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+  column-gap: clamp(28px, 4vw, 88px);
+  align-items: start;
+  margin-top: clamp(40px, 6vh, 72px);
+}
+
+.hwd-benefits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hwd-benefit {
+  display: block;
+  width: 100%;
+  padding: 16px 16px 16px 18px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  outline-offset: 2px;
+  transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+
+.hwd-benefits > li:last-child .hwd-benefit {
+  border-bottom: 1px solid var(--line);
+}
+
+.hwd-b-title {
+  display: block;
+  font-size: var(--fs-ui);
+  font-weight: 560;
+  color: var(--fg);
+}
+
+.hwd-b-text {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.hwd-benefit.is-on {
+  background: rgb(44 229 213 / 0.06);
+  box-shadow: inset 2px 0 0 var(--aqua-400);
+}
+
+/* the drawer: its tabs, then the chosen document drawn forward over the others */
+.hwd-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hwd-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.hwd-tab {
+  --cut: 8px;
+  flex: none;
+  padding: 11px 16px 10px;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  color: var(--fg-2);
+  background: rgb(214 236 244 / 0.05);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  transition: color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .hwd-tab:hover {
+    color: var(--fg);
+  }
+}
+
+.hwd-tab[aria-selected='true'] {
+  color: var(--night-900);
+  background: var(--aqua-200);
+}
+
+.hwd-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.hwd-docs {
+  display: grid;
+  margin-top: 10px;
+}
+
+/* all in one place: the drawer keeps the height of its tallest document */
+.hwd-doc {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 360ms var(--ease-out), transform 480ms var(--ease-out), visibility 0s linear 480ms;
+}
+
+/* (without script the drawer is not one place: every document, one under the other) */
+html:not(.js) .hwd-doc {
+  grid-area: auto;
+}
+
+html:not(.js) .hwd-docs {
+  gap: 16px;
+}
+
+html.js .hwd-doc:not(.is-on) {
+  opacity: 0;
+  transform: translateY(18px) scale(0.975);
+  visibility: hidden;
+}
+
+html.js .hwd-doc.is-on {
+  transition: opacity 420ms var(--ease-out), transform 560ms var(--ease-out), visibility 0s;
+}
+
+.hwd-glass {
+  height: 100%;
+}
+
+/* a skeleton document: its real columns over its rows' places, left empty, down to the sheet's foot: an unfilled
+   record. The drawer keeps the height of its tallest document (the weekly report); a skeleton fills that height
+   with as many whole rows as fit, each stretched a little so the last one ends at the foot (no row cut) */
+.hwd-skel {
+  display: flex;
+  flex-direction: column;
+}
+
+.hwd-skel > .doc-head {
+  flex: none;
+}
+
+.hwd-sheet {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hwd-table {
+  flex: none;
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.hwd-table th {
+  padding: 0 12px 12px 0;
+  text-align: left;
+  font-weight: 450;
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--doc-line);
+}
+
+.hwd-rows-box {
+  --row: 47px;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: calc(var(--row) * 4);
+}
+
+/* (the places that do not fit go on into a second column, out of sight, so the rows that show share the height) */
+.hwd-rows {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(auto-fill, minmax(var(--row), 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow: hidden;
+}
+
+.hwd-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  border-bottom: 1px solid var(--doc-line);
+}
+
+.hwd-row > .hwd-dots {
+  margin-right: 12px;
+}
+
+.hwd-dots {
+  display: block;
+  width: 78%;
+  height: 2px;
+  background: radial-gradient(circle, rgb(190 236 240 / 0.3) 0 0.9px, transparent 1.2px) 0 0 / 6px 2px repeat-x;
+}
+
+/* the playbook: its four parts, each its lines down to its foot */
+.hwd-skel > .hwd-parts {
+  flex: 1 1 auto;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.hwd-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin-top: 6px;
+}
+
+.hwd-part {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--doc-line);
+}
+
+.hwd-part h4 {
+  margin-bottom: 12px;
+  font-weight: 450;
+  color: var(--fg-3);
+}
+
+.hwd-dots-lines {
+  flex: 1 1 auto;
+  width: 86%;
+  min-height: 34px;
+  background: radial-gradient(circle, rgb(190 236 240 / 0.3) 0 0.9px, transparent 1.2px) 0 0 / 6px 13px repeat;
+}
+
+/* =========================================================================================================
+   The formats (11.5)
+   ========================================================================================================= */
+
+.hwf {
+  position: relative;
+  padding: clamp(40px, 6vh, 80px) 0 clamp(80px, 12vh, 150px);
+}
+
+.hwf-chooser {
+  display: grid;
+  grid-template-columns: minmax(0, 6.6fr) minmax(0, 5.4fr);
+  grid-template-rows: repeat(3, auto) 1fr;
+  column-gap: clamp(28px, 4vw, 88px);
+  margin-top: clamp(40px, 6vh, 72px);
+}
+
+.hwf-case {
+  grid-column: 1;
+  grid-row: var(--row);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: baseline;
+  padding: clamp(18px, 2.6vh, 28px) 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  color: rgb(206 224 234 / 0.58); /* (the cases not chosen: receding, still 4.5:1) */
+  transition: color 420ms var(--ease-out);
+}
+
+.hwf-case:nth-of-type(3) {
+  border-bottom: 1px solid var(--line);
+}
+
+.hwf-case-n {
+  color: var(--fg-3);
+  transition: color 420ms var(--ease-out);
+}
+
+.hwf-case-text {
+  font-size: clamp(1.45rem, 0.9rem + 1.45vw, 2.5rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.022em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+@media (hover: hover) {
+  .hwf-case:not(.is-on):hover {
+    color: rgb(206 224 234 / 0.7);
+  }
+}
+
+.hwf-case.is-on {
+  color: #eef5f8;
+}
+
+.hwf-case.is-on .hwf-case-n {
+  color: var(--aqua-300);
+}
+
+/* the plate for the chosen one (all three in one place: it keeps the height of the tallest) */
+.hwf-plate {
+  --plate-bg: var(--card);
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 40px);
+  transition: opacity 360ms var(--ease-out), visibility 0s linear 360ms;
+}
+
+html.js .hwf-plate:not(.is-on) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.js .hwf-plate.is-on {
+  transition: opacity 360ms var(--ease-out), visibility 0s;
+}
+
+.hwf-span {
+  color: var(--aqua-300);
+}
+
+.hwf-name {
+  font-size: var(--fs-h3);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.hwf-text {
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* its bar on the week ruler (as the home page's Engagement Options) */
+.hwf-ruler {
+  position: relative;
+  height: 64px;
+  margin: 4px 0 2px;
+}
+
+.hwf-ruler-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.hwf-tick {
+  position: absolute;
+  top: 8px;
+  width: 1px;
+  height: 5px;
+  margin-left: -0.5px;
+  background: var(--line-strong);
+  font-style: normal;
+}
+
+.hwf-tick.is-major {
+  height: 8px;
+}
+
+.hwf-tick span {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  color: var(--fg-3);
+}
+
+.hwf-zero {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--aqua-300);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.hwf-bar,
+.hwf-line {
+  position: absolute;
+  left: 0;
+  font-style: normal;
+}
+
+.hwf-bar {
+  top: 34px;
+  height: 22px;
+  background: linear-gradient(180deg, rgb(183 246 239 / 0.34), rgb(120 200 214 / 0.13) 58%, rgb(120 200 214 / 0.2));
+  box-shadow: inset 0 1px 0 rgb(225 252 249 / 0.9), inset 0 -1px 0 rgb(183 246 239 / 0.24), inset 1px 0 0 rgb(183 246 239 / 0.4);
+  -webkit-mask: linear-gradient(90deg, #000 var(--solid), transparent);
+  mask: linear-gradient(90deg, #000 var(--solid), transparent);
+}
+
+.hwf-line {
+  top: 44px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(115 236 225 / 0.85) 0 9px, transparent 9px 15px);
+  -webkit-mask: linear-gradient(90deg, #000 var(--solid), transparent);
+  mask: linear-gradient(90deg, #000 var(--solid), transparent);
+}
+
+.hwf-end {
+  position: absolute;
+  top: 28px;
+  width: 2px;
+  height: 34px;
+  margin-left: -1px;
+  background: var(--aqua-300);
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.55);
+  font-style: normal;
+}
+
+.hwf-beat {
+  position: absolute;
+  top: 45px;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid var(--aqua-300);
+  border-radius: 50%;
+  background: var(--card);
+  font-style: normal;
+}
+
+/* the first step, the same in every case */
+.hwf-first {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-line);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--fg);
+}
+
+.hwf-first-node {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--aqua-300);
+  box-shadow: 0 0 0 4px rgb(44 229 213 / 0.14);
+  transform: translateY(-1px);
+}
+
+.hwf-price {
+  max-width: 46rem;
+  margin-top: clamp(36px, 5vh, 56px);
+}
+
+.hwf-price-q {
+  font-weight: 560;
+  color: var(--fg);
+}
+
+.hwf-price-a {
+  margin-top: 6px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* =========================================================================================================
+   Narrow
+   ========================================================================================================= */
+
+@media (max-width: 1079.98px) {
+  .hwk-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 36px;
+  }
+
+  .hwk-centre {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .hwk-tools {
+    text-align: left;
+  }
+
+  .hwd-stage {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+
+  .hwd-drawer {
+    grid-row: 1;
+  }
+
+  /* phones and tablets: a wide button each, the chosen one's plate right under it */
+  .hwf-chooser {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .hwf-case,
+  .hwf-plate {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  html.js .hwf-plate:not(.is-on) {
+    display: none;
+  }
+
+  .hwf-plate {
+    margin: 4px 0 12px;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .hwk-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hwk-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hwd-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hwd-skel > .hwd-parts {
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+
+  .hwd-rows-box {
+    --row: 40px;
+  }
+}
+
+/* the closing's scene: the week's ring with the sphere on it (in the closing's own frame) */
+.closing-scene > .hwc-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+}

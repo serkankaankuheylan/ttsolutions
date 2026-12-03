@@ -1,0 +1,430 @@
+/* ==========================================================================
+   Engagement Options, the week ruler (TASARIM.md §8.8): components/home/EngagementRuler.astro,
+   scripts/sections/engagement.ts. Dusk; a ruler, three glass bars, a rail from zero.
+   ========================================================================== */
+
+.eng {
+  --pb: clamp(96px, 14vh, 180px);
+  --fade: clamp(160px, 24vh, 280px);
+  position: relative;
+  padding-top: clamp(12px, 2.4vh, 36px);
+  padding-bottom: var(--pb);
+  /* dusk deepens into the closing's night at its foot (the closing's horizon is the way into it) */
+  background-image: linear-gradient(180deg, transparent calc(100% - var(--fade)), #010913);
+}
+
+.eng-head {
+  max-width: 46rem;
+}
+
+.eng-title {
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.eng-lead {
+  margin-top: clamp(18px, 2.6vh, 28px);
+  max-width: 36em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+/* --- the body: the ruler, the rows, the note; the zero's node and rail over them -------------------------- */
+
+.eng-body {
+  /* the closing's grid (closing.css: 5.2 to 6.8 parts, its gap): the zero line is where its object's column begins,
+     so the rail comes down beside the closing's words */
+  --gap: clamp(28px, 4vw, 96px);
+  --words: calc((100% - var(--gap)) * 5.2 / 12);
+  --zero: calc(var(--words) + var(--gap));
+  --node-y: 26px;
+  position: relative;
+  margin-top: clamp(44px, 7vh, 84px);
+}
+
+.eng-ruler {
+  position: relative;
+  height: 64px;
+  margin-left: var(--zero);
+}
+
+.eng-ruler-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--node-y);
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: 0 50%;
+}
+
+.eng-tick,
+.eng-mini-tick,
+.eng-node,
+.eng-rail,
+.eng-bar,
+.eng-line,
+.eng-end,
+.eng-beat {
+  font-style: normal;
+}
+
+.eng-tick {
+  position: absolute;
+  top: var(--node-y);
+  width: 1px;
+  height: 6px;
+  margin-left: -0.5px;
+  background: var(--line-strong);
+}
+
+.eng-tick.is-major {
+  height: 10px;
+  background: rgb(214 232 240 / 0.46);
+}
+
+.eng-tick span {
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  transform: translateX(-50%);
+  letter-spacing: 0.04em;
+  color: var(--fg-3);
+}
+
+.eng-unit {
+  position: absolute;
+  right: 0;
+  top: calc(var(--node-y) - 22px);
+  color: var(--fg-3);
+}
+
+/* the discovery meeting, by the zero node (wide: left of it, in the words' column) */
+.eng-zero-label {
+  position: absolute;
+  right: calc(100% + 20px);
+  top: var(--node-y);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: var(--aqua-200);
+}
+
+.eng-node {
+  position: absolute;
+  left: var(--zero);
+  top: var(--node-y);
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border: 1.5px solid var(--aqua-300);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 5px rgb(44 229 213 / 0.1), 0 0 18px rgb(44 229 213 / 0.35);
+}
+
+.eng-node::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--aqua-300);
+}
+
+/* the rail: from the zero down, past the section's foot (the closing takes it on to its button:
+   scripts/sections/closing-home.ts). One beam: the closing's part is drawn with this same rule (.hc-beam), the same
+   colour, light and thickness, so nothing changes where the two sections meet */
+.eng-rail,
+.hc-beam {
+  position: absolute;
+  z-index: 1;
+  background: rgb(115 236 225 / 0.84);
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.3);
+  pointer-events: none;
+}
+
+.eng-rail {
+  left: var(--zero);
+  top: var(--node-y);
+  bottom: calc(-1 * var(--pb));
+  width: 1.5px;
+  margin-left: -0.75px;
+  transform-origin: 50% 0;
+}
+
+/* --- the rows -------------------------------------------------------------------------------------------- */
+
+.eng-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eng-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
+  column-gap: var(--gap);
+  align-items: start;
+  padding: clamp(22px, 3.2vh, 36px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.eng-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.eng-name {
+  font-size: var(--fs-h3);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.eng-span {
+  margin-top: 8px;
+  color: var(--aqua-300);
+}
+
+.eng-text {
+  max-width: 34em;
+  margin-top: 12px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.eng-lane {
+  position: relative;
+  min-width: 0;
+}
+
+.eng-mini {
+  display: none;
+}
+
+/* the bar's row: level with the format's name */
+.eng-track {
+  --bar-h: 34px;
+  position: relative;
+  height: var(--bar-h);
+  margin-top: calc((var(--fs-h3) * 1.2 - var(--bar-h)) / 2);
+}
+
+/* a thick glass bar with a lit edge, fading out where its span is open */
+.eng-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgb(183 246 239 / 0.34), rgb(120 200 214 / 0.13) 58%, rgb(120 200 214 / 0.2));
+  box-shadow:
+    inset 0 1px 0 rgb(225 252 249 / 0.9),
+    inset 0 -1px 0 rgb(183 246 239 / 0.24),
+    inset 1px 0 0 rgb(183 246 239 / 0.4);
+  -webkit-mask: linear-gradient(90deg, #000 var(--solid), transparent);
+  mask: linear-gradient(90deg, #000 var(--solid), transparent);
+}
+
+/* ongoing: a dashed line to the ruler's end */
+.eng-line {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgb(115 236 225 / 0.85) 0 9px, transparent 9px 15px);
+  -webkit-mask: linear-gradient(90deg, #000 var(--solid), transparent);
+  mask: linear-gradient(90deg, #000 var(--solid), transparent);
+}
+
+/* where a span ends */
+.eng-end {
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--aqua-300);
+  box-shadow: 0 0 10px rgb(44 229 213 / 0.55);
+}
+
+/* a month: a beat on the advisory line, at the site's tempo while it is seen */
+.eng-beat {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--aqua-300);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.eng-beat::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid var(--aqua-300);
+  border-radius: 50%;
+  opacity: 0;
+  animation: eng-beat var(--tempo) var(--ease-out) infinite;
+  animation-delay: calc(var(--k) * 0.3s);
+  animation-play-state: paused;
+}
+
+.eng.is-live .eng-beat::after {
+  animation-play-state: running;
+}
+
+@keyframes eng-beat {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  3% {
+    opacity: 0.9;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+/* the catalog's note and the FAQ's sentence: in the words' column (the rail passes on their right) */
+.eng-foot {
+  display: grid;
+  gap: 10px;
+  width: var(--words);
+  padding-top: clamp(26px, 3.6vh, 40px);
+}
+
+.eng-note {
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+.eng-terms {
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* =========================================================================================================
+   Narrow (under 1080 px, as the closing's own single column): each format with its own short ruler; the zero
+   node and the rail in the left gutter (the closing's rail comes down the same gutter to its button)
+   ========================================================================================================= */
+
+@media (max-width: 1079.98px) {
+  .eng-body {
+    --zero: -10px;
+    --node-y: 9px;
+    --indent: 0px;
+  }
+
+  .eng-ruler {
+    height: auto;
+    margin-left: 0;
+    padding: 0 0 18px 8px;
+  }
+
+  .eng-ruler-line,
+  .eng-tick,
+  .eng-unit {
+    display: none;
+  }
+
+  .eng-zero-label {
+    position: static;
+    display: block;
+    line-height: 18px;
+    white-space: normal;
+    transform: none;
+  }
+
+  .eng-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px 0 26px var(--indent);
+  }
+
+  /* name, span, the ruler and bar, the sentence */
+  .eng-words {
+    display: contents;
+  }
+
+  .eng-name {
+    order: 1;
+  }
+
+  .eng-span {
+    order: 2;
+  }
+
+  .eng-lane {
+    order: 3;
+    width: calc(100% + var(--indent) - var(--zero));
+    margin: 16px 0 4px calc(var(--zero) - var(--indent));
+  }
+
+  .eng-text {
+    order: 4;
+  }
+
+  .eng-mini {
+    position: relative;
+    display: block;
+    height: 38px; /* its labels clear of the end marks under them */
+  }
+
+  .eng-mini-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .eng-mini-tick {
+    position: absolute;
+    top: 6px;
+    width: 1px;
+    height: 5px;
+    margin-left: -0.5px;
+    background: var(--line-strong);
+  }
+
+  .eng-mini-tick.is-major {
+    height: 8px;
+  }
+
+  .eng-mini-tick span {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    transform: translateX(-50%);
+    color: var(--fg-3);
+  }
+
+  .eng-track {
+    --bar-h: 22px;
+    margin-top: 0;
+  }
+
+  .eng-foot {
+    width: auto;
+    padding-left: var(--indent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eng-beat::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,74 @@
+---
+/**
+ * Frequently asked questions (TASARIM.md §7.5): one component, the same everywhere (nine pages, seventy questions).
+ * Wide screens: two columns; on the left, held in place while the list scrolls, the heading, a small search that
+ * narrows the list as one types, and a way to ask directly for whoever does not find their question; on the right
+ * the questions. Opening one: the answer opens line by line, a thin aqua line stands on its left, the plus turns
+ * into a minus and the other questions step back. Phones: one column, the search under the heading.
+ * The answers are in the page's HTML (the live site only creates them on click). Without script every answer
+ * stands open and the search is not shown. Script: scripts/components/faq.ts. The questions are also given as
+ * structured data (FAQPage).
+ * Each question is a disclosure (its button's aria-expanded / aria-controls); the answers are not landmark regions:
+ * a page can hold a dozen of them, and screen readers list every region among the page's landmarks.
+ */
+import SectionHead from './SectionHead.astro';
+import Arrow from './Arrow.astro';
+import { faqTitle, type Qa } from '../data/faq';
+import { faqUi } from '../data/site';
+import '../styles/faq.css';
+
+interface Props {
+  items: Qa[];
+  /** unique on the page: used for the ids of questions and answers */
+  id: string;
+  title?: string;
+  /** the surface it stands on */
+  surface?: 'day' | 'night';
+  /** where whoever does not find their question can ask (the contact page by default) */
+  ask?: { label: string; href: string };
+}
+const { items, id, title = faqTitle, surface = 'day', ask = faqUi.ask } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
+};
+---
+<section class:list={['faq', `surface-${surface}`]} data-faq data-surface={surface} aria-labelledby={`${id}-title`} id={id}>
+  <div class="container faq-grid">
+    <div class="faq-side">
+      <div class="faq-sticky">
+        <SectionHead title={title} id={`${id}-title`} />
+        <div class="faq-search" data-faq-search hidden>
+          <label class="mono faq-search-label" for={`${id}-search`}>{faqUi.search}</label>
+          <div class="faq-search-field">
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" /></svg>
+            <input id={`${id}-search`} type="search" autocomplete="off" spellcheck="false" data-faq-input />
+          </div>
+          <p class="faq-count mono" aria-live="polite" data-faq-count></p>
+        </div>
+        <p class="faq-ask">
+          <span class="faq-ask-note" data-faq-empty hidden>{faqUi.empty}</span>
+          <a class="link-arrow" href={ask.href}><span>{ask.label}</span><Arrow /></a>
+        </p>
+      </div>
+    </div>
+
+    <ol class="faq-list" data-faq-list>
+      {items.map((it, i) => (
+        <li class="faq-item" data-faq-item>
+          <h3 class="faq-q">
+            <button type="button" class="faq-btn" id={`${id}-q${i + 1}`} aria-expanded="true" aria-controls={`${id}-a${i + 1}`} data-faq-btn>
+              <span class="faq-q-text">{it.q}</span>
+              <i class="faq-sign" aria-hidden="true"></i>
+            </button>
+          </h3>
+          <div class="faq-a" id={`${id}-a${i + 1}`} data-faq-a>
+            <p class="faq-a-text">{it.a}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

@@ -1,0 +1,1042 @@
+/* ==========================================================================
+   A service page (TASARIM.md §10): the one template, six services. What changes from page to page: the object and
+   the tone of its light (--svc-tone, §10.2), set on .svc by the service. The rail's light, the plates and the glass
+   are the home page's own (hero.css, delivery.css, components.css), so the page reads as made by the same hand.
+   ========================================================================== */
+
+.svc {
+  --svc-tone: 43 230 214; /* S—01: aqua (scene/objects.ts TONE) */
+  --rail-v: linear-gradient(90deg, rgb(1 135 144 / 0.45), rgb(var(--svc-tone) / 0.92) 30%, #d6fffa 50%, rgb(var(--svc-tone) / 0.92) 70%, rgb(1 135 144 / 0.45));
+  --rail-h: linear-gradient(180deg, rgb(1 135 144 / 0.45), rgb(var(--svc-tone) / 0.92) 30%, #d6fffa 50%, rgb(var(--svc-tone) / 0.92) 70%, rgb(1 135 144 / 0.45));
+  --rail-glow: 0 0 8px rgb(var(--svc-tone) / 0.5), 0 0 24px rgb(var(--svc-tone) / 0.2);
+  --dots: radial-gradient(circle, rgb(190 222 238 / 0.42) 0 1px, transparent 1.4px);
+  --amber: 236 178 82;
+}
+.svc-s02 { --svc-tone: 56 214 245; }
+.svc-s03 { --svc-tone: 92 184 255; }
+.svc-s04 { --svc-tone: 31 199 204; }
+.svc-s05 { --svc-tone: 158 196 242; }
+.svc-s06 { --svc-tone: 77 242 173; }
+
+/* --- hero ----------------------------------------------------------------------------------------------------- */
+.svc-hero {
+  --horizon: 74%;
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 720px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--header-h);
+  overflow: clip;
+  background: var(--night-950);
+}
+.svc-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.svc-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(48% 44% at 70% var(--horizon), rgb(22 84 140 / 0.4), rgb(12 52 96 / 0.15) 55%, transparent 80%),
+    radial-gradient(120% 70% at 30% 0%, rgb(1 6 14 / 0.9), transparent 65%),
+    linear-gradient(180deg, #010812 0%, #020b18 40%, #04142a 64%, #071f37 var(--horizon), #041527 calc(var(--horizon) + 9%), #020c19 100%);
+}
+.svc-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--horizon);
+  height: 0;
+}
+/* the dawn glow rising from the horizon behind the object, in the service's own tone */
+.svc-horizon::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50vh;
+  background:
+    radial-gradient(28% 70% at 66% 100%, rgb(143 208 255 / 0.18), rgb(77 181 255 / 0.06) 52%, transparent 80%),
+    radial-gradient(56% 24% at 66% 100%, rgb(var(--svc-tone) / 0.13), transparent 76%);
+}
+/* the hairline of light where night meets the floor (drawn once from the left: scripts/service/hero.ts) */
+.svc-horizon > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.5px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 8%, rgb(183 246 239 / 0.08) 30%, rgb(214 250 246 / 0.55) 66%, rgb(183 246 239 / 0.08) 92%, transparent);
+  transform-origin: 0 50%;
+}
+.svc-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background:
+    radial-gradient(26% 46% at 66% 0%, rgb(77 181 255 / 0.08), transparent 72%),
+    linear-gradient(180deg, transparent, rgb(1 8 18 / 0.5) 88%);
+}
+.svc-hero .grain {
+  opacity: 0.06;
+}
+.svc-hero-grid {
+  position: relative;
+  display: grid;
+  /* the copy column is never narrower than the longest heading word (“Representation”, “Sustainability”) */
+  grid-template-columns: minmax(calc(var(--fs-display) * 7.7), 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 96px);
+  padding-top: clamp(16px, 3vh, 48px);
+  padding-bottom: clamp(24px, 5vh, 64px);
+}
+.svc-hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 4vh;
+}
+.svc-title {
+  font-size: var(--fs-display);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+  color: #eef5f8;
+}
+.svc-title > span {
+  display: block;
+}
+.svc-title .tone-2 {
+  color: rgb(206 224 234 / 0.58);
+}
+.svc-promise {
+  margin-top: clamp(22px, 3.2vh, 34px);
+  max-width: 31em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+.svc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(28px, 4.4vh, 44px);
+}
+.svc-hero-obj {
+  position: relative;
+  /* the object large: its column and more, into the gap on its left and towards the edge on its right (its frame
+     has room round the platform; its label stands in that room, clear of the copy) */
+  margin-left: calc(-1 * clamp(0px, 5vw, 120px));
+  margin-right: calc(-1 * clamp(0px, 2vw, 56px));
+}
+.svc-obj {
+  width: 100%;
+}
+
+/* --- About This Service: typographic ------------------------------------------------------------------------- */
+.svc-about {
+  padding-top: clamp(72px, 11vh, 156px);
+  padding-bottom: clamp(56px, 8vh, 112px);
+}
+.svc-about-text {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 96px);
+  align-items: end;
+  margin-top: clamp(32px, 5vh, 64px);
+}
+.svc-about-lead {
+  font-size: clamp(1.375rem, 1.02rem + 0.92vw, 2.15rem);
+  font-weight: 460;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.016em;
+  line-height: 1.32;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.svc-about-body {
+  display: grid;
+  gap: 1em;
+  max-width: 30em;
+  font-size: var(--fs-body);
+  line-height: 1.68;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+/* the summary sentence: the section's hero, on its own plate */
+.svc-summary {
+  --plate-cut: 22px;
+  margin-top: clamp(48px, 8vh, 104px);
+  max-width: 64rem;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 64px);
+  font-size: clamp(1.6rem, 1.05rem + 1.5vw, 2.85rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.026em;
+  line-height: 1.12;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.svc-summary .tone-2 {
+  color: rgb(206 224 234 / 0.58);
+}
+
+/* --- Who This Is For: the fit table -------------------------------------------------------------------------- */
+.svc-who {
+  padding-top: clamp(40px, 6vh, 88px);
+  padding-bottom: clamp(104px, 15vh, 196px);
+}
+.fit {
+  display: grid;
+  /* the audiences and the honest column in one row (3 or 4 audiences); five: two rows of three */
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)) minmax(0, 1.08fr);
+  gap: clamp(10px, 1vw, 16px);
+  margin-top: clamp(36px, 6vh, 72px);
+  padding: 0;
+  list-style: none;
+}
+.fit[data-n='3'] {
+  --n: 3;
+}
+.fit[data-n='5'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fit-col {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 1.8vw, 30px);
+  min-height: clamp(300px, 36vh, 380px);
+}
+.fit-name {
+  font-size: clamp(1.125rem, 0.95rem + 0.42vw, 1.45rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.018em;
+  line-height: 1.16;
+  color: var(--fg);
+  min-height: 2.4em;
+}
+.fit-marks {
+  display: grid;
+  gap: clamp(12px, 1.6vh, 18px);
+  margin-top: clamp(22px, 3vh, 36px);
+  padding: 0;
+  list-style: none;
+}
+.fit-mark {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: calc(var(--fs-body) * 0.9);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.fit-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.18em;
+  fill: none;
+  stroke: rgb(var(--svc-tone));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 0;
+}
+/* the honest column: hatched at the joint's angle, a thin amber frame */
+.fit-not {
+  position: relative;
+  justify-content: flex-end;
+  border: 1px solid rgb(var(--amber) / 0.5);
+  background:
+    repeating-linear-gradient(-45.6deg, rgb(var(--amber) / 0.11) 0 1px, transparent 1px 9px),
+    rgb(var(--amber) / 0.025);
+}
+.fit-not-text {
+  font-size: calc(var(--fs-body) * 0.98);
+  line-height: 1.5;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.fit-not-label {
+  display: block;
+  margin-bottom: 12px;
+  color: rgb(var(--amber));
+}
+/* before the marks open (script): checks undrawn, words a step back */
+.js .svc-who .fit-col:not(.is-shown) .fit-check {
+  stroke-dashoffset: 16;
+}
+.js .svc-who .fit-col:not(.is-shown) .fit-mark span {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+.svc-who .fit-mark span {
+  display: block;
+  transition: opacity 420ms var(--ease-out) var(--d, 0ms), transform 520ms var(--ease-settle) var(--d, 0ms);
+}
+.svc-who .fit-check {
+  transition: stroke-dashoffset 380ms var(--ease-out) var(--d, 0ms);
+}
+.js .svc-who .fit-not:not(.is-shown) {
+  opacity: 0.4;
+}
+.svc-who .fit-not {
+  transition: opacity 600ms var(--ease-out) var(--d-not, 0ms);
+}
+
+/* --- What We Do: the landing line ---------------------------------------------------------------------------- */
+.svc-what {
+  padding-top: clamp(72px, 12vh, 168px);
+  padding-bottom: clamp(48px, 7vh, 96px);
+}
+.land {
+  --gap: clamp(40px, 4.6vw, 88px);
+  --node-y: 30px;
+  --tail: clamp(56px, 8vh, 96px);
+  margin-top: clamp(48px, 8vh, 104px);
+}
+.land-body {
+  position: relative;
+}
+/* the rail: a faint track, the lit part down to where the pulse is, the pulse */
+.land-rail {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: calc(-1 * var(--tail));
+  width: 3px;
+  margin-left: -1.5px;
+  background: rgb(190 222 238 / 0.1);
+}
+.land-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--rail-v);
+  box-shadow: var(--rail-glow);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--fill, 1));
+}
+.land-pulse {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 0;
+  height: 140px;
+  margin-top: -140px;
+  background: linear-gradient(180deg, transparent, rgb(214 255 250 / 0.95) 82%, #ffffff 92%, transparent);
+  filter: blur(1px);
+  opacity: 0;
+  transform: translateY(var(--pulse, 0px));
+}
+/* each module spans two rows and the next starts one row lower, so the row gap sets the air: half of it between
+   two nodes, all of it between two modules on the same side (owner, 23 Nov: “ferah, rahat boşluklar”) */
+.land-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--gap) * 2);
+  row-gap: clamp(64px, 9vh, 120px);
+  padding: 0;
+  list-style: none;
+}
+.land-step {
+  position: relative;
+  grid-row: var(--r) / span 2;
+  margin-bottom: clamp(20px, 3vh, 36px);
+}
+.land-r {
+  grid-column: 2;
+}
+.land-l {
+  grid-column: 1;
+}
+.land-step:nth-child(1) { --r: 1; }
+.land-step:nth-child(2) { --r: 2; }
+.land-step:nth-child(3) { --r: 3; }
+.land-step:nth-child(4) { --r: 4; }
+.land-step:nth-child(5) { --r: 5; }
+.land-step:nth-child(6) { --r: 6; }
+/* the node on the rail, and the arm from it to the plate */
+.land-node {
+  position: absolute;
+  top: var(--node-y);
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--night-900);
+  box-shadow: inset 0 0 0 1.5px rgb(190 222 238 / 0.38);
+  transition: background 420ms var(--ease-out), box-shadow 420ms var(--ease-out);
+}
+.land-r .land-node {
+  left: calc(-1 * var(--gap) - 5.5px);
+}
+.land-l .land-node {
+  right: calc(-1 * var(--gap) - 5.5px);
+}
+.land-node::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  height: 1px;
+  width: calc(var(--gap) - 6px);
+  background: rgb(190 222 238 / 0.18);
+  transition: background 420ms var(--ease-out);
+}
+.land-r .land-node::after {
+  left: 11px;
+}
+.land-l .land-node::after {
+  right: 11px;
+}
+.land-plate {
+  padding: clamp(22px, 2vw, 34px) clamp(22px, 2.2vw, 38px) clamp(24px, 2.4vw, 38px);
+}
+.land-n {
+  font-size: calc(var(--fs-mono) * 1.15);
+  color: rgb(190 222 238 / 0.5);
+  transition: color 420ms var(--ease-out), text-shadow 420ms var(--ease-out);
+}
+.land-title {
+  margin-top: 12px;
+  font-size: clamp(1.3rem, 0.92rem + 0.92vw, 2.05rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  color: var(--fg);
+  transition: color 500ms var(--ease-out);
+}
+.land-items {
+  display: grid;
+  gap: 10px;
+  margin-top: clamp(16px, 2.2vh, 24px);
+  padding: 0;
+  list-style: none;
+}
+.land-item {
+  position: relative;
+  padding-left: 18px;
+  font-size: calc(var(--fs-body) * 0.9);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.land-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 7px;
+  height: 1px;
+  background: rgb(var(--svc-tone) / 0.7);
+}
+.land-item > span {
+  display: block;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 360ms var(--ease-out) var(--d, 0ms);
+}
+/* the line's output */
+.land-end {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: var(--tail);
+  padding-top: 18px;
+}
+.land-node-end {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-left: -5.5px;
+}
+.land-node-end::after {
+  display: none;
+}
+.land-out {
+  max-width: 30em;
+  margin-top: clamp(16px, 2.4vh, 28px);
+  font-size: clamp(1.4rem, 1rem + 1.05vw, 2.3rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.024em;
+  line-height: 1.18;
+  text-align: center;
+  color: var(--fg);
+  text-wrap: balance;
+  transition: color 600ms var(--ease-out);
+}
+/* lit: what the pulse has reached (and, without script or with reduced motion, everything) */
+.land-step.is-on .land-node,
+.land-end.is-on .land-node {
+  background: rgb(var(--svc-tone));
+  box-shadow: 0 0 0 3px var(--bg), 0 0 14px rgb(var(--svc-tone) / 0.6);
+}
+.land-step.is-on .land-node::after {
+  background: rgb(var(--svc-tone) / 0.55);
+}
+.land-step.is-on .land-n {
+  color: rgb(var(--svc-tone));
+  text-shadow: 0 0 12px rgb(var(--svc-tone) / 0.45);
+}
+/* waiting (script): numbers unlit, titles soft, items held as rows of dots */
+.js .land.is-live .land-step:not(.is-on) .land-title {
+  color: rgb(206 224 234 / 0.58); /* (not reached yet, still 4.5:1; site/DEVIR.md §15.5) */
+}
+.js .land.is-live .land-step:not(.is-on) .land-item > span {
+  clip-path: inset(0 100% 0 0);
+}
+.js .land.is-live .land-item::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18%;
+  top: 0.55em;
+  height: 4px;
+  background: var(--dots) 0 50% / 6px 4px repeat-x;
+  opacity: 0.8;
+  transition: opacity 260ms var(--ease-out) calc(var(--d, 0ms) + 120ms);
+}
+.js .land.is-live .land-step.is-on .land-item::after {
+  opacity: 0;
+}
+.js .land.is-live .land-end:not(.is-on) .land-out {
+  color: rgb(206 224 234 / 0.58);
+}
+
+/* --- the proof band --------------------------------------------------------------------------------------------- */
+.svc-proof {
+  padding-top: clamp(40px, 6vh, 80px);
+  padding-bottom: clamp(72px, 11vh, 140px);
+}
+.svc-proof-fig {
+  max-width: 58rem;
+  margin: 0;
+  padding-left: clamp(18px, 2vw, 28px);
+  border-left: 1px solid rgb(var(--svc-tone) / 0.45);
+}
+.svc-quote p {
+  font-size: clamp(1.45rem, 1rem + 1.15vw, 2.45rem);
+  font-weight: 500;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.svc-quote p::before {
+  content: '“';
+}
+.svc-quote p::after {
+  content: '”';
+}
+.svc-who-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: clamp(18px, 2.6vh, 28px);
+  font-size: var(--fs-ui);
+  color: var(--fg-2);
+}
+.svc-said-name {
+  color: var(--fg);
+  font-weight: 560;
+}
+.svc-said-context {
+  color: var(--fg-2);
+}
+.svc-said-context::before {
+  content: '— ';
+  color: rgb(var(--svc-tone) / 0.8);
+}
+.svc-said-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-3);
+}
+.svc-said-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--svc-tone));
+  box-shadow: 0 0 8px rgb(var(--svc-tone) / 0.6);
+}
+
+/* --- What You Get: the deck --------------------------------------------------------------------------------- */
+.svc-deck {
+  padding-top: clamp(64px, 10vh, 140px);
+  padding-bottom: clamp(88px, 13vh, 168px);
+}
+.deck-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 4.4vw, 104px);
+  align-items: start;
+  margin-top: clamp(40px, 6vh, 80px);
+}
+.deck-label {
+  color: var(--fg-3);
+  margin-bottom: clamp(16px, 2.2vh, 22px);
+}
+.deck-pages {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.deck-doc {
+  --doc-cut: 18px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 15rem;
+  padding: clamp(20px, 2vw, 30px) clamp(22px, 2.4vw, 36px) clamp(16px, 1.6vw, 22px);
+  background:
+    linear-gradient(158deg, rgb(183 246 239 / 0.13), rgb(183 246 239 / 0.045) 40%, rgb(120 190 214 / 0.05)),
+    rgb(14 38 58 / 0.8);
+}
+.deck-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgb(190 236 240 / 0.16);
+  color: var(--fg-2); /* (on the deck's lighter glass: 4.5:1; site/DEVIR.md §15) */
+}
+.deck-num {
+  color: rgb(var(--svc-tone) / 0.85);
+}
+.deck-title {
+  margin-top: clamp(16px, 2vh, 22px);
+  font-size: clamp(1.2rem, 0.98rem + 0.6vw, 1.6rem);
+  font-weight: 540;
+  font-stretch: var(--wdth-title);
+  letter-spacing: -0.018em;
+  line-height: 1.14;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.deck-rows {
+  margin-top: clamp(12px, 1.6vh, 16px);
+  padding: 0;
+  list-style: none;
+}
+.deck-row {
+  display: block;
+  padding: 10px 0;
+  border-top: 1px solid rgb(190 236 240 / 0.09);
+  font-size: var(--fs-ui);
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+/* the line at the page's foot: the page ends there, whatever its length */
+.deck-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgb(190 236 240 / 0.16);
+  color: var(--fg-3);
+}
+.deck-rows {
+  margin-bottom: 18px; /* the least room between the contents and the page's foot */
+}
+.deck-row > span {
+  display: block;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 320ms var(--ease-out) var(--d, 0ms);
+}
+/* with script: one deck, fanned a little, the front page whole */
+.js .svc-deck .deck-pages {
+  display: block;
+  height: var(--deck-h, 360px);
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+}
+.js .svc-deck .deck-pages:active {
+  cursor: grabbing;
+}
+.js .svc-deck .deck-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(86%, 32rem);
+  transform-origin: 0% 100%;
+  will-change: transform;
+}
+@media (min-width: 760px) {
+  /* the pages behind the front one: the glass without its blur (one blurred layer only), their lines unwritten */
+  .js .svc-deck .deck-page:not(.is-front) .deck-doc {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+      linear-gradient(158deg, rgb(183 246 239 / 0.1), rgb(183 246 239 / 0.03) 40%),
+      rgb(17 42 62 / 0.97);
+  }
+  /* a page behind shows only as a sheet (its words would show through the front page's glass); the page that comes
+     to the front is written: its head, its name, its lines one by one, its foot */
+  .js .svc-deck .deck-page:not(.is-front) .deck-row > span,
+  .js .svc-deck .deck-page.is-writing .deck-row > span,
+  .js .svc-deck .deck-page:not(.is-front) :is(.deck-head, .deck-title, .deck-foot),
+  .js .svc-deck .deck-page.is-writing :is(.deck-head, .deck-title, .deck-foot) {
+    clip-path: inset(0 100% 0 0);
+  }
+  .js .svc-deck .deck-page:not(.is-front) .deck-row {
+    border-top-color: transparent;
+  }
+  .js .svc-deck :is(.deck-head, .deck-title, .deck-foot) {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 340ms var(--ease-out) var(--d, 0ms);
+  }
+  .js .svc-deck .deck-row {
+    transition: border-top-color 240ms var(--ease-out) var(--d, 0ms);
+  }
+}
+.js .svc-deck .deck-pages:focus-visible .is-front .deck-doc {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.deck-ctl {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(20px, 3vh, 32px);
+}
+.deck-ctl[hidden] {
+  display: none;
+}
+.deck-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ghost-line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+.deck-btn:hover {
+  background: rgb(214 232 240 / 0.06);
+  border-color: rgb(var(--svc-tone) / 0.6);
+}
+.deck-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.deck-count {
+  min-width: 5.5em;
+  text-align: center;
+  color: var(--fg-2);
+}
+.addons-list summary {
+  list-style: none;
+  cursor: default;
+}
+.addons-list summary::-webkit-details-marker {
+  display: none;
+}
+.addons {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+/* an add-on: a small label in a dashed frame (dashed: optional) */
+.addon {
+  padding: 12px 14px 13px;
+  border: 1px dashed rgb(190 222 238 / 0.3);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.addon-name {
+  display: block;
+  font-size: var(--fs-ui);
+  color: var(--fg);
+  margin-bottom: 3px;
+}
+.deck-notes {
+  display: grid;
+  gap: 10px;
+  max-width: 44em;
+  margin-top: clamp(40px, 6vh, 72px);
+}
+.deck-note {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* --- under the closing call ------------------------------------------------------------------------------------- */
+.svc-after {
+  padding-bottom: clamp(56px, 9vh, 112px);
+}
+.svc-after-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-top: clamp(28px, 4vh, 44px);
+  border-top: 1px solid var(--line);
+}
+.after-label {
+  display: block;
+  color: var(--fg-3);
+}
+.after-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+.after-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px; /* a comfortable touch target */
+  font-size: var(--fs-ui);
+  color: var(--fg);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.after-link:hover {
+  color: rgb(var(--svc-tone));
+}
+.after-link .btn-arrow {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.after-link:hover .btn-arrow {
+  transform: translateX(3px);
+}
+.after-code {
+  margin-right: 10px;
+  color: rgb(var(--svc-tone) / 0.85);
+}
+.after-step {
+  display: flex;
+  gap: 48px;
+}
+.after-prev,
+.after-next {
+  display: grid;
+  gap: 8px;
+}
+.after-next {
+  text-align: right;
+}
+
+/* --- the call that holds at the bottom on phones ------------------------------------------------------------------ */
+.svc-sticky {
+  display: none;
+}
+
+/* --- narrower ------------------------------------------------------------------------------------------------------ */
+@media (max-width: 1179.98px) {
+  .fit[data-n='4'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fit[data-n='4'] .fit-not {
+    grid-column: span 2;
+    min-height: 0;
+  }
+  .fit[data-n='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1079.98px) {
+  .svc-hero {
+    min-height: 0;
+  }
+  .svc-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(24px, 5vh, 48px);
+  }
+  .svc-hero-obj {
+    margin-left: 0;
+    margin-top: -2vh;
+  }
+  .svc-about-text,
+  .deck-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .svc-about-body {
+    max-width: 36em;
+  }
+}
+@media (max-width: 899.98px) {
+  /* the landing line: the rail down the left edge, the modules to its right */
+  .land {
+    --gap: 28px;
+    padding-left: 30px;
+  }
+  /* through the nodes' middles, in the margin left of the plates (it ran behind the plates' edge: owner, 23 Nov 2026) */
+  .land-rail {
+    left: -24.5px;
+  }
+  .land-steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .land-step,
+  .land-r,
+  .land-l {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .land-r .land-node,
+  .land-l .land-node {
+    left: -30px;
+    right: auto;
+  }
+  .land-r .land-node::after,
+  .land-l .land-node::after {
+    left: 11px;
+    right: auto;
+    width: 13px;
+  }
+  .land-end {
+    justify-items: start;
+  }
+  .land-node-end {
+    left: -30px;
+    margin-left: 0;
+  }
+  .land-out {
+    text-align: left;
+  }
+}
+@media (max-width: 759.98px) {
+  /* the fit table: plates scrolled sideways, the next one's edge showing; the last, the not-a-fit one */
+  .fit {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .fit::-webkit-scrollbar {
+    display: none;
+  }
+  .fit-col {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+    min-height: 0;
+  }
+  .fit-not {
+    grid-column: auto;
+  }
+  /* the deck: the pages side by side, scrolled, the next one's edge showing */
+  .js .svc-deck .deck-pages,
+  .deck-pages {
+    display: flex;
+    height: auto;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    cursor: auto;
+    /* a finger moves it sideways (the deck's own pan-y, for its drag, stopped that on phones) */
+    touch-action: pan-x pan-y;
+  }
+  .deck-pages::-webkit-scrollbar {
+    display: none;
+  }
+  .js .svc-deck .deck-page,
+  .deck-page {
+    position: relative;
+    flex: 0 0 84%;
+    width: auto;
+    transform: none !important;
+    scroll-snap-align: start;
+  }
+  .deck-ctl {
+    display: none;
+  }
+  .addons-list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .addons-list summary::after {
+    content: '+';
+    font-size: 1.2rem;
+    color: var(--fg-2);
+  }
+  .addons-list[open] summary::after {
+    content: '−';
+  }
+  .svc-after-grid,
+  .after-step {
+    flex-direction: column;
+  }
+  .after-next {
+    text-align: left;
+  }
+  /* the call at the bottom, where the thumb is */
+  .js .svc-sticky {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: block;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, rgb(2 12 25 / 0.86) 36%);
+    transform: translateY(110%);
+    transition: transform 420ms var(--ease-settle);
+    pointer-events: none;
+  }
+  .js .svc-sticky.is-on {
+    transform: none;
+    pointer-events: auto;
+  }
+  .svc-sticky-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* --- reduced motion: every end state, at once ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .svc-who .fit-mark span,
+  .svc-who .fit-check,
+  .svc-who .fit-not,
+  .land-item > span,
+  .deck-row > span,
+  .js .svc-sticky {
+    transition: none;
+  }
+}
+
+/* found done on arrival (opened below the line): no playing */
+.land-step.is-quiet,
+.land-step.is-quiet * {
+  transition: none !important;
+}

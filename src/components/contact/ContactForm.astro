@@ -1,0 +1,195 @@
+---
+/**
+ * Contact, the form (TASARIM.md §13.2): fourteen fields, all kept, in their order, shown as three groups (who you are,
+ * your company, what you need): three small jobs, not one long column; not a wizard (all three open, filled in any
+ * order). Left of them a three-node rail: a group's node takes its check when the group is complete and the line
+ * reaches on. Labels in the system voice, really bound to their fields; errors the site's own sentences, right under
+ * their field on a thin coral line, announced; the two hidden traps kept. The country list keeps the inventory's
+ * first group on top (a native select: type to find). The message's count is a thin filling line; the file field a
+ * plate a file can be dropped on.
+ * Beside it (wide), a plate that stays as the page scrolls: what happens after (the site's three-node rail), the
+ * meeting and the NDA; the request slip (a glass document) whose lines write themselves as the form is filled; the
+ * offices. Sending: the button says “Sending...”, the slip leaves the plate along its rail to the first node; on
+ * success the site's sentence; on failure the slip comes back and the site's error sentence shows; nothing typed is
+ * lost. Script: scripts/contact/form.ts; it sends what the live form sends (a JSON body, the reasons' codes, the
+ * file as base64). Without script the form cannot send (the backend takes JSON only): its button stays off and a short
+ * note beside it gives the offices' numbers (no post that would fail; nothing typed goes into an address).
+ */
+import GlassDoc from '../GlassDoc.astro';
+import Arrow from '../Arrow.astro';
+import { form as F, panel as P, offices as O, contactEndpoint, countriesFirst, countriesRest } from '../../data/contact';
+import '../../styles/components.css';
+
+const req = (label: string) => label.replace(/\*\s*$/, '');
+const field = (id: string) => ({ id: `cf-${id}`, err: `cf-${id}-err` });
+---
+<section class="cf surface-day" id="message" data-surface="day" aria-labelledby="cf-title">
+  <div class="container cf-grid">
+    <div class="cf-main">
+      <h2 class="cf-title" id="cf-title">{F.title}</h2>
+      <p class="mono cf-required">{F.required}</p>
+
+      <form class="cf-form" method="post" data-cf data-endpoint={contactEndpoint}>
+        {/* the progress rail: a node for each group */}
+        <ol class="cf-rail" aria-hidden="true" data-cf-rail>
+          {F.groups.map((g, i) => <li data-cf-node={i}><i></i><span class="mono">{g}</span></li>)}
+        </ol>
+
+        <div class="cf-groups">
+          <fieldset class="cf-group" data-cf-group="0">
+            <legend class="mono cf-legend">{F.groups[0]}</legend>
+            <div class="cf-field cf-wide" data-cf-field="inquiryReason">
+              <label class="mono cf-label" for={field('reason').id}>{req(F.reason.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <select id={field('reason').id} name="inquiryReason" required aria-describedby={field('reason').err} data-cf-required="reason">
+                <option value="">{F.reason.placeholder}</option>
+                <option disabled>──────────</option>
+                {F.reason.options.map(([v, t]) => <option value={v}>{t}</option>)}
+              </select>
+              <p class="cf-error" id={field('reason').err} data-cf-error="reason" hidden>{F.errors.reason}</p>
+            </div>
+            <div class="cf-field" data-cf-field="firstName">
+              <label class="mono cf-label" for={field('first').id}>{req(F.firstName.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <input id={field('first').id} name="firstName" type="text" placeholder={F.firstName.placeholder} maxlength={F.firstName.max} required autocomplete="given-name" autocapitalize="words" aria-describedby={field('first').err} data-cf-required="firstName" />
+              <p class="cf-error" id={field('first').err} data-cf-error="firstName" hidden>{F.errors.firstName}</p>
+            </div>
+            <div class="cf-field" data-cf-field="lastName">
+              <label class="mono cf-label" for={field('last').id}>{req(F.lastName.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <input id={field('last').id} name="lastName" type="text" placeholder={F.lastName.placeholder} maxlength={F.lastName.max} required autocomplete="family-name" autocapitalize="words" aria-describedby={field('last').err} data-cf-required="lastName" />
+              <p class="cf-error" id={field('last').err} data-cf-error="lastName" hidden>{F.errors.lastName}</p>
+            </div>
+            <div class="cf-field" data-cf-field="email">
+              <label class="mono cf-label" for={field('email').id}>{req(F.email.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <input id={field('email').id} name="email" type="email" inputmode="email" placeholder={F.email.placeholder} required autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby={field('email').err} data-cf-required="email" />
+              <p class="cf-error" id={field('email').err} data-cf-error="email" hidden>{F.errors.email}</p>
+            </div>
+            <div class="cf-field" data-cf-field="phone">
+              <label class="mono cf-label" for={field('phone').id}>{F.phone.label}</label>
+              <input id={field('phone').id} name="phone" type="tel" inputmode="tel" placeholder={F.phone.placeholder} autocomplete="tel" />
+            </div>
+          </fieldset>
+
+          <fieldset class="cf-group" data-cf-group="1">
+            <legend class="mono cf-legend">{F.groups[1]}</legend>
+            <div class="cf-field cf-wide" data-cf-field="company">
+              <label class="mono cf-label" for={field('company').id}>{req(F.company.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <input id={field('company').id} name="company" type="text" placeholder={F.company.placeholder} maxlength={F.company.max} required autocomplete="organization" aria-describedby={field('company').err} data-cf-required="company" />
+              <p class="cf-error" id={field('company').err} data-cf-error="company" hidden>{F.errors.company}</p>
+            </div>
+            {/* the two traps: not seen, not reached, not filled by people */}
+            <div class="cf-trap" aria-hidden="true">
+              <input name="website" type="text" tabindex="-1" autocomplete="off" />
+              <input name="company_url" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="cf-field" data-cf-field="position">
+              <label class="mono cf-label" for={field('position').id}>{F.position.label}</label>
+              <select id={field('position').id} name="position" autocomplete="organization-title">
+                <option value="">{F.position.placeholder}</option>
+                <option disabled>──────────</option>
+                {F.position.options.map(([v, t]) => <option value={v}>{t}</option>)}
+              </select>
+            </div>
+            <div class="cf-field" data-cf-field="location">
+              <label class="mono cf-label" for={field('location').id}>{req(F.location.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <select id={field('location').id} name="location" required autocomplete="country" aria-describedby={field('location').err} data-cf-required="location">
+                <option value="">{F.location.placeholder}</option>
+                <option disabled>──────────</option>
+                {countriesFirst.map(([v, t]) => <option value={v}>{t}</option>)}
+                <option disabled>──────────</option>
+                {countriesRest.map(([v, t]) => <option value={v}>{t}</option>)}
+              </select>
+              <p class="cf-error" id={field('location').err} data-cf-error="location" hidden>{F.errors.location}</p>
+            </div>
+            <div class="cf-field cf-wide" data-cf-field="state">
+              <label class="mono cf-label" for={field('state').id}>{F.state.label}</label>
+              <input id={field('state').id} name="state" type="text" placeholder={F.state.placeholder} maxlength={F.state.max} autocomplete="address-level1" />
+            </div>
+          </fieldset>
+
+          <fieldset class="cf-group" data-cf-group="2">
+            <legend class="mono cf-legend">{F.groups[2]}</legend>
+            <div class="cf-field cf-wide" data-cf-field="inquiry">
+              <label class="mono cf-label" for={field('inquiry').id}>{F.inquiry.label}</label>
+              <textarea id={field('inquiry').id} name="inquiry" rows="6" placeholder={F.inquiry.placeholder} maxlength={F.inquiry.max} aria-describedby={`${field('inquiry').id}-count`}></textarea>
+              <p class="mono cf-count" id={`${field('inquiry').id}-count`} data-cf-count><i aria-hidden="true"><b data-cf-fill></b></i><span data-cf-count-text>0/{F.inquiry.max}</span></p>
+            </div>
+            <div class="cf-field cf-wide" data-cf-field="file">
+              <span class="mono cf-label" id={`${field('file').id}-label`}>{F.file.label}</span>
+              <label class="cf-drop" for={field('file').id} data-cf-drop>
+                <span class="cf-drop-hint">{F.file.hint}</span>
+                <span class="mono cf-drop-note">{F.file.note}</span>
+                <input id={field('file').id} class="cf-file" name="file" type="file" accept={F.file.accept} aria-labelledby={`${field('file').id}-label`} aria-describedby={field('file').err} data-cf-file />
+              </label>
+              <p class="cf-chosen" data-cf-chosen hidden>
+                <span class="cf-chosen-ok" aria-hidden="true">✓</span>
+                <span data-cf-chosen-name></span>
+                <span class="mono" data-cf-chosen-size></span>
+                <button type="button" class="cf-remove" data-cf-remove><span aria-hidden="true">✕ </span>{F.file.remove}</button>
+              </p>
+              <p class="cf-error" id={field('file').err} data-cf-error="file" hidden></p>
+            </div>
+            <div class="cf-field" data-cf-field="heard">
+              <label class="mono cf-label" for={field('heard').id}>{req(F.heard.label)}<span class="cf-req" aria-hidden="true">*</span></label>
+              <select id={field('heard').id} name="howDidYouHearDropdown" required aria-describedby={field('heard').err} data-cf-required="heard">
+                <option value="">{F.heard.placeholder}</option>
+                <option disabled>──────────</option>
+                {F.heard.options.map(([v, t]) => <option value={v}>{t}</option>)}
+              </select>
+              <p class="cf-error" id={field('heard').err} data-cf-error="heard" hidden>{F.errors.heard}</p>
+            </div>
+            <div class="cf-field" data-cf-field="heardText">
+              <label class="mono cf-label cf-label-soft" for={field('heard-text').id}>{F.heard.other.placeholder}</label>
+              <input id={field('heard-text').id} name="howDidYouHearText" type="text" placeholder={F.heard.other.placeholder} maxlength={F.heard.other.max} />
+            </div>
+            <div class="cf-field cf-wide cf-consent" data-cf-field="consent">
+              <input id={field('consent').id} name="consent" type="checkbox" value="true" required aria-describedby={field('consent').err} data-cf-required="consent" />
+              <label for={field('consent').id}>
+                {F.consent.before}<a href="/privacy-policy">{F.consent.privacy}</a>{F.consent.and}<a href="/cookie-policy">{F.consent.cookies}</a>{F.consent.after}
+              </label>
+              <p class="cf-error" id={field('consent').err} data-cf-error="consent" hidden>{F.errors.consent}</p>
+            </div>
+          </fieldset>
+
+          <div class="cf-send" data-cf-send>
+            <p class="cf-summary" role="alert" data-cf-summary hidden>{F.errors.summary}</p>
+            <div class="cf-result" role="status" aria-live="polite" data-cf-result hidden>
+              <p class="cf-result-title" data-cf-result-title></p>
+              <p class="cf-result-text" data-cf-result-text></p>
+            </div>
+            {/* without script: no sending (the button stays off), the numbers instead */}
+            <p class="cf-nojs" data-cf-nojs>{F.nojs} {O.list.map((o, i) => <>{i > 0 && ' · '}<a href={o.phone.href}>{o.phone.display}</a></>)}</p>
+            <button type="submit" class="btn btn-primary cf-submit" disabled data-cf-submit><span data-cf-submit-label>{F.send}</span><Arrow /></button>
+            <p class="cf-after">{F.after}</p>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <aside class="cf-panel" data-cf-panel>
+      <div class="cf-panel-in">
+        <div class="cf-head">
+          {/* the steps' rail over it is gone everywhere (owner, 24 Nov 2026); the meeting line heads the panel */}
+          <p class="cf-meeting" id="cf-meeting">{P.meeting}</p>
+          {/* narrow: the rest of the plate opens from this line (named by the line itself) */}
+          <button type="button" class="cf-more-toggle" aria-expanded="false" aria-controls="cf-more" aria-labelledby="cf-meeting" data-cf-more-toggle><i aria-hidden="true"></i></button>
+        </div>
+        <div class="cf-more" id="cf-more" data-cf-more>
+        <p class="cf-nda">{P.nda}</p>
+        <div class="cf-slip-track" aria-hidden="true" data-cf-track>
+          <GlassDoc name={P.slip.name} class="cf-slip">
+            <dl class="doc-rows" data-cf-slip>
+              {Object.entries(P.slip.rows).map(([k, v]) => (
+                <div class="doc-row" data-cf-slip-row={k}><dt class="mono">{v}</dt><dd data-cf-slip-value={k}></dd></div>
+              ))}
+            </dl>
+          </GlassDoc>
+        </div>
+        <ul class="cf-offices">
+          {O.list.map((o) => (
+            <li><span class="mono">{o.label}</span><span>{o.city}</span><a href={o.phone.href}>{o.phone.display}</a></li>
+          ))}
+        </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

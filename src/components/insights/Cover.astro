@@ -1,0 +1,54 @@
+---
+/**
+ * An Insights cover (TASARIM.md §14.2): drawn by code, no stock photograph. Each kind of record has its family of
+ * drawings, in the site's line language (aqua lines on the deep ground): execution frameworks a flow of nodes on a
+ * grid, case studies bars of before (amber) and after (aqua), practical guidance a ruler and a column of check boxes.
+ * The record's title seeds the layout, so records of one kind look alike and no two covers are the same. 1200×630
+ * (the share image's own shape: the same drawing can be exported for it). No words in the drawing.
+ */
+import type { InsightType } from '../../data/insights';
+import { recordArt, FRAME } from '../../data/cover-art';
+
+interface Props {
+  type: InsightType;
+  title: string;
+  class?: string;
+}
+const { type, title, class: cls } = Astro.props;
+
+const { shapes, hash: h } = recordArt(type, title); // the drawing: data/cover-art.ts (shared with the share images)
+const W = FRAME.w;
+const H = FRAME.h;
+const uid = `cv${(h >>> 0).toString(36)}`;
+---
+<svg class:list={['cover', `cover-${type}`, cls]} viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id={`${uid}-g`} cx="70%" cy="30%" r="90%">
+      <stop offset="0" stop-color="#0d2840" />
+      <stop offset="0.6" stop-color="#06172a" />
+      <stop offset="1" stop-color="#020b16" />
+    </radialGradient>
+    <pattern id={`${uid}-d`} width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.1" fill="rgb(190 222 238 / 0.14)" />
+    </pattern>
+  </defs>
+  <rect width={W} height={H} fill={`url(#${uid}-g)`} />
+  <rect width={W} height={H} fill={`url(#${uid}-d)`} />
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    {shapes.map((s) => {
+      if (s.kind === 'path') return <path d={s.d} class="cv-line" />;
+      if (s.kind === 'tick') return <path d={s.d} class="cv-tick" />;
+      if (s.kind === 'rect') return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="6" class="cv-box" />;
+      if (s.kind === 'node') return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="6" class="cv-node" />;
+      if (s.kind === 'check')
+        return (
+          <g>
+            <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="6" class="cv-node" />
+            <path d={`M${(s.x ?? 0) + 9} ${(s.y ?? 0) + 21} l8 8 l15 -17`} class="cv-mark" />
+          </g>
+        );
+      if (s.kind === 'bar-a') return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="3" class="cv-before" />;
+      return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx="3" class="cv-after" />;
+    })}
+  </g>
+</svg>

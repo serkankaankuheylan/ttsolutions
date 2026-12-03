@@ -1,0 +1,41 @@
+---
+/**
+ * Insights, /blog (TASARIM.md §14): the opening (the page's title and its two sentences), the log with its plate
+ * (components/insights/InsightsIndex.astro: waiting today, filled as soon as a record exists), and “Stay updated” at
+ * its end.
+ */
+import Base from '../../layouts/Base.astro';
+import SurfaceBand from '../../components/SurfaceBand.astro';
+import Arrow from '../../components/Arrow.astro';
+import InsightsIndex from '../../components/insights/InsightsIndex.astro';
+import { insights } from '../../data/insights';
+import { posts } from '../../data/posts';
+import '../../styles/insights.css';
+
+const s = insights.stay;
+---
+<Base page="blog">
+  <section class="ins-hero surface-night" data-surface="night" aria-labelledby="ins-title">
+    <div class="container">
+      <h1 class="ins-title" id="ins-title">{insights.title}</h1>
+      <p class="ins-lead">{insights.lead}</p>
+      <p class="ins-text">{insights.text}</p>
+    </div>
+  </section>
+  <SurfaceBand kind="horizon" />
+  <InsightsIndex posts={posts} />
+  <SurfaceBand kind="seam" />
+  <section class="ins-stay surface-night" data-surface="night" aria-labelledby="ins-stay-title">
+    <div class="container ins-stay-grid">
+      <div>
+        <h2 class="sec-title" id="ins-stay-title"><span class="tone-1">{s.title}</span></h2>
+        <p class="ins-stay-text">{s.text}</p>
+      </div>
+      <a class="btn btn-primary" href={s.follow.href} target="_blank" rel="noopener"><span>{s.follow.label}</span><Arrow /></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/pages/insights';
+</script>

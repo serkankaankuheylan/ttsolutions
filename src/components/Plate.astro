@@ -1,0 +1,18 @@
+---
+/**
+ * Plate (levha, TASARIM.md §3.4, §7.6): the common body of panels and cards. One tone lighter than its surface,
+ * one pixel of light on its top edge, one corner cut at the logo's angle. `is-on` (selected) or hover/focus on an
+ * interactive plate turns the edge light aqua. Styles: styles/components.css (.plate).
+ */
+import '../styles/components.css';
+
+interface Props {
+  as?: 'div' | 'li' | 'article' | 'a' | 'section';
+  href?: string;
+  on?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { as: Tag = 'div', on = false, class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={['plate', cls, { 'is-on': on }]} {...rest}><slot /></Tag>

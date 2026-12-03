@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Section index (TASARIM.md §7.2): components/SectionIndex.astro,
+   scripts/components/section-index.ts. A second strip of the header's glass.
+   ========================================================================== */
+
+.sx {
+  --sx-h: 40px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--header-h-condensed);
+  z-index: 40; /* under the page transition's layer (45) and the header (50) */
+  height: var(--sx-h);
+  color: rgb(237 244 247 / 0.84);
+  transform: translateY(calc(-100% - var(--header-h-condensed)));
+  opacity: 0;
+  transition: transform 560ms var(--ease-out), opacity 360ms var(--ease-out);
+  pointer-events: none;
+}
+
+.sx[hidden] {
+  display: none;
+}
+
+.sx.is-shown,
+.sx:focus-within {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* (it takes the keyboard's focus even before the hero is passed: then it comes down, so what is focused is seen) */
+
+/* the same frosted glass as the condensed header: the two read as one plate with a second, thinner strip */
+.sx-glass {
+  position: absolute;
+  inset: 0;
+  background: rgb(4 16 32 / 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgb(190 222 238 / 0.06), inset 0 -1px 0 rgb(190 222 238 / 0.1);
+}
+
+.sx[data-surface='day'] .sx-glass {
+  background: rgb(11 26 44 / 0.7);
+}
+
+.sx-bar {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.sx-page {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--fg-2, rgb(220 233 240 / 0.74));
+}
+
+.sx-code {
+  color: var(--aqua-300);
+}
+
+.sx-sep {
+  opacity: 0.5;
+}
+
+.sx-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sx-list {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 28px);
+}
+
+.sx-list a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  white-space: nowrap;
+  color: rgb(206 222 232 / 0.64); /* (4.5:1 on the strip's glass) */
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.sx-list a:hover {
+  color: rgb(237 244 247 / 0.9);
+}
+
+/* the section being read: lit (the two tones of the site's selectors) */
+.sx-list a[aria-current='true'] {
+  color: #fff;
+}
+
+.sx-toggle {
+  display: none;
+}
+
+/* the rail on the strip's lower edge: the reading progress, with a notch for each section. Wide screens: each notch
+   stands under the start of its section's name and the sphere goes from name to name as the sections are read;
+   narrow ones: each at its section's share of the page (scripts/components/section-index.ts sets --x, --ball) */
+.sx-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.sx-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--aqua-400) 24%);
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
+}
+
+.sx-notch {
+  position: absolute;
+  bottom: 0;
+  left: var(--x, 0px);
+  width: 1px;
+  height: 5px;
+  background: rgb(190 222 238 / 0.42);
+  transition: background-color var(--dur-ui) var(--ease-out), height var(--dur-ui) var(--ease-out);
+}
+
+.sx-notch.is-passed {
+  height: 7px;
+  background: var(--aqua-300);
+}
+
+.sx-ball {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0 12%, #c7d1d8 28%, #5d6b77 62%, #1c2834 100%);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.25), 0 0 8px rgb(44 229 213 / 0.35);
+  transform: translateX(var(--ball, 0px));
+}
+
+/* while the index shows, the header's own rail gives way to it (the rail “comes down” to the strip's edge) */
+.site-header[data-index='on'] .hdr-rail {
+  opacity: 0;
+}
+
+/* phones and narrow windows: one line, the current section and an arrow; the list drops down */
+@media (max-width: 1179.98px) {
+  .sx-page .sx-name {
+    max-width: 38vw;
+  }
+
+  .sx-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 2px 0 12px;
+    color: #fff;
+    white-space: nowrap; /* the current section's name on one line; the page's name gives way (ellipsis) */
+  }
+
+  .sx-toggle svg {
+    width: 10px;
+    height: 10px;
+    opacity: 0.8;
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  .sx-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .sx-list {
+    position: absolute;
+    top: 100%;
+    right: var(--gutter);
+    display: grid;
+    gap: 0;
+    min-width: min(260px, calc(100vw - 2 * var(--gutter)));
+    padding: 6px 18px 10px;
+    background: rgb(4 16 32 / 0.94);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+    box-shadow: inset 0 -1px 0 rgb(190 222 238 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.7);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-out), visibility 0s linear 360ms;
+  }
+
+  .sx.is-open .sx-list {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-out), visibility 0s;
+  }
+
+  .sx-list a {
+    width: 100%;
+    height: 44px;
+    border-bottom: 1px solid rgb(190 222 238 / 0.08);
+  }
+
+  .sx-list li:last-child a {
+    border-bottom: 0;
+  }
+}

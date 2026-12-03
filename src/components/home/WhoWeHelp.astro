@@ -1,0 +1,103 @@
+---
+/**
+ * Who We Help (TASARIM.md §8.3): the routing line. After the held scene of the second section the visitor is given
+ * words, not a scene: “which one are you?”. On dusk, after a wide space: the heading and its two sentences, then
+ * three zones across the container. Left, the four audiences in the title voice and two tones (the chosen one
+ * bright), the chosen one's four signs open under its name, each with a small check (one open at a time; the list
+ * never changes height). Right, the six services by code and short name, each a link to its page. Between them
+ * only light: a rail leaves the chosen name, crosses the gap and meets a collecting line left of the services;
+ * short arms reach the services that audience is sent to, and those names light (the routing is a reading of the
+ * content, awaiting TT: data/site.ts `whoWeHelp`).
+ * Phones: the four audiences in a row that scrolls sideways, the chosen one's signs under it, then a short rail
+ * going down to the services it is sent to (links).
+ * Motion (scripts/sections/who.ts): as it comes into view the audience the scroll stands at (the first, coming down)
+ * is chosen and the rail is drawn once; choosing another (pointer, click or tap, arrow keys, and the scroll: as the
+ * page scrolls the audiences are chosen one after another, none skipped, the page never held) slides the rail to its
+ * row, pulls the old arms in, reaches out the new ones and sends one pulse along the rail; the services it reaches
+ * light as it arrives. A visitor's choice never waits. Without script every audience stands open with the services
+ * it is sent to written under its signs.
+ */
+import Arrow from '../Arrow.astro';
+import { whoWeHelp as W, services } from '../../data/site';
+
+const indexOf = (code: string) => services.findIndex((s) => s.code === code);
+---
+<section class="who surface-day" data-surface="day" id="who-we-help" aria-labelledby="who-title" data-who>
+  <div class="container">
+    <header class="who-head">
+      <h2 class="who-title" id="who-title" data-who-title>{W.title}</h2>
+      <div class="who-lead" data-who-lead>
+        {W.lead.map((p) => <p>{p}</p>)}
+      </div>
+    </header>
+
+    <div class="who-router" data-who-router>
+      <div class="who-left" data-who-left>
+        {/* the names and the signs are two runs: on wide screens they interleave in one column (the chosen one's
+            signs right under its name), on narrow ones the names make a row of their own and the signs follow it */}
+        <div class="who-names" data-who-names>
+          {W.audiences.map((a, i) => (
+            <h3 class="who-name" style={`--i:${i}`}>
+              <button
+                type="button"
+                class="who-tab"
+                id={`who-tab-${i + 1}`}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`who-panel-${i + 1}`}
+                data-who-tab={i}
+                data-routes={a.routes.map(indexOf).join(' ')}
+              >
+                <span class="who-tab-text" data-who-text>{a.name}</span>
+              </button>
+            </h3>
+          ))}
+        </div>
+        <div class="who-panels" data-who-panels>
+          {W.audiences.map((a, i) => (
+            <div class:list={['who-panel', i === 0 && 'is-open']} id={`who-panel-${i + 1}`} style={`--i:${i}`} data-who-panel={i}>
+              <div class="who-panel-in">
+                <ul class="who-signs">
+                  {a.signs.map((s, k) => (
+                    <li class="who-sign" style={`--k:${k}`}>
+                      <svg class="who-check" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.5 4.8 9 9.9 3.2" pathLength="1" /></svg>
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+                {/* where this audience is sent: the arms say it with light; here in words (for assistive technology,
+                    and in plain sight without script) */}
+                <ul class="mono who-routes" aria-label="Our Services">
+                  {a.routes.map((code) => (
+                    <li><span>{code}</span> <span>{services[indexOf(code)].short}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ul class="who-services" aria-label="Our Services" data-who-services>
+        {services.map((s, k) => (
+          <li class="who-svc" data-who-svc={k}>
+            <a class="who-svc-link" href={s.href}>
+              <span class="mono who-code">{s.code}</span>
+              <span class="who-svc-name">{s.short}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {/* the light: one rail, one collecting line and a few short arms (placed by the script, from the layout) */}
+      <div class="who-light" aria-hidden="true" data-who-light>
+        <i class="who-bus" data-who-bus-dim></i>
+        <i class="who-bus-on" data-who-bus></i>
+        {services.map((_, k) => <i class="who-arm" data-who-arm={k}></i>)}
+        <i class="who-rail" data-who-rail><i class="who-beat"></i><i class="who-spark" data-who-spark></i></i>
+        <i class="who-node" data-who-node><i data-who-dot></i></i>
+        {services.map((_, k) => <i class="who-pulse" data-who-pulse={k}></i>)}
+      </div>
+    </div>
+  </div>
+</section>

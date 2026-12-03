@@ -1,0 +1,91 @@
+---
+/**
+ * Insights' index (TASARIM.md §14.3–14.4): a log, not a wall of cards. Its three kinds of record are its groups, each
+ * with its “What to expect” sentence. Waiting state (today, no records): each group's rows are empty: in place of a
+ * title, thin lines a scanning light crosses, and as their status the page's own word, “Coming Soon”; a cursor blinks
+ * in the first row: the log is open, its first entry about to be written. No made-up titles. Filled state (as soon as
+ * a record exists, the same page): the newest record large on a plate (its cover, kind, date, title, sentence); under
+ * it the table, a row per record (date, kind, title, reading time); on wide screens a row under the pointer opens a
+ * little and shows its cover; the kinds' filters above it (scripts/pages/insights.ts). Beside the log the plate:
+ * “We are preparing the blog.”, its sentence, LinkedIn, and “Get in touch →”.
+ */
+import SectionHead from '../SectionHead.astro';
+import Arrow from '../Arrow.astro';
+import Cover from './Cover.astro';
+import { insights } from '../../data/insights';
+import { fmtDate, postUi, type Post } from '../../data/posts';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const w = insights.waiting;
+const typeName = (k: string) => insights.types.find((t) => t.key === k)?.name ?? k;
+const latest = posts[0];
+---
+<section class="ins-index surface-day" data-surface="day" aria-labelledby="ins-expect" data-ins-index>
+  <div class="container ins-grid">
+    <div class="ins-main">
+      <SectionHead title={insights.expect.title} id="ins-expect" lead={insights.expect.lead} />
+      {posts.length === 0 ? (
+        <ol class="log" role="list">
+          {insights.types.map((ty, g) => (
+            <li class="log-group">
+              <div class="log-head">
+                <h3 class="log-type">{ty.name}</h3>
+                <p class="log-text">{ty.text}</p>
+              </div>
+              <ul class="log-rows" role="list">
+                {[0, 1].map((k) => (
+                  <li class="log-row" style={`--n:${g * 2 + k}`}>
+                    <span class="log-line" aria-hidden="true">
+                      {g === 0 && k === 0 && <i class="log-caret"></i>}
+                      <i class="log-bar"></i>
+                    </span>
+                    <span class="log-status mono">{w.status}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class="ins-filled">
+          <a class="ins-latest" href={`/blog/${latest.slug}`}>
+            <Cover type={latest.type} title={latest.title} class="ins-latest-cover" />
+            <span class="ins-latest-body">
+              <span class="ins-meta mono">{typeName(latest.type)} · {fmtDate(latest.date)}</span>
+              <span class="ins-latest-title">{latest.title}</span>
+              <span class="ins-latest-lead">{latest.lead}</span>
+            </span>
+          </a>
+          <div class="ins-filters" role="group" aria-label={postUi.filters} data-ins-filters>
+            {insights.types.map((ty) => (
+              <button type="button" class="ins-filter mono" aria-pressed="false" data-ins-filter={ty.key}>{ty.name}</button>
+            ))}
+          </div>
+          <ol class="log-table" role="list" data-ins-rows>
+            {posts.map((p) => (
+              <li class="log-entry" data-ins-row={p.type}>
+                <a class="log-link" href={`/blog/${p.slug}`}>
+                  <span class="log-date mono">{fmtDate(p.date)}</span>
+                  <span class="log-kind mono">{typeName(p.type)}</span>
+                  <span class="log-title">{p.title}</span>
+                  <span class="log-min mono">{postUi.minutes(p.minutes)}</span>
+                  <span class="log-cover" aria-hidden="true"><Cover type={p.type} title={p.title} /></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+    <aside class="plate ins-plate" aria-labelledby="ins-wait">
+      <p class="ins-plate-status mono" id="ins-wait">{w.status}</p>
+      <h2 class="ins-plate-title">{w.title}</h2>
+      <p class="ins-plate-text">{w.text}</p>
+      <a class="btn btn-primary ins-plate-btn" href={w.follow.href} target="_blank" rel="noopener"><span>{w.follow.label}</span><Arrow /></a>
+      <a class="link-arrow ins-plate-ask" href={w.ask.href}><span>{w.ask.label}</span><Arrow /></a>
+    </aside>
+  </div>
+</section>

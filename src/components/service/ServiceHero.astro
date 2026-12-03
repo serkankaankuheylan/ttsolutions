@@ -1,0 +1,45 @@
+---
+/**
+ * A service page's hero (TASARIM.md §10.1). Night. On the left, on the home hero's axis, the service's code (the
+ * eyebrow), its name (the two-tone H1), its one-sentence promise and the primary button; on the right the service's
+ * object, large and fully lit, the horizon behind it. As the page opens the object resolves out of the dot lattice
+ * and plays its signature once, then lives in its calm loop, its light following the pointer (scripts/objects/
+ * canvas.ts). The copy stands still: it is the first thing the page paints (§4.5), the object carries the motion.
+ * Phones: the object comes under the copy.
+ */
+import Arrow from '../Arrow.astro';
+import ObjectView from '../ObjectView.astro';
+import type { ServicePage } from '../../data/services';
+import { consultHref } from '../../data/services';
+import { cta } from '../../data/site';
+import '../../styles/objects.css';
+
+interface Props {
+  page: ServicePage;
+  /** the service's full name (the object's accessible name) */
+  name: string;
+}
+const { page, name } = Astro.props;
+---
+<section class="svc-hero surface-night" data-surface="night" data-svc-hero aria-labelledby="svc-title">
+  <div class="svc-hero-bg" aria-hidden="true">
+    <div class="svc-sky"></div>
+    <div class="svc-horizon" data-svc-horizon><i></i></div>
+    <div class="svc-floor"></div>
+    <div class="grain"></div>
+  </div>
+  <div class="container svc-hero-grid">
+    <div class="svc-hero-copy">
+      <h1 class="svc-title" id="svc-title">
+        <span class="tone-1">{page.hero.title[0]}</span> <span class="tone-2">{page.hero.title[1]}</span>
+      </h1>
+      <p class="svc-promise">{page.hero.promise}</p>
+      <div class="svc-actions" data-svc-actions>
+        <a class="btn btn-primary" href={consultHref(page.slug)} data-svc-call><span>{cta.label}</span><Arrow /></a>
+      </div>
+    </div>
+    <div class="svc-hero-obj obj-host" data-obj-host data-svc-obj>
+      <ObjectView id={page.object} state="live" label sizes="(max-width: 1079.98px) 92vw, 56vw" name={name} class="svc-obj" />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,104 @@
+---
+/**
+ * Footer (TASARIM.md §7.4), on every page: the deepest ground, with the old site's network globe alive behind it
+ * (scripts/components/globe.ts: it turns by itself, leans toward the pointer, signals run along its lines).
+ * Four tiers, in plain type that reads at a glance:
+ *  - the tagline, the footer's one large line, and under it the ways to reach TT (the address for mail, LinkedIn);
+ *  - the two offices (city, phone, their local time and whether TT is open now) with Business Hours, then Company
+ *    and Services;
+ *  - the copyright and the legal links;
+ *  - the lock-up at the very bottom, page-wide, in the teal of What Our Clients Say, cropped by the lower edge and
+ *    filled once by a light at the logo's cut (scripts/components/footer.ts).
+ * Without script: no globe and no live rows; everything else stands as it is.
+ */
+import Arrow from './Arrow.astro';
+import { footer as F, services } from '../data/site';
+import '../styles/footer.css';
+
+import { lockupSize } from '../brand/lockup-svg';
+
+const { w: markW, h: markH } = lockupSize;
+/** the inventory's ranges (“Monday - Friday”, “9:00 AM - 6:00 PM PT”) set with the dash a range takes */
+const range = (s: string) => s.replace(' - ', ' – ');
+---
+<footer class="site-footer surface-night" data-footer data-surface="night">
+  <h2 class="sr-only">TT Solutions</h2>
+
+  {/* the globe's place: its canvas is put here by script; the light behind it is CSS */}
+  <div class="ft-world" data-ft-world aria-hidden="true"></div>
+
+  <div class="container ft-top">
+    <p class="ft-tagline">
+      {F.tagline.map((word, i) => (
+        <>
+          <span class="ft-word">{word}</span>
+          {i < F.tagline.length - 1 && <span class="sr-only"> • </span>}
+        </>
+      ))}
+    </p>
+    <div class="ft-reach">
+      <a class="ft-email" href={`mailto:${F.email}`}>{F.email}</a>
+      <a class="ft-social" href={F.follow.href} target="_blank" rel="noopener">
+        <span>{F.follow.label}</span><Arrow class="ft-arrow" />
+      </a>
+    </div>
+  </div>
+
+  <div class="container ft-grid">
+    <section class="ft-offices" aria-label="Offices">
+      <ul class="ft-office-list">
+        {F.offices.map((o) => (
+          <li class="ft-office" data-office data-zone={o.zone}>
+            <p class="ft-label">{o.label}</p>
+            <p class="ft-city">{o.city}</p>
+            <a class="ft-phone" href={o.phone.href}>{o.phone.display}</a>
+            {/* filled by script: whether TT is open now (Business Hours, PT) and the local time there */}
+            <p class="ft-live" data-live hidden>
+              <span class="ft-state" data-state><i aria-hidden="true"></i><span data-state-word></span></span>
+              <time class="ft-clock" data-clock></time>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div class="ft-hours">
+        <p class="ft-label">{F.hours.title}</p>
+        <dl>
+          {F.hours.rows.map((r) => (
+            <div><dt>{range(r.days)}</dt><dd>{range(r.time)}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <nav class="ft-col" aria-label={F.company.title}>
+      <p class="ft-label" aria-hidden="true">{F.company.title}</p>
+      <ul>
+        {F.company.links.map((l) => <li><a class="ft-link" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav class="ft-col" aria-label={F.services.title}>
+      <p class="ft-label" aria-hidden="true">{F.services.title}</p>
+      <ul>
+        {services.map((s) => <li><a class="ft-link" href={s.href}>{s.short}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container ft-legal">
+    <p class="ft-copy">{F.copyright}</p>
+    <ul class="ft-legal-links">
+      {F.legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </div>
+
+  {/* the lock-up, page-wide, cropped by the footer's lower edge: its outline, the teal it fills with, and the light
+      that fills it, all three cut from the same drawing (/brand/tt-lockup.svg, made from brand/logo-data.ts) */}
+  <div class="container ft-mark-wrap" aria-hidden="true">
+    <div class="ft-mark" data-ft-mark style={`--ar:${(markW / markH).toFixed(4)}`}>
+      <span class="ft-mark-line"></span>
+      <span class="ft-mark-fill"></span>
+      <span class="ft-mark-light"></span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,843 @@
+/* ==========================================================================
+   The service catalog, /services (TASARIM.md §9). The page's light is aqua (S—01's tone, the site's own); each
+   service keeps its own tone where it stands for itself (its sheet, its row). The materials are the home page's and
+   the service pages' (hero.css, components.css, service.css): the same hand.
+   ========================================================================== */
+
+.cat {
+  --svc-tone: 43 230 214;
+  --rail-v: linear-gradient(90deg, rgb(1 135 144 / 0.45), rgb(var(--svc-tone) / 0.92) 30%, #d6fffa 50%, rgb(var(--svc-tone) / 0.92) 70%, rgb(1 135 144 / 0.45));
+  --rail-h: linear-gradient(180deg, rgb(1 135 144 / 0.45), rgb(var(--svc-tone) / 0.92) 30%, #d6fffa 50%, rgb(var(--svc-tone) / 0.92) 70%, rgb(1 135 144 / 0.45));
+  --rail-glow: 0 0 8px rgb(var(--svc-tone) / 0.5), 0 0 24px rgb(var(--svc-tone) / 0.2);
+  --dots: radial-gradient(circle, rgb(190 222 238 / 0.42) 0 1px, transparent 1.4px);
+  --amber: 236 178 82;
+}
+/* each service's own light (scene/objects.ts TONE) */
+.cat-s01, .foy-s01, .fit-s01 { --tone: 43 230 214; }
+.cat-s02, .foy-s02, .fit-s02 { --tone: 56 214 245; }
+.cat-s03, .foy-s03, .fit-s03 { --tone: 92 184 255; }
+.cat-s04, .foy-s04, .fit-s04 { --tone: 31 199 204; }
+.cat-s05, .foy-s05, .fit-s05 { --tone: 158 196 242; }
+.cat-s06, .foy-s06, .fit-s06 { --tone: 77 242 173; }
+
+/* --- the cover: the row ----------------------------------------------------------------------------------------- */
+.cat-cover {
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 720px);
+  display: grid;
+  align-content: center;
+  padding-top: var(--header-h);
+  overflow: clip;
+}
+.cat-cover-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* the hero's sky (service.css .svc-sky), its glow low and wide: the whole row stands in it */
+.cat-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 38% at 50% 74%, rgb(22 84 140 / 0.36), rgb(12 52 96 / 0.13) 55%, transparent 80%),
+    radial-gradient(120% 70% at 30% 0%, rgb(1 6 14 / 0.9), transparent 65%),
+    linear-gradient(180deg, #010812 0%, #020b18 36%, #04142a 58%, #071f37 74%, #041527 84%, #020c19 100%);
+}
+.cat-cover-grid {
+  position: relative;
+  display: grid;
+  row-gap: clamp(40px, 8vh, 104px);
+  padding-top: clamp(40px, 8vh, 112px);
+  padding-bottom: clamp(56px, 11vh, 140px);
+}
+.cat-title {
+  font-size: var(--fs-display);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+  color: #eef5f8;
+}
+.cat-lead {
+  margin-top: clamp(22px, 3.2vh, 34px);
+  max-width: 31em;
+  font-size: var(--fs-lead);
+  line-height: 1.58;
+  color: var(--fg-2);
+}
+
+/* the row. The canvas lies over the list and a margin round it (the line needs room to die away past the ends): the
+   list's padding, given back by a negative margin. Each object's slot is the whole frame (984 stage px wide): six of
+   equal width keep the family's one scale, and with their feet on one line (the frames all end at stage 712) the
+   platforms stand on the same ground */
+.cat-row-wrap {
+  --gap: clamp(10px, 1.5vw, 28px);
+  --tag-h: 64px;
+  --pad-x: clamp(16px, 2.4vw, 44px);
+  --pad-y: clamp(28px, 5vh, 64px);
+  position: relative;
+  container-type: inline-size;
+}
+.cat-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  column-gap: var(--gap);
+  padding: var(--pad-y) var(--pad-x);
+  margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x));
+}
+/* the horizon behind the platforms, at the height of their side corners (stage y 360: 352 of 984 above the feet) */
+.cat-horizon {
+  position: absolute;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  bottom: calc(var(--tag-h) + (100cqw - 5 * var(--gap)) / 6 * 0.3577);
+  height: 1px;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 4%, rgb(183 246 239 / 0.07) 22%, rgb(214 250 246 / 0.42) 50%, rgb(183 246 239 / 0.07) 78%, transparent 96%);
+  transform-origin: 0 50%;
+}
+.cat-horizon::before {
+  /* the dawn glow rising from it, behind the row */
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 34vh;
+  background: radial-gradient(50% 70% at 50% 100%, rgb(143 208 255 / 0.12), rgb(77 181 255 / 0.04) 52%, transparent 80%);
+}
+.cat-item {
+  min-width: 0;
+}
+.cat-link {
+  display: block;
+  border-radius: 2px;
+  outline-offset: 6px;
+}
+.cat-obj {
+  width: 100%;
+}
+.cat-tag {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: var(--tag-h);
+  padding-top: 26px;
+  text-align: center;
+}
+/* the horizon is drawn with the line, left to right, in the line's time (script: --row-dur) */
+.js .cat-row-wrap:not(.is-lit) .cat-horizon {
+  transform: scaleX(0);
+}
+/* (the transitions only once lit: the waiting state itself is taken at once, never played) */
+.cat-row-wrap.is-lit .cat-horizon {
+  transition: transform var(--row-dur, 1.25s) cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+
+/* the hairline from the platform's front corner down to the label, a dot at its top */
+.cat-tag-line {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 1px;
+  height: 24px;
+  background: linear-gradient(180deg, rgb(var(--tone) / 0.85), rgb(var(--tone) / 0.2));
+  transform-origin: 50% 0;
+}
+.cat-tag-line::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--tone));
+  box-shadow: 0 0 8px rgb(var(--tone) / 0.7);
+}
+.cat-tag-code {
+  color: rgb(var(--tone) / 0.95);
+}
+.cat-tag-name {
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.cat-link:hover .cat-tag-name,
+.cat-link:focus-visible .cat-tag-name {
+  color: var(--fg);
+}
+/* before the light passes (script): the labels wait; each is drawn when the line crosses its object (--d) */
+.js .cat-row:not(.is-lit) .cat-tag-line {
+  transform: scaleY(0);
+}
+.js .cat-row:not(.is-lit) .cat-tag-line::before,
+.js .cat-row:not(.is-lit) .cat-tag-code,
+.js .cat-row:not(.is-lit) .cat-tag-name {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.cat-row.is-lit .cat-tag-line {
+  transition: transform 420ms var(--ease-out) var(--d, 0ms);
+}
+.cat-row.is-lit .cat-tag-line::before,
+.cat-row.is-lit .cat-tag-code,
+.cat-row.is-lit .cat-tag-name {
+  transition: opacity 360ms var(--ease-out) calc(var(--d, 0ms) + 120ms), transform 420ms var(--ease-out) calc(var(--d, 0ms) + 120ms), color var(--dur-ui) var(--ease-out);
+}
+
+/* --- the six sheets ------------------------------------------------------------------------------------------- */
+.cat-sheets {
+  --stick: calc(var(--header-h-condensed) + 14px);
+  --tab-h: 40px;
+  --tab-w: clamp(88px, 6.4vw, 116px);
+  --tab-gap: 6px;
+  position: relative;
+  padding-top: clamp(64px, 10vh, 128px);
+  padding-bottom: clamp(24px, 4vh, 48px);
+}
+.foys {
+  /* the stack stays a moment with all six tabs in place before it goes */
+  padding-bottom: 18vh;
+}
+.foy-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: var(--stick);
+}
+.foy {
+  position: relative;
+  padding-top: var(--tab-h);
+}
+.foy + .foy-anchor {
+  margin-top: clamp(24px, 4vh, 48px);
+}
+.js .foy {
+  position: sticky;
+  top: var(--top, var(--stick));
+  /* (the row its tab stands in is open: the tabs of the sheets under it, gathered there, take the pointer) */
+  pointer-events: none;
+}
+.js .foy-tab,
+.js .foy-sheet {
+  pointer-events: auto;
+}
+/* a sheet a link has brought to the front takes the focus for what reads the page, not a ring round all of it */
+.foy:focus {
+  outline: none;
+}
+/* the tab: its own place along the top edge, so the tabs of the sheets passed gather side by side */
+.foy-tab {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * (var(--tab-w) + var(--tab-gap)));
+  width: var(--tab-w);
+  height: var(--tab-h);
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: rgb(var(--tone) / 0.92);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+/* its light, drawn when it locks */
+.foy-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 10px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--tone) / 0.2), rgb(var(--tone) / 0.95) 40%, rgb(var(--tone) / 0.35));
+  box-shadow: 0 0 6px rgb(var(--tone) / 0.6);
+  transform-origin: 0 50%;
+}
+.js .foy:not(.is-locked) .foy-tab::before {
+  transform: scaleX(0);
+}
+.foy.is-locked .foy-tab::before {
+  transition: transform 520ms var(--ease-settle);
+}
+.foy-tab:hover,
+.foy-tab:focus-visible {
+  color: #fff;
+}
+/* the focus ring inside the tab (its cut corner would clip one outside) */
+.foy-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgb(var(--tone));
+}
+.foy-sheet {
+  --plate-cut: 22px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  column-gap: clamp(40px, 6vw, 112px);
+  min-height: calc(100svh - var(--stick) - var(--tab-h) - 28px);
+  padding: clamp(32px, 5vh, 64px) clamp(28px, 4vw, 72px) clamp(32px, 5vh, 56px);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 36%),
+    var(--card);
+  clip-path: polygon(0 0, calc(100% - var(--plate-cut)) 0, 100% var(--plate-cut), 100% 100%, 0 100%);
+  /* (it shrinks towards its top left: its left edge stays under the tabs) */
+  transform-origin: 0 0;
+  box-shadow: inset 0 0 0 1px rgb(190 222 238 / 0.07);
+}
+/* the light along its top edge, in the service's tone, dying before the cut */
+.foy-sheet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: var(--plate-cut);
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--tone) / 0.55), rgb(var(--tone) / 0.18) 55%, rgb(190 222 238 / 0.14));
+}
+.foy-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.foy-code {
+  font-size: clamp(2.4rem, 1.2rem + 3.4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(var(--tone) / 0.9);
+}
+.foy-name {
+  margin-top: clamp(14px, 2.2vh, 24px);
+  max-width: 14em;
+  font-size: var(--fs-h2);
+  font-weight: 540;
+  font-stretch: var(--wdth-display);
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.foy-intro {
+  margin-top: clamp(20px, 3vh, 32px);
+  max-width: 38em;
+  font-size: var(--fs-body);
+  line-height: 1.64;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+.foy-promise {
+  margin-top: 18px;
+  max-width: 34em;
+  padding-left: 16px;
+  border-left: 1px solid rgb(var(--tone) / 0.6);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.foy-more {
+  margin-top: auto;
+  padding-top: clamp(24px, 4vh, 40px);
+}
+.foy-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.foy-obj {
+  align-self: flex-end;
+  width: min(100%, clamp(220px, 21vw, 400px));
+  margin: calc(-1 * clamp(8px, 2vh, 24px)) calc(-1 * clamp(4px, 1vw, 24px)) clamp(12px, 3vh, 36px) 0;
+}
+.foy-offer-title {
+  color: var(--fg-3);
+  padding-bottom: 12px;
+}
+.foy-offers {
+  border-bottom: 1px solid var(--line);
+}
+.foy-offer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  padding: clamp(14px, 2.2vh, 20px) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+  color: var(--fg);
+}
+.foy-offer-n {
+  color: rgb(var(--tone) / 0.8);
+}
+/* written in turn as the sheet settles (script): each row from the left, its rule first */
+.js .foy:not(.is-written) .foy-offer {
+  border-top-color: transparent;
+}
+.js .foy:not(.is-written) .foy-offer > span {
+  clip-path: inset(0 100% 0 0);
+}
+.foy-offer > span {
+  clip-path: inset(0 0 0 0);
+}
+.foy.is-written .foy-offer {
+  transition: border-top-color 260ms var(--ease-out) calc(var(--k) * 90ms);
+}
+.foy.is-written .foy-offer > span {
+  transition: clip-path 420ms var(--ease-out) calc(var(--k) * 90ms + 80ms);
+}
+/* found settled on arrival (a link to a sheet): no playing */
+.foy.is-quiet .foy-tab::before,
+.foy.is-quiet .foy-offer,
+.foy.is-quiet .foy-offer > span {
+  transition: none !important;
+}
+/* the sheet under the next one: darker as it is covered (script: --shade, its transform) */
+.foy-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #01070f;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the strip that takes the tabs' place on phones */
+.cat-strip {
+  display: none;
+}
+
+/* --- which for whom: the table -------------------------------------------------------------------------------- */
+.cat-fit {
+  padding-top: clamp(88px, 13vh, 168px);
+  padding-bottom: clamp(56px, 9vh, 112px);
+}
+.fit-table {
+  width: 100%;
+  margin-top: clamp(32px, 5vh, 56px);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: left;
+}
+.fit-table thead th {
+  position: sticky;
+  top: var(--header-h-condensed);
+  z-index: 2;
+  padding: 16px 22px 14px;
+  background: var(--night-900, #020f1f);
+  color: var(--fg-3);
+  font-weight: 400;
+  border-bottom: 1px solid var(--line);
+}
+.fit-table thead th:first-child {
+  width: 31%;
+  padding-left: 0;
+}
+.fit-table thead th:nth-child(2) {
+  width: 29%;
+}
+.fit-table tbody th,
+.fit-table tbody td {
+  padding: clamp(20px, 3vh, 30px) 22px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+  transition: opacity 260ms var(--ease-out);
+}
+.fit-table tbody tr:first-child > * {
+  border-top: 0;
+}
+.fit-svc {
+  position: relative;
+  padding-left: 0 !important;
+}
+/* the row's light: along its left edge, in the service's tone */
+.fit-svc::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: linear-gradient(180deg, rgb(var(--tone) / 0), rgb(var(--tone) / 0.95) 30%, rgb(var(--tone) / 0.95) 70%, rgb(var(--tone) / 0));
+  box-shadow: 0 0 10px rgb(var(--tone) / 0.45);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-settle);
+}
+.fit-svc-link {
+  display: grid;
+  gap: 6px;
+}
+.fit-svc-code {
+  color: rgb(var(--tone) / 0.9);
+}
+.fit-svc-name {
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  font-stretch: 104%;
+  line-height: 1.22;
+  color: var(--fg);
+}
+.fit-svc-one {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.fit-cell-label {
+  display: none;
+}
+.fit-who-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--fg);
+}
+.fit-who-list li + li {
+  margin-top: 6px;
+}
+.fit-who-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 6px;
+  height: 1px;
+  background: rgb(var(--tone) / 0.8);
+}
+/* the not-a-fit column: hatched at the joint's angle, in a thin amber frame (service.css .fit-not) */
+.fit-not-head,
+.fit-no {
+  border-left: 1px solid rgb(var(--amber) / 0.45);
+  border-right: 1px solid rgb(var(--amber) / 0.45);
+  background:
+    repeating-linear-gradient(-45.6deg, rgb(var(--amber) / 0.1) 0 1px, transparent 1px 9px),
+    rgb(var(--amber) / 0.025);
+}
+.fit-table thead th.fit-not-head {
+  color: rgb(var(--amber));
+  border-top: 1px solid rgb(var(--amber) / 0.45);
+  background:
+    repeating-linear-gradient(-45.6deg, rgb(var(--amber) / 0.1) 0 1px, transparent 1px 9px),
+    linear-gradient(rgb(var(--amber) / 0.025), rgb(var(--amber) / 0.025)),
+    var(--night-900, #020f1f);
+}
+.fit-table tbody tr:last-child .fit-no {
+  border-bottom: 1px solid rgb(var(--amber) / 0.45);
+}
+.fit-table tbody .fit-no {
+  border-top-color: rgb(var(--amber) / 0.16);
+}
+.fit-no p {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.fit-no-lead {
+  display: none;
+}
+/* the row under the pointer (or holding focus) lights; the others recede */
+@media (hover: hover) {
+  .fit-table tbody:hover .fit-row:not(:hover) > * {
+    opacity: 0.42;
+  }
+}
+.fit-table tbody:has(.fit-row:focus-within) .fit-row:not(:focus-within) > * {
+  opacity: 0.42;
+}
+.fit-row:hover .fit-svc::before,
+.fit-row:focus-within .fit-svc::before {
+  opacity: 1;
+  transform: none;
+}
+.fit-row:hover .fit-svc-name,
+.fit-row:focus-within .fit-svc-name {
+  color: #fff;
+}
+
+/* the real answer under it: the three most confused services, one sentence each */
+.fit-apart {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 3fr);
+  column-gap: clamp(32px, 5vw, 88px);
+  margin-top: clamp(56px, 9vh, 104px);
+  padding-top: clamp(28px, 4vh, 40px);
+  border-top: 1px solid var(--line);
+}
+.fit-apart-q {
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  font-stretch: 104%;
+  line-height: 1.25;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.fit-apart-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.6vw, 44px);
+}
+.fit-apart-item {
+  padding-top: 14px;
+  border-top: 1px solid rgb(var(--tone) / 0.55);
+}
+.fit-apart-code {
+  display: block;
+  margin-bottom: 10px;
+  color: rgb(var(--tone) / 0.9);
+}
+.fit-apart-item p {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+/* --- the closing: the six once more, in a row ----------------------------------------------------------------- */
+.cat-closing-img {
+  width: 100%;
+  height: auto;
+}
+
+/* --- narrower ------------------------------------------------------------------------------------------------- */
+@media (max-width: 1179.98px) {
+  .foy-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  }
+  .fit-apart {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+}
+@media (max-width: 1023.98px) {
+  .foy-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+    /* (one column: the height the sheets share goes to the foot, as a document's) */
+    align-content: start;
+  }
+  .foy-obj {
+    position: absolute;
+    top: clamp(24px, 4vh, 48px);
+    right: clamp(16px, 3vw, 40px);
+    width: min(34vw, 280px);
+    margin: 0;
+  }
+  .foy-main {
+    padding-right: min(30vw, 240px);
+  }
+  .foy-more {
+    margin-top: 28px;
+    padding-top: 0;
+  }
+  .foy-side {
+    order: 2;
+  }
+  .fit-table thead th:first-child {
+    width: 34%;
+  }
+  .fit-table thead th:nth-child(2) {
+    width: 27%;
+  }
+}
+@media (max-width: 759.98px) {
+  .cat-cover {
+    min-height: 0;
+    padding-bottom: 24px;
+  }
+  .cat-row-wrap {
+    --tag-h: 58px;
+  }
+  .cat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+  .cat-horizon {
+    display: none;
+  }
+  /* phones: the tabs become one strip under the header, scrolled sideways; the sheets stack without shrinking */
+  .cat-sheets {
+    --stick: calc(var(--header-h-condensed) + 52px);
+    --tab-h: 0px;
+    padding-top: 0;
+  }
+  .js .cat-strip {
+    position: sticky;
+    top: var(--header-h-condensed);
+    z-index: 5;
+    display: block;
+    margin-bottom: 20px;
+    background: rgb(11 26 44 / 0.94);
+    border-bottom: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .cat-strip-list {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    /* (its end keeps a fade's width clear: the last name can come out of the fade) */
+    padding: 0 calc(var(--gutter) + 40px) 0 var(--gutter);
+    scrollbar-width: none;
+    /* the strip goes on past the screen's edge: its right side fades, so more names are seen to follow
+       (site/DEVIR.md §15) */
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+    mask: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+  }
+  .cat-strip-list::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-strip-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    white-space: nowrap;
+    color: var(--fg-3);
+    border-bottom: 1px solid transparent;
+    transition: color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+  }
+  .cat-strip-link > span {
+    color: rgb(43 230 214 / 0.9);
+  }
+  .cat-strip-link.is-current {
+    color: var(--fg);
+    border-bottom-color: rgb(43 230 214 / 0.9);
+  }
+  .cat-strip-link:focus-visible {
+    outline: 2px solid rgb(43 230 214 / 0.9);
+    outline-offset: -4px;
+  }
+  .foy-tab {
+    display: none;
+  }
+  .foy-sheet {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0;
+    min-height: 0;
+    padding: 28px 20px 28px;
+  }
+  /* one column: the object first, the link to the page last, after the four rows */
+  .foy-main,
+  .foy-side {
+    display: contents;
+  }
+  .foy-obj {
+    order: -1;
+  }
+  .foy-offer-title {
+    margin-top: 28px;
+  }
+  .foy-more {
+    order: 10;
+    align-self: flex-start;
+  }
+  .foy-obj {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: center;
+    width: min(76vw, 300px);
+    margin: 0 0 8px;
+  }
+  .foy-main {
+    padding-right: 0;
+  }
+  .foy-code {
+    font-size: 2.4rem;
+  }
+  /* the table becomes plates; each row's “not the right fit” a strip of its own at its foot */
+  .fit-table,
+  .fit-table tbody,
+  .fit-table tr,
+  .fit-table th,
+  .fit-table td {
+    display: block;
+  }
+  .fit-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .fit-table tbody {
+    display: grid;
+    gap: 14px;
+  }
+  .fit-row {
+    background: var(--night-800);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  }
+  .fit-table tbody th,
+  .fit-table tbody td {
+    padding: 18px 18px 0;
+    border-top: 0;
+  }
+  .fit-svc {
+    padding-left: 18px !important;
+  }
+  .fit-svc::before {
+    display: none;
+  }
+  .fit-cell-label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--fg-3);
+  }
+  .fit-table tbody td.fit-no {
+    margin-top: 18px;
+    padding: 16px 18px 18px;
+    border: 0;
+    border-top: 1px solid rgb(var(--amber) / 0.5);
+  }
+  .fit-table tbody tr:last-child .fit-no {
+    border-bottom: 0;
+  }
+  .fit-no-lead {
+    display: inline;
+    color: rgb(var(--amber));
+  }
+  .fit-apart-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+  }
+}
+
+/* --- reduced motion: every end state at once ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .cat-row-wrap.is-lit .cat-horizon,
+  .cat-row.is-lit .cat-tag-line,
+  .cat-row.is-lit .cat-tag-line::before,
+  .cat-row.is-lit .cat-tag-code,
+  .cat-row.is-lit .cat-tag-name,
+  .foy.is-locked .foy-tab::before,
+  .foy.is-written .foy-offer,
+  .foy.is-written .foy-offer > span,
+  .fit-table tbody th,
+  .fit-table tbody td,
+  .fit-svc::before {
+    transition: none;
+  }
+  /* every sheet's tab lit and rows written from the start */
+  .js .foy:not(.is-written) .foy-offer > span {
+    clip-path: inset(0 0 0 0);
+  }
+  .js .foy:not(.is-written) .foy-offer {
+    border-top-color: var(--line);
+  }
+  .js .foy:not(.is-locked) .foy-tab::before {
+    transform: none;
+  }
+}

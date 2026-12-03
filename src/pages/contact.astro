@@ -1,0 +1,32 @@
+---
+/**
+ * Contact (TASARIM.md §13): every road on the site ends here. The page shows nothing off; its work is that the visitor
+ * fills the form in comfortably, trusting it, without giving up half way. Motion at its least, clarity at its most.
+ * A low opening (dusk): the heading and its sentence, beside them two nodes and the line between them, one beat
+ * along it; the form's head is in the first screen. Then the form with its panel; the offices and the hour; the
+ * eight questions. No closing call at the end: the page itself is the call.
+ */
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import ContactForm from '../components/contact/ContactForm.astro';
+import ContactOffices from '../components/contact/ContactOffices.astro';
+import { contactHero as H, contactFaq } from '../data/contact';
+import { faqUi } from '../data/site';
+import '../styles/contact.css';
+---
+<Base page="contact">
+  <section class="ch surface-day" data-surface="day" aria-labelledby="ch-title">
+    <div class="container ch-in">
+      <h1 class="ch-title" id="ch-title">{H.title}</h1>
+      <p class="ch-lead">{H.lead}</p>
+      <div class="ch-line" aria-hidden="true" data-ch-line><i class="ch-node"></i><i class="ch-wire"><b></b></i><i class="ch-node ch-node-tt"></i></div>
+    </div>
+  </section>
+  <ContactForm />
+  <ContactOffices />
+  {/* on this page the questions' “Get in touch” leads to the form above, not to the page itself */}
+  <Faq id="faq" items={contactFaq} surface="day" ask={{ ...faqUi.ask, href: '#message' }} />
+  <script>
+    import '../scripts/pages/contact';
+  </script>
+</Base>

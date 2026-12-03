@@ -1,0 +1,71 @@
+---
+/**
+ * Which for whom (TASARIM.md §9.3): the one place where the six services can be compared. Night. A table, one row
+ * per service; every column from the inventory: the service's one-line description (the site map's), its page's
+ * “Who This Is For” names, and its “This is not the right fit if…” sentence. The last column stands on a ground
+ * hatched at the joint's angle, in a thin amber frame: who it is not for, for all six side by side. Wide screens:
+ * the heading row stays in place while the rows pass; the row under the pointer (or holding focus) lights, the
+ * others recede (no script: CSS). Under the table, the real answer that tells the three most confused services
+ * apart, one sentence each. Phones: every row a plate, its “not the right fit” a strip of its own at its foot.
+ */
+import SectionHead from '../SectionHead.astro';
+import { catalog } from '../../data/catalog';
+import { services } from '../../data/site';
+import { servicePages } from '../../data/services';
+
+const fit = catalog.fit;
+const rows = catalog.sheets.map((sh, i) => {
+  const page = servicePages.find((p) => p.object === sh.object)!;
+  const not = page.who.notFit[1];
+  if (!not.startsWith(fit.notFitLead)) throw new Error(`not-fit sentence of ${sh.object} does not begin “${fit.notFitLead}”`);
+  return {
+    object: sh.object,
+    code: services[i].code,
+    name: services[i].name,
+    href: services[i].href,
+    one: services[i].oneLiner,
+    audiences: page.who.audiences.map((a) => a.name),
+    rest: not.slice(fit.notFitLead.length),
+  };
+});
+const codeOf = (o: string) => rows.find((r) => r.object === o)?.code ?? '';
+---
+<section class="cat-fit surface-night" data-surface="night" id="fit" aria-labelledby="fit-title" data-cat-fit>
+  <div class="container">
+    <SectionHead title={fit.title} id="fit-title" />
+    <table class="fit-table" data-fit-table>
+      <thead>
+        <tr>
+          <th scope="col" class="mono">{fit.heads[0]}</th>
+          <th scope="col" class="mono">{fit.heads[1]}</th>
+          <th scope="col" class="mono fit-not-head">{fit.heads[2]}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr class={`fit-row fit-${r.object}`} data-fit-row>
+            <th scope="row" class="fit-svc">
+              <a class="fit-svc-link" href={r.href}><span class="mono fit-svc-code">{r.code}</span><span class="fit-svc-name">{r.name}</span></a>
+              <span class="fit-svc-one">{r.one}</span>
+            </th>
+            <td class="fit-who">
+              <span class="mono fit-cell-label" aria-hidden="true">{fit.heads[1]}</span>
+              <ul class="fit-who-list" role="list">{r.audiences.map((a) => <li>{a}</li>)}</ul>
+            </td>
+            <td class="fit-no">
+              <p><span class="fit-no-lead">{fit.notFitLead}</span>{r.rest}</p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="fit-apart">
+      <h3 class="fit-apart-q">{fit.apart.q}</h3>
+      <ol class="fit-apart-list" role="list">
+        {fit.apart.parts.map((p) => (
+          <li class={`fit-apart-item fit-${p.object}`}><span class="mono fit-apart-code" aria-hidden="true">{codeOf(p.object)}</span><p>{p.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

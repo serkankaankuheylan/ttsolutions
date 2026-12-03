@@ -1,0 +1,38 @@
+---
+/**
+ * The sample Weekly Status Report (about.u118–u142) on the glass document body: owner and next milestone, three
+ * states (aqua on track, amber one open risk), and the five headings with their real lines. Static here: the
+ * home page's “What You Get with TT” (TASARIM.md §8.6) prints it line by line and ties the six notes to it.
+ */
+import GlassDoc from './GlassDoc.astro';
+import { weeklyReport as R } from '../data/site';
+
+interface Props {
+  class?: string;
+}
+---
+<GlassDoc name={R.name} meta={R.meta} class={Astro.props.class}>
+  <dl class="doc-rows">
+    {R.rows.map((r) => (
+      <div class="doc-row" data-doc-line><dt class="mono">{r.k}</dt><dd>{r.v}</dd></div>
+    ))}
+  </dl>
+  <dl class="doc-stats">
+    {R.stats.map((s) => (
+      <div class="doc-stat" data-doc-line>
+        <dt class="mono">{s.k}</dt>
+        <dd>{s.tone ? <span class="status" data-tone={s.tone}>{s.v}</span> : s.v}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="doc-sections">
+    {R.sections.map((sec) => (
+      <section class="doc-section" data-doc-line>
+        <h4 class:list={[{ status: sec.mark === 'risk' }]} data-tone={sec.mark === 'risk' ? 'warn' : undefined}>{sec.title}</h4>
+        <ul class="doc-items" data-mark={sec.mark}>
+          {sec.items.map((it) => <li>{it}</li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</GlassDoc>

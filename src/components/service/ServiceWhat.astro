@@ -1,0 +1,51 @@
+---
+/**
+ * What We Do: the landing line (TASARIM.md §10.1, “İniş”). Night. The four numbered steps stand on a vertical rail
+ * of light that starts at the section's top and comes down; the modules sit on it in turn, right and left (each a
+ * plate: number, title, its items). As the section scrolls by in its natural flow a pulse of light comes down the rail
+ * with the scroll (a position bound to the scroll, never a pin: scripts/service/what.ts); the module it reaches starts
+ * working, once: its number lights, its title resolves, its items are written one by one out of the dots that held
+ * their place, and stay. After the last module the pulse reaches the sentence at the rail's end: the line's output,
+ * large. Phones: the rail comes straight down the left edge, the modules to its right, one under another.
+ * Reduced motion and no script: the end state (every module written, the rail lit).
+ */
+import SectionHead from '../SectionHead.astro';
+import type { ServicePage } from '../../data/services';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const w = page.what;
+---
+<section class="svc-what surface-night" data-surface="night" id="what" aria-labelledby="what-title" data-svc-what>
+  <div class="container">
+    <SectionHead title={w.title} id="what-title" lead={w.lead} />
+    <div class="land" data-land>
+      <div class="land-body" data-land-body>
+      <div class="land-rail" aria-hidden="true" data-land-rail>
+        <i class="land-fill" data-land-fill></i>
+        <i class="land-pulse" data-land-pulse></i>
+      </div>
+      <ol class="land-steps" role="list">
+        {w.steps.map((s, i) => (
+          <li class:list={['land-step', i % 2 ? 'land-l' : 'land-r']} data-land-step>
+            <span class="land-node" aria-hidden="true"></span>
+            <div class="plate land-plate">
+              <p class="land-n mono" aria-hidden="true">{s.n}</p>
+              <h3 class="land-title">{s.title}</h3>
+              <ul class="land-items" role="list">
+                {s.items.map((it) => <li class="land-item" data-land-item><span>{it}</span></li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+      </div>
+      <div class="land-end" data-land-end>
+        <span class="land-node land-node-end" aria-hidden="true"></span>
+        <p class="land-out">{w.outcome}</p>
+      </div>
+    </div>
+  </div>
+</section>

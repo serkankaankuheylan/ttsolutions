@@ -1,0 +1,206 @@
+---
+/**
+ * A share image (data/share.ts), drawn at its own size, 1200 × 630, to be photographed (scripts/make-share-images.py).
+ * The cover system's ground (the deep gradient and its points), the page's picture on the right, its words on the
+ * left (kicker, title, line), and at the foot the lock-up and the site's address. Never shown on the site itself.
+ */
+import { EMBLEM, LOCKUP } from '../../brand/logo-data';
+import { recordArt, pageArt, ART, FRAME, type Shape } from '../../data/cover-art';
+import { buildStructure, SLAB } from '../../data/structure';
+import type { ShareCard } from '../../data/share';
+
+interface Props {
+  card: ShareCard;
+}
+const { card } = Astro.props;
+const art = card.art;
+
+// the title's size: as large as the column allows for its length
+const n = card.title.length;
+const size = card.signal ? 'sig' : n <= 16 ? 'xl' : n <= 26 ? 'l' : n <= 36 ? 'm' : n <= 64 ? 's' : 'xs';
+
+// the drawing: a page's (in its ART box) or a record's (its 1200 × 630 cover, scaled into the same place)
+let shapes: Shape[] = [];
+let scale = 1;
+if (art.kind === 'page') shapes = pageArt(art.family, art.seed, { leaves: art.leaves });
+if (art.kind === 'record') {
+  shapes = recordArt(art.type, art.title).shapes;
+  scale = 0.5;
+}
+const f = (v: number) => +v.toFixed(3);
+
+// the home hero's structure (data/structure.ts), at rest: three slabs, two rails, the sphere
+const S = art.kind === 'structure' ? buildStructure() : null;
+
+// the lock-up (emblem + SOLUTIONS), as in the header
+const gap = LOCKUP.gap * LOCKUP.h;
+const lockW = EMBLEM.w + gap + LOCKUP.wordW;
+---
+<div class:list={['sc', `sc--${art.kind}`, art.kind === 'page' && `sc--${art.family}`, card.signal && 'sc--signal']} data-card={card.id}>
+  <svg class="sc-ground" viewBox={`0 0 ${FRAME.w} ${FRAME.h}`} aria-hidden="true">
+    <defs>
+      <radialGradient id="scg" cx="72%" cy="34%" r="88%">
+        <stop offset="0" stop-color="#0d2840" />
+        <stop offset="0.6" stop-color="#06172a" />
+        <stop offset="1" stop-color="#020b16" />
+      </radialGradient>
+      <pattern id="scd" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="11" cy="11" r="1.1" fill="rgb(190 222 238 / 0.14)" />
+      </pattern>
+      <linearGradient id="scq" x1="0" x2="1">
+        <stop offset="0" stop-color="#020b16" stop-opacity="0.82" />
+        <stop offset="0.5" stop-color="#020b16" stop-opacity="0.4" />
+        <stop offset="1" stop-color="#020b16" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <rect width={FRAME.w} height={FRAME.h} fill="url(#scg)" />
+    <rect width={FRAME.w} height={FRAME.h} fill="url(#scd)" />
+    {/* the words' side is kept quiet: the points fade under them */}
+    <rect width="700" height={FRAME.h} fill="url(#scq)" />
+  </svg>
+
+  {art.kind === 'object' && (
+    <div class:list={['sc-object', `sc-object-${art.id}`]}>
+      <img src={`/media/objects/${art.id}-scene-2100w.webp`} alt="" />
+    </div>
+  )}
+
+  {S && (
+    <div class="sc-structure" style={`aspect-ratio:${f(S.view.W)}/${f(S.view.H)}`}>
+      {S.slabs.map((s, k) => (
+        <>
+          <img
+            class="sc-slab"
+            src="/media/hero/platform-974w.webp"
+            alt=""
+            style={`left:${f(S.px(s.x))}%;top:${f(S.py(s.y))}%;width:${f(S.pw(SLAB.w))}%;z-index:${k * 3 + 1}`}
+          />
+          {k < 2 && (
+            <span
+              class="sc-rail"
+              style={`left:${f(S.px(S.rails[k].x - S.railW / 2))}%;top:${f(S.py(S.rails[k].yTop))}%;width:${f(S.pw(S.railW))}%;height:${f(S.ph(S.rails[k].yBase - S.rails[k].yTop))}%;z-index:${k * 3 + 2}`}
+            />
+          )}
+        </>
+      ))}
+      <span
+        class="sc-contact"
+        style={`left:${f(S.px(S.sphere.contact[0] - S.sphere.d * 0.39))}%;top:${f(S.py(S.sphere.contact[1] - S.sphere.d * 0.1))}%;width:${f(S.pw(S.sphere.d * 0.78))}%;height:${f(S.ph(S.sphere.d * 0.2))}%`}
+      />
+      <img
+        class="sc-sphere"
+        src="/media/hero/sphere-512w.webp"
+        alt=""
+        style={`left:${f(S.px(S.sphere.cx - S.sphere.box / 2))}%;top:${f(S.py(S.sphere.cy - S.sphere.box / 2))}%;width:${f(S.pw(S.sphere.box))}%`}
+      />
+    </div>
+  )}
+
+  {art.kind === 'line' && (
+    /* How We Work's line as the page draws it (styles/hww-line.css, loaded by the review page): the horizon and its
+       light, TT's rail with the steel sphere at its head, the client's dotted lane, the last stop, the crossing at
+       the logo's angle and the landing, then the client's lane lit to the card's edge. Placed with the page's own
+       measures (--u, --gap, --stop-y); no words in it */
+    <div class="hwl sc-hwl">
+      <div class="hwl-horizon sc-hwl-at"><i></i></div>
+      <div class="sc-hwl-at"><i class="hwl-bloom"></i></div>
+      <i class="hwl-seg hwl-seg-tt sc-hwl-tt"></i>
+      <i class="hwl-seg hwl-seg-you sc-hwl-you"></i>
+      <i class="hwl-node sc-hwl-stop"></i>
+      <i class="hwl-cross"></i>
+      <i class="hwl-node hwl-land"></i>
+      <i class="hwl-seg hwl-seg-done sc-hwl-done"></i>
+      <i class="hwl-ball is-placed sc-hwl-ball"><img src="/media/hero/sphere-512w.webp" alt="" /></i>
+    </div>
+  )}
+
+  {(art.kind === 'page' || art.kind === 'record') && (
+    <svg
+      class="sc-art"
+      viewBox={art.kind === 'page' ? `0 0 ${ART.w} ${ART.h}` : `0 0 ${FRAME.w * scale} ${FRAME.h * scale}`}
+      aria-hidden="true"
+      style={art.kind === 'record' ? `width:${FRAME.w * scale}px;height:${FRAME.h * scale}px` : undefined}
+    >
+      <defs>
+        <linearGradient id="scs" x1="0" x2="1">
+          <stop offset="0" stop-color="#2ce5d5" stop-opacity="0" />
+          <stop offset="0.75" stop-color="#2ce5d5" stop-opacity="0.85" />
+          <stop offset="1" stop-color="#b7f6ef" stop-opacity="1" />
+        </linearGradient>
+      </defs>
+      <g transform={scale !== 1 ? `scale(${scale})` : undefined} fill="none" stroke-linecap="round" stroke-linejoin="round">
+        {shapes.map((s) => {
+          const x = s.x ?? 0;
+          const y = s.y ?? 0;
+          switch (s.kind) {
+            case 'path':
+              return <path d={s.d} class="cv-line" />;
+            case 'tick':
+              return <path d={s.d} class="cv-tick" />;
+            case 'text':
+              return <path d={s.d} class="sc-text" />;
+            case 'text-dim':
+              return <path d={s.d} class="sc-text-dim" />;
+            case 'rect':
+              return <rect x={x} y={y} width={s.w} height={s.h} rx="6" class="cv-box" />;
+            case 'node':
+              return <rect x={x} y={y} width={s.w} height={s.h} rx="6" class="cv-node" />;
+            case 'check':
+              return (
+                <g>
+                  <rect x={x} y={y} width={s.w} height={s.h} rx="6" class="cv-node" />
+                  <path d={`M${x + 9} ${y + 21} l8 8 l15 -17`} class="cv-mark" />
+                </g>
+              );
+            case 'bar-a':
+              return <rect x={x} y={y} width={s.w} height={s.h} rx="3" class="cv-before" />;
+            case 'bar-b':
+              return <rect x={x} y={y} width={s.w} height={s.h} rx="3" class="cv-after" />;
+            case 'dot':
+              return <circle cx={x} cy={y} r={s.r} class="sc-dot" />;
+            case 'ring':
+              return <circle cx={x} cy={y} r={s.r} class="sc-ring" />;
+            case 'hot':
+              return (
+                <g>
+                  <circle cx={x} cy={y} r={(s.r ?? 8) * 2.2} class="sc-halo" />
+                  <circle cx={x} cy={y} r={s.r} class="sc-hot" />
+                  <circle cx={x} cy={y} r={(s.r ?? 8) * 0.36} class="sc-core" />
+                </g>
+              );
+            case 'scan':
+              return <rect x={x} y={y} width={s.w} height={s.h} rx={(s.h ?? 6) / 2} fill="url(#scs)" />;
+            case 'cursor':
+              return <rect x={x} y={y} width={s.w} height={s.h} class="sc-cursor" />;
+          }
+        })}
+      </g>
+    </svg>
+  )}
+
+  <div class="sc-copy">
+    {card.kicker && <p class="sc-kicker">{card.kicker}</p>}
+    {card.signal ? (
+      <p class={`sc-title sc-title-${size}`} data-text={card.title}>
+        <span class="sc-ghost sc-ghost-a" aria-hidden="true">{card.title}</span>
+        <span class="sc-ghost sc-ghost-b" aria-hidden="true">{card.title}</span>
+        <span class="sc-sig">{card.title}</span>
+      </p>
+    ) : (
+      <p class={`sc-title sc-title-${size}`}>{card.title}</p>
+    )}
+    {card.sub && <p class="sc-sub">{card.sub}</p>}
+  </div>
+
+  <div class="sc-foot">
+    <svg class="sc-lockup" viewBox={`0 0 ${f(lockW)} ${LOCKUP.h}`} aria-hidden="true">
+      <g fill="currentColor">
+        <path d={EMBLEM.bar} />
+        <path d={EMBLEM.stem} />
+        <path d={EMBLEM.right} />
+        <g transform={`translate(${f(EMBLEM.w + gap)} 0)`}>{LOCKUP.glyphs.map((d) => <path d={d} />)}</g>
+      </g>
+    </svg>
+    <span class="sc-domain">ttsolutionsintl.com</span>
+  </div>
+</div>

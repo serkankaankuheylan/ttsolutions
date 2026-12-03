@@ -1,0 +1,74 @@
+---
+/**
+ * The closing call (TASARIM.md §7.3): the same block at the end of every page, before the footer. The page's own
+ * heading (two tones), its sentence, the primary button and under it the assurance line; beside the button the
+ * small rail of what happens next (“Submit the form → we reply by email → you choose a time”). Night, with the
+ * hero's horizon back: every page ends in the light it began with. The copy stands on the left axis, the object on
+ * the right: the page's own (slot "scene"); by default the bare platform with the sphere waiting on it.
+ * Motion (scripts/components/closing.ts): as it comes into view the horizon is drawn from left to right, the
+ * heading resolves word by word, the object resolves out of the dot matrix behind a line of light, and the light
+ * runs once round the button's edge; hovering the button sends one pulse along the rail.
+ */
+import Arrow from './Arrow.astro';
+import { cta, nextSteps } from '../data/site';
+import type { Closing } from '../data/pages';
+import '../styles/components.css';
+import '../styles/closing.css';
+
+interface Props {
+  closing: Closing;
+  id?: string;
+  /** 'page': the page's own script sends the light round the button (when its rail reaches it), not this block's */
+  charge?: 'page';
+}
+const { closing, id = 'closing', charge } = Astro.props;
+---
+<section class="closing surface-night" data-closing data-surface="night" data-closing-charge={charge} aria-labelledby={`${id}-title`}>
+  <div class="closing-bg" aria-hidden="true">
+    <div class="closing-sky"></div>
+    <div class="closing-horizon" data-closing-horizon><i></i></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="container closing-grid">
+    <div class="closing-copy">
+      <h2 class="closing-title" id={`${id}-title`} data-closing-title>
+        {closing.title.map((p, i) => (
+          <span class={i === 0 ? 'tone-1' : 'tone-2'}>{p}{i < closing.title.length - 1 ? ' ' : ''}</span>
+        ))}
+      </h2>
+      <p class="closing-lead" data-closing-lead>{closing.lead}</p>
+      <div class="closing-act">
+        <a class="btn btn-primary closing-btn" href={closing.action.href} data-closing-btn>
+          <span>{closing.action.label}</span><Arrow />
+        </a>
+        <ol class="closing-rail mono" aria-label="How it works" data-closing-rail>
+          {nextSteps.map((s) => <li><i aria-hidden="true"></i><span>{s}</span></li>)}
+        </ol>
+      </div>
+      <p class="closing-assure">{cta.assurance}</p>
+    </div>
+
+    <figure class="closing-scene" aria-hidden="true" data-closing-scene>
+      <slot name="scene">
+        {/* the bare platform with the sphere waiting on it: the work, at its starting point (the second section's
+            arrival picture, exported from the stage; 2100w for 2× screens: ../generated-assets/execution/stills-2x/).
+            `sizes` is the width it is drawn at (styles/closing.css): one column up to 1079.98px, capped at 620; then
+            6.8 of 12 parts of the container less the gap, 49.19vw up to 1440 (580 at 1180, 708 at 1440), never more
+            than 49.2vw and capped at 760 */}
+        <img
+          class="closing-img"
+          src="/media/exec/00-owner-1050w.webp"
+          srcset="/media/exec/00-owner-560w.webp 560w, /media/exec/00-owner-1050w.webp 1050w, /media/exec/00-owner-2100w.webp 2100w"
+          sizes="(max-width: 1079.98px) min(92vw, 620px), min(49.2vw, 760px)"
+          width="1050"
+          height="747"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          data-closing-img
+        />
+      </slot>
+    </figure>
+  </div>
+</section>

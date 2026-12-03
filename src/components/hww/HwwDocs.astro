@@ -1,0 +1,91 @@
+---
+/**
+ * How We Work, what you keep (TASARIM.md §11.4): the document drawer. Dusk. Over the drawer a row of document tabs
+ * (Weekly status report, Decision log, Risk register, 90-day plan, RACI, Playbook); the chosen one's glass document is
+ * drawn forward out of the drawer. An honest limit: only the weekly report's content is in the inventory, and it is
+ * shown in full (as on the home page); the others are shown with their real columns and empty, dotted rows (no
+ * invented data): the skeleton still says plainly what the document is. Beside the drawer the six benefits, each
+ * leading to its document; a benefit under the pointer (or focused) draws its document forward.
+ * Motion (scripts/hww/docs.ts): the chosen document comes forward and its rows are written; the one before goes back.
+ * A new choice never waits. Phones: the tabs a strip moved sideways; the document full width under it.
+ * Without script: every document, one under the other.
+ */
+import WeeklyReport from '../WeeklyReport.astro';
+import GlassDoc from '../GlassDoc.astro';
+import { hwwDocs as D } from '../../data/how-we-work';
+import '../../styles/components.css';
+
+/** the empty rows' places a skeleton carries: more than any drawer's height shows (the sheet shows as many whole rows
+ *  as fit down to its foot; without script, where the drawer is not one place, four) */
+const ROWS = 18;
+---
+<section class="hwd surface-day" id="documents" data-surface="day" aria-labelledby="documents-title" data-hwd>
+  <div class="container">
+    <header class="hwd-head">
+      <h2 class="hwd-title" id="documents-title">{D.title}</h2>
+      <p class="hwd-lead">{D.lead}</p>
+    </header>
+
+    <div class="hwd-stage">
+      <ul class="hwd-benefits" data-hwd-benefits>
+        {D.benefits.map((b) => (
+          <li>
+            <button type="button" class="hwd-benefit" aria-controls={`hwd-doc-${b.doc}`} data-hwd-benefit={b.doc}>
+              <span class="hwd-b-title">{b.title}</span>
+              <span class="hwd-b-text">{b.text}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div class="hwd-drawer">
+        <div class="hwd-tabs" role="tablist" aria-label={D.title} data-hwd-tabs data-lenis-prevent-horizontal>
+          {D.docs.map((d, i) => (
+            <button type="button" class="hwd-tab" role="tab" id={`hwd-tab-${d.id}`} aria-controls={`hwd-doc-${d.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-hwd-tab={d.id}>
+              <span>{d.name}</span>
+            </button>
+          ))}
+        </div>
+        <div class="hwd-docs" data-hwd-docs>
+          {D.docs.map((d, i) => (
+            <div class:list={['hwd-doc', { 'is-on': i === 0 }]} role="tabpanel" id={`hwd-doc-${d.id}`} aria-labelledby={`hwd-tab-${d.id}`} data-hwd-doc={d.id}>
+              {d.id === 'report' ? (
+                <WeeklyReport class="hwd-glass" />
+              ) : (
+                <GlassDoc name={d.name} class="hwd-glass hwd-skel">
+                  {d.cols && (
+                    <div class="hwd-sheet" style={`--cols: ${d.cols.length}`}>
+                      <table class="hwd-table">
+                        <thead>
+                          <tr data-doc-line>{d.cols.map((c) => <th class="mono" scope="col">{c}</th>)}</tr>
+                        </thead>
+                      </table>
+                      {/* the rows: left empty (only their places), down to the sheet's foot; not read out */}
+                      <div class="hwd-rows-box" aria-hidden="true">
+                        <div class="hwd-rows">
+                          {Array.from({ length: ROWS }, () => (
+                            <div class="hwd-row" data-doc-line>{d.cols!.map(() => <i class="hwd-dots"></i>)}</div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {d.parts && (
+                    <div class="hwd-parts">
+                      {d.parts.map((p) => (
+                        <section class="hwd-part" data-doc-line>
+                          <h4 class="mono">{p}</h4>
+                          <i class="hwd-dots hwd-dots-lines" aria-hidden="true"></i>
+                        </section>
+                      ))}
+                    </div>
+                  )}
+                </GlassDoc>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+---
+/**
+ * Why TT Solutions (TASARIM.md §12.2, “kesikten geçen ışık”). Dusk; calm and typographic (the three pains already
+ * played on the home page's second section). Three columns: the gap, the role (a paragraph each), and what you can
+ * expect (three items with small checks). Under them the section's hero: one wide plate cut in two at the logo's
+ * angle. Its left half is unresolved (a dotted ground, an amber mark): “When to call us…”; its right half resolved
+ * (sharp, an aqua mark): “What changes…”. Before and after, one cut. As the plate comes into view a thin line of light
+ * runs once along the cut and the right half resolves out of the dot matrix (scripts/about/why.ts). Last, the line
+ * that closes the section in the heading's voice, two tones. Phones: one column; the halves one over the other, the
+ * cut between them still diagonal.
+ */
+import SectionHead from '../SectionHead.astro';
+import { about } from '../../data/about';
+
+const w = about.why;
+---
+<section class="ab-why surface-day" data-surface="day" id="why" aria-labelledby="why-title" data-ab-why>
+  <div class="container">
+    <SectionHead title={w.title} id="why-title" />
+    <div class="why-cols">
+      {w.columns.map((c) => (
+        <div class="why-col">
+          <h3 class="why-h">{c.title}</h3>
+          <p class="why-p">{c.text}</p>
+        </div>
+      ))}
+      <div class="why-col">
+        <h3 class="why-h">{w.expect.title}</h3>
+        <ul class="why-checks" role="list">
+          {w.expect.items.map((it) => (
+            <li><svg class="why-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6 6.6 11.8 12.8 4.6" /></svg><span>{it}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="why-plate" data-why-plate>
+      <i class="why-ground why-ground-before" aria-hidden="true"></i>
+      <i class="why-ground why-ground-after" aria-hidden="true"></i>
+      <p class="why-half why-before"><span class="why-label mono">{w.before.label}</span> {w.before.text}</p>
+      <p class="why-half why-after" data-why-after><span class="why-label mono">{w.after.label}</span> {w.after.text}</p>
+      <i class="why-cut" aria-hidden="true"><i class="why-cut-light"></i></i>
+    </div>
+    <p class="why-close"><span class="tone-1">{w.close[0]}</span> <span class="tone-2">{w.close[1]}</span></p>
+  </div>
+</section>

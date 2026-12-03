@@ -1,0 +1,77 @@
+---
+/**
+ * Our Delivery Model (TASARIM.md §8.5): the handover line. The second section showed how TT works; this one says
+ * the one thing it did not: where the work ends up. One line in two lanes: TT's on top, a lit rail carrying the
+ * four phases; the client's team below, dotted (not taken over yet). Each phase's name stands over its stop, its
+ * sentence and its three deliverables (small glass documents) between the lanes. Along Execute, the weekly reports
+ * come down from TT's rail to the team's lane. At the fourth stop the rail goes down to the team's lane at the
+ * angle of the cut in the logo and runs on there to the end, where the sentence it arrives at stands.
+ * Wide screens: the line spans the whole container (it starts where the heading does); the lanes' names stand in
+ * the page's margin, left of their lanes (where the margin is too narrow, over TT's lane and under the team's).
+ * Narrow screens (< 1280 px): the same line upright, two tracks down the left edge, the phases beside them; at the
+ * last phase the rail crosses over to the team's track and goes on down.
+ * The sphere (“owner”) rides the line with the visitor's own scrolling (scripts/sections/delivery.ts). Every word
+ * on the line stands faded until the sphere brings light to it: the phase it is in is lit, the one it leaves fades
+ * back. As it reaches a stop, a ring leaves the stop and that phase lights; when it comes down onto the team's lane,
+ * TT's rail behind it dims and the team's lane turns solid and starts to beat. The page never stops. Without
+ * script, or with reduced motion, it stands as it ends: the whole line drawn, every phase lit, the sphere at the end
+ * of the team's lane.
+ * The line is drawn in CSS on the same grid as the words, so it stands without script; the script only moves the
+ * sphere and plays the changes.
+ */
+import Arrow from '../Arrow.astro';
+import { deliveryModel as D } from '../../data/site';
+---
+<section class="dm surface-day" data-surface="day" id="delivery-model" aria-labelledby="dm-title" data-dm>
+  <div class="container">
+    <header class="dm-head">
+      <h2 class="dm-title" id="dm-title" data-dm-title>{D.title}</h2>
+      <p class="dm-lead" data-dm-lead>{D.lead}</p>
+    </header>
+
+    <div class="dm-line" data-dm-line>
+      <p class="mono dm-lane dm-lane-tt" data-dm-lane="tt">{D.lanes[0]}</p>
+      <p class="mono dm-lane dm-lane-you" data-dm-lane="you">{D.lanes[1]}</p>
+
+      {/* the line: TT's rail, the team's lane (dotted, then solid and lit), the descent at the logo's angle */}
+      <i class="dm-rail" aria-hidden="true" data-dm-rail><i class="dm-beat"></i></i>
+      <i class="dm-floor" aria-hidden="true" data-dm-floor><i class="dm-floor-lit" data-dm-floor-lit><i class="dm-beat"></i></i></i>
+
+      <ol class="dm-phases">
+        {D.phases.map((p, i) => (
+          <li class={`dm-phase dm-phase-${i + 1}`} style={`--i:${i}`} data-dm-phase={i}>
+            <h3 class="dm-name" data-dm-name>{p.name}</h3>
+            <div class="dm-body" data-dm-body>
+              {/* a stop, and the ring that leaves it as the sphere reaches it (the checkpoint) */}
+              <i class="dm-stop" aria-hidden="true" data-dm-stop><i class="dm-ping" data-dm-ping></i></i>
+              {i === 2 && <i class="dm-weekly" aria-hidden="true" data-dm-weekly><i></i></i>}
+              {/* the descent: at the fourth stop, down to the team's lane at the logo's angle (its box keeps the
+                  angle whatever the lanes' distance: wide screens) */}
+              {i === 3 && <i class="dm-descent" aria-hidden="true" data-dm-descent></i>}
+              <div class="dm-words">
+                <p class="dm-text" data-dm-text>{p.text}</p>
+                <ul class="dm-items" aria-label={D.deliverables}>
+                  {p.items.map((item) => (
+                    <li class="dm-item"><i class="dm-doc" aria-hidden="true"></i><span>{item}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p class="dm-arrive" data-dm-arrive>{D.arrival}</p>
+
+      {/* the sphere: the hero's steel ball, small, riding the line (placed by the script; without it, at the end) */}
+      <span class="dm-ball" aria-hidden="true" data-dm-ball>
+        <img src="/media/hero/sphere-160w.webp" width="160" height="160" alt="" decoding="async" loading="lazy" />
+      </span>
+    </div>
+
+    <div class="dm-foot">
+      <p class="dm-note">{D.note}</p>
+      <a class="link-arrow dm-link" href={D.link.href}><span>{D.link.label}</span><Arrow /></a>
+    </div>
+  </div>
+</section>

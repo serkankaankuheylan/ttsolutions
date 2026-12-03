@@ -1,0 +1,40 @@
+---
+/**
+ * How We Work (TASARIM.md §11): the method's showcase, built round one idea: a two-lane line coming down the page.
+ * The hero is the line's head (night); the four phases ride it down (dusk); a seam down to the week's ring (night);
+ * a horizon up to the documents you keep and the formats (dusk); the method's questions; a seam down to the closing
+ * call, its scene the week's ring with the sphere on it. Nothing on the page is pinned. Every word from the
+ * inventory (data/how-we-work.ts).
+ */
+import Base from '../layouts/Base.astro';
+import SectionIndex from '../components/SectionIndex.astro';
+import SurfaceBand from '../components/SurfaceBand.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import HwwLine from '../components/hww/HwwLine.astro';
+import HwwWeek from '../components/hww/HwwWeek.astro';
+import HwwDocs from '../components/hww/HwwDocs.astro';
+import HwwFormats from '../components/hww/HwwFormats.astro';
+import HwwRing from '../components/hww/HwwRing.astro';
+import { hwwIndex, hwwFaq } from '../data/how-we-work';
+import { pages } from '../data/pages';
+import '../styles/hww-line.css';
+import '../styles/hww-sections.css';
+---
+<Base page="how-we-work">
+  <SectionIndex name="How We Work" sections={hwwIndex} />
+  <HwwLine />
+  <SurfaceBand kind="seam" />
+  <HwwWeek />
+  <SurfaceBand kind="horizon" />
+  <HwwDocs />
+  <HwwFormats />
+  <Faq id="faq" items={hwwFaq} surface="day" />
+  <SurfaceBand kind="seam" />
+  <Closing closing={pages['how-we-work'].closing} id="cta-call">
+    <HwwRing slot="scene" class="hwc-ring" />
+  </Closing>
+  <script>
+    import '../scripts/pages/how-we-work';
+  </script>
+</Base>

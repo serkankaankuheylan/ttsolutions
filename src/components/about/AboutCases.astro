@@ -1,0 +1,43 @@
+---
+/**
+ * Representative Engagements (TASARIM.md §12.7, “fark”). Night. Three cases, each a file shown as a diff, the view in
+ * which developers compare two versions: above, the context lines, each led by a minus, in amber; under them the
+ * outcome lines, each led by a plus, in aqua. What was there before, and what came of it, line by line: the most
+ * honest way to show a change, and the most native to the field. Under the heading the inventory's own sentence:
+ * these are representative examples, without names, and shown as such. As a file comes into view its context lines
+ * are written, then, without a pause, the outcome lines slide in from under them and the context recedes
+ * (scripts/about/cases.ts). Phones: the files one under the other, the signs fixed on the left as lines wrap.
+ */
+import SectionHead from '../SectionHead.astro';
+import { about } from '../../data/about';
+
+const c = about.cases;
+---
+<section class="ab-cases surface-night" data-surface="night" aria-labelledby="cases-title" data-ab-cases>
+  <div class="container">
+    <SectionHead title={c.title} id="cases-title" lead={c.lead} />
+    <ol class="cases" role="list">
+      {c.items.map((it, i) => (
+        <li class="case" style={`--n-ctx:${it.context.length}`} data-case>
+          <article class="case-file" aria-labelledby={`case-t${i + 1}`}>
+            <h3 class="case-title" id={`case-t${i + 1}`}>{it.title}</h3>
+            <div class="case-diff">
+              <p class="case-label mono">{c.labels[0]}</p>
+              <ul class="case-lines case-minus" role="list">
+                {it.context.map((l, k) => (
+                  <li class="case-line" style={`--k:${k}`}><span class="case-sign mono" aria-hidden="true">−</span><span class="case-text">{l}</span></li>
+                ))}
+              </ul>
+              <p class="case-label mono">{c.labels[1]}</p>
+              <ul class="case-lines case-plus" role="list">
+                {it.outcome.map((l, k) => (
+                  <li class="case-line" style={`--k:${k}`}><span class="case-sign mono" aria-hidden="true">+</span><span class="case-text">{l}</span></li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

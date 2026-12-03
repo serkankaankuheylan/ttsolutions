@@ -1,0 +1,55 @@
+---
+/**
+ * The site map, /site-map (TASARIM.md §16): the site's structure as it is, a tree from one root with three branches
+ * (Company, Services, Legal) and every page at their tips, each with its one-line description. As the page opens the
+ * lines are drawn from the root out to the tips (scripts/pages/sitemap.ts; CSS). Phones: an indented list, its lines
+ * down its left edge. Under it “Need help finding something?” and the contact button.
+ */
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { siteMap as m } from '../data/sitemap';
+import '../styles/sitemap.css';
+
+let k = 0;
+---
+<Base page="site-map">
+  <section class="sm surface-day" data-surface="day" aria-labelledby="sm-title">
+    <div class="container">
+      <h1 class="sm-title" id="sm-title">{m.title}</h1>
+      <p class="sm-lead">{m.lead}</p>
+      <p class="sm-note">{m.note}</p>
+      <div class="tree" data-tree>
+        <p class="tree-root mono"><span>{m.root}</span></p>
+        <ol class="tree-branches" role="list">
+          {m.branches.map((b, bi) => (
+            <li class="branch" style={`--b:${bi}`}>
+              <h2 class="branch-name">
+                {b.head ? <a href={b.head.href}>{b.name}</a> : b.name}
+              </h2>
+              {b.head && <p class="branch-text">{b.head.text}</p>}
+              <ul class="leaves" role="list">
+                {b.leaves.map((l) => (
+                  <li class="leaf" style={`--k:${k++}`}>
+                    <a class="leaf-link" href={l.href}><span class="leaf-name">{l.name}</span><Arrow /></a>
+                    <p class="leaf-text">{l.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="sm-help">
+        <div>
+          <h2 class="sm-help-title">{m.help.title}</h2>
+          <p class="sm-help-text">{m.help.text}</p>
+        </div>
+        <a class="btn btn-primary" href={m.help.action.href}><span>{m.help.action.label}</span><Arrow /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/pages/sitemap';
+</script>

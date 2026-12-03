@@ -1,0 +1,38 @@
+---
+/**
+ * A Lean Core Team, Backed by a Trusted Network (TASARIM.md §12.5, “kenetlenme”). Night. On the left the heading, its
+ * sentence and the five specialisms one under the other. On the right the site's platform: a small, dense core in its
+ * middle (the core team) and five modules waiting at its edges, dull, not tied to it (scene/objects.ts `network`).
+ * Choosing a specialism (pointing at it, focusing it, tapping it) brings its module sliding over the platform to the
+ * core, where it locks, its edges lit; its description opens on the left. Let go, it slides back to its place. The
+ * visitor does with their own hand what the second section of the home page showed (scripts/about/network.ts).
+ * Phones: the platform above, the five as a list under it. Without script the descriptions are all shown.
+ */
+import SectionHead from '../SectionHead.astro';
+import ObjectView from '../ObjectView.astro';
+import { about } from '../../data/about';
+
+const n = about.network;
+const title = n.title.split(', ');
+---
+<section class="ab-net surface-night" data-surface="night" aria-labelledby="net-title" data-ab-net>
+  <div class="container ab-net-grid">
+    <div class="net-copy">
+      <SectionHead title={[title[0] + ',', title[1]]} id="net-title" lead={n.lead} />
+      <ul class="net-list" role="list" data-net-list>
+        {n.items.map((it, i) => (
+          <li class="net-item" data-net-item>
+            <button type="button" class="net-btn" aria-expanded="false" aria-controls={`net-d${i + 1}`} data-net-btn>
+              <span class="net-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="net-name">{it.name}</span>
+            </button>
+            <p class="net-desc" id={`net-d${i + 1}`} data-net-desc>{it.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="net-stage obj-host" data-obj-host data-net-stage>
+      <ObjectView id="network" state="complete" frame="whole" still={false} />
+    </div>
+  </div>
+</section>

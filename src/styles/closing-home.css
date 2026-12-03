@@ -1,0 +1,90 @@
+/* ==========================================================================
+   The home page's closing (TASARIM.md §8.9): what scripts/sections/closing-home.ts adds to the shared
+   closing call (closing.css): the rail from the week ruler's zero, and the light on the waiting sphere.
+   ========================================================================================================= */
+
+/* the rail: from the closing's top, at the ruler's zero, to the button (its look is the ruler's rail: engagement.css
+   `.eng-rail, .hc-beam`; placed and drawn by the script, in the closing's own px) */
+.closing .hc-down {
+  top: 0;
+  width: 1.5px;
+  height: 0;
+  margin-left: -0.75px;
+}
+
+.closing .hc-along {
+  height: 1.5px;
+  width: 0;
+  margin-top: -0.75px;
+}
+
+/* its bright tip while it runs */
+.closing .hc-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #e9fffc;
+  box-shadow: 0 0 8px rgb(44 229 213 / 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the light along the next-steps rail, from its far end into the button */
+/* (its row is the positioning frame: the script places it on the rail's line) */
+.closing-act:has(> .hc-steps-run) {
+  position: relative;
+}
+
+.hc-steps-run {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(270deg, transparent, rgb(214 250 246 / 0.95), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hc-steps-run.is-on {
+  animation: hc-steps-run 0.32s var(--ease-inout) 1 both;
+}
+
+@keyframes hc-steps-run {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(-1 * var(--run-w, 320px)));
+    opacity: 0;
+  }
+}
+
+/* the light on the waiting sphere (it follows the pointer) */
+.closing-scene .hc-glint {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at var(--lx, 34%) var(--ly, 30%), rgb(236 250 255 / 0.48), rgb(170 225 245 / 0.15) 28%, transparent 56%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+}
+
+.closing-scene .hc-glint.is-on {
+  opacity: 1;
+}

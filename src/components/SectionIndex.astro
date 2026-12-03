@@ -1,0 +1,47 @@
+---
+/**
+ * Section index (TASARIM.md §7.2): on long pages with many sections (the six services, How We Work, the legal
+ * pages, a blog post), a second, thin strip of the header's frosted glass right under the condensed header. On the
+ * left the page's code and short name (“S—02 · Virtual CTO”), on the right its sections in the system voice. The
+ * reading-progress rail comes down to this strip's lower edge and carries a notch where each section starts; when
+ * the sphere passes a notch, that section's name lights. A name is a link (the page glides there: the visitor
+ * asked for it). It shows once the hero is passed and draws back at the top of the page. Phones: one line, the
+ * current section's name and a small arrow; a tap drops the list down.
+ * Script: scripts/components/section-index.ts. Without script it is not shown (the page reads as it is).
+ */
+import '../styles/section-index.css';
+import { indexUi } from '../data/site';
+
+interface Props {
+  /** the page's code, if it has one (a service: “S—02”) */
+  code?: string;
+  /** the page's short name (“Virtual CTO”) */
+  name: string;
+  /** the sections, in order: the id of the element each starts at, and its short name */
+  sections: { id: string; label: string }[];
+}
+const { code, name, sections } = Astro.props;
+---
+<nav class="sx" aria-label={indexUi.label} data-section-index hidden>
+  <div class="sx-glass" aria-hidden="true"></div>
+  <div class="container sx-bar">
+    <p class="mono sx-page">
+      {code && <><span class="sx-code">{code}</span><span class="sx-sep" aria-hidden="true">·</span></>}
+      <span class="sx-name">{name}</span>
+    </p>
+    <button type="button" class="mono sx-toggle" aria-expanded="false" aria-controls="sx-list" data-sx-toggle>
+      <span data-sx-current>{sections[0]?.label}</span>
+      <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+    </button>
+    <ol class="mono sx-list" id="sx-list" data-sx-list>
+      {sections.map((s) => (
+        <li><a href={`#${s.id}`} data-sx-link data-target={s.id}>{s.label}</a></li>
+      ))}
+    </ol>
+  </div>
+  <div class="sx-rail" aria-hidden="true" data-sx-rail>
+    <span class="sx-fill"></span>
+    {sections.map(() => <i class="sx-notch"></i>)}
+    <span class="sx-ball"></span>
+  </div>
+</nav>

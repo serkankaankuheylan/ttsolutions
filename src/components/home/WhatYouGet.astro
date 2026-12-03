@@ -1,0 +1,95 @@
+---
+/**
+ * What You Get with TT (TASARIM.md §8.6): the glass document. Not a list of benefits: the document itself, with the
+ * six benefits written as notes on it. Night; only the document and its light: the sample Weekly Status Report
+ * (about.u118–u142, verbatim; its week without the dated year) on a sheet of glass, standing alone like an exhibit,
+ * every line HTML. Three notes on each side, each tied by a hairline to its place on the report (the owner, the
+ * three states, the week, the line where scope was finalized, the vendor shortlist, the document itself), each with
+ * its one sentence (about.u101–u117). Where each is tied is a reading (data/site.ts `whatYouGet`).
+ * Motion (scripts/sections/what-you-get.ts): as it comes into view the report prints itself (its name, the states
+ * counting into place, the lines one after another, checks on what is done, the risk with its amber dot, next
+ * week's focus last); then, without a pause, the hairlines are drawn out and the notes open. A note under the
+ * pointer (or focused) lights its place; the rest of the report steps back. The glass answers the pointer: its sheen
+ * slides, it turns a degree or two; nothing runs once it has arrived.
+ * Phones: the report at the screen's width, six numbered marks on it; as it scrolls the next mark lights and its note
+ * shows under the report (a tap on a mark shows it too). Without script: the report and the six notes, numbered.
+ */
+import { weeklyReport as R, whatYouGet as W } from '../../data/site';
+import '../../styles/components.css';
+
+const num = (at: string) => W.notes.findIndex((n) => n.at === at) + 1;
+const mark = (at: string) => num(at);
+const itemAt = (item: string) => (item === 'MVP scope finalized' ? 'scope' : item === 'Vendor shortlist confirmed' ? 'vendors' : undefined);
+// each side's notes, top to bottom in the report's order: their row on that side
+const rowOf = W.notes.map((n, i) => W.notes.slice(0, i).filter((m) => m.side === n.side).length + 1);
+---
+<section class="wyg surface-night" data-surface="night" id="what-you-get" aria-labelledby="wyg-title" data-wyg>
+  <div class="container">
+    <header class="wyg-head">
+      <h2 class="wyg-title" id="wyg-title" data-wyg-title>{W.title}</h2>
+      <p class="wyg-lead" data-wyg-lead>{W.lead}</p>
+    </header>
+
+    <div class="wyg-stage" data-wyg-stage>
+      <div class="wyg-doc-wrap" data-wyg-wrap>
+        <article class="glass-doc wyg-doc" aria-label={R.name} data-wyg-doc data-anchor="doc">
+          <header class="doc-head" data-print>
+            <p class="mono doc-name">{R.name}</p>
+            <p class="mono doc-meta" data-anchor="week"><span>{W.week}</span><i class="wyg-mark" aria-hidden="true">{mark('week')}</i></p>
+          </header>
+          <dl class="doc-rows">
+            {R.rows.map((r, i) => (
+              <div class="doc-row" data-print data-anchor={i === 0 ? 'owner' : undefined}>
+                <dt class="mono">{r.k}</dt>
+                <dd>{r.v}{i === 0 && <i class="wyg-mark" aria-hidden="true">{mark('owner')}</i>}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl class="doc-stats" data-anchor="stats">
+            {R.stats.map((s, i) => (
+              <div class="doc-stat" data-print data-stat={s.k}>
+                <dt class="mono">{s.k}</dt>
+                <dd>
+                  {s.tone ? <span class="status" data-tone={s.tone} data-value>{s.v}</span> : <span data-value data-count={s.v}>{s.v}</span>}
+                  {i === R.stats.length - 1 && <i class="wyg-mark" aria-hidden="true">{mark('stats')}</i>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="doc-sections">
+            {R.sections.map((sec) => (
+              <section class="doc-section">
+                <h4 class:list={[{ status: sec.mark === 'risk' }]} data-tone={sec.mark === 'risk' ? 'warn' : undefined} data-print>{sec.title}</h4>
+                <ul class="doc-items" data-mark={sec.mark}>
+                  {sec.items.map((it) => (
+                    <li data-print data-anchor={itemAt(it)}>
+                      {it}{itemAt(it) && <i class="wyg-mark" aria-hidden="true">{mark(itemAt(it)!)}</i>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <i class="wyg-mark wyg-mark-doc" aria-hidden="true">{mark('doc')}</i>
+          <i class="wyg-edge" aria-hidden="true" data-wyg-edge></i>
+          <i class="wyg-sheen" aria-hidden="true"></i>
+        </article>
+      </div>
+
+      <ol class="wyg-notes" data-wyg-notes>
+        {W.notes.map((n, i) => (
+          <li class="wyg-note" data-side={n.side} data-at={n.at} style={`--row:${rowOf[i]}`} data-wyg-note={i}>
+            {/* a button: focused (or under the pointer) it lights its place on the report; on a phone it shows the note */}
+            <button type="button" class="wyg-note-btn">
+              <span class="wyg-note-title"><i class="mono wyg-num" aria-hidden="true">{i + 1}</i>{n.title}</span>
+              <span class="wyg-note-text">{n.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      {/* the hairlines from the notes to their places on the report (drawn by the script, from the layout) */}
+      <svg class="wyg-lines" aria-hidden="true" data-wyg-lines></svg>
+    </div>
+  </div>
+</section>
