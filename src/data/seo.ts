@@ -23,16 +23,8 @@ import made from './share-made.json';
 /** the site's origin, without a trailing slash */
 export const SITE = String(import.meta.env.SITE ?? 'https://ttsolutionsintl.com').replace(/\/+$/, '');
 
-/**
- * Where this build is actually served, for the share card (og:url, og:image): a messenger must be able to fetch the
- * image the moment a link is shared, also while the domain still points elsewhere. On Vercel that is the project's
- * own production address (the custom domain once it is connected, the *.vercel.app address before; a preview build:
- * its own address); everywhere else, and whenever SITE_URL is given, the site's address. The canonical address, the
- * sitemap, robots.txt and the structured data always use SITE.
- */
-const buildEnv = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-const servedAt = buildEnv.SITE_URL ? '' : buildEnv.VERCEL_ENV === 'production' ? buildEnv.VERCEL_PROJECT_PRODUCTION_URL : buildEnv.VERCEL_URL;
-export const SHARE_ORIGIN = servedAt ? `https://${servedAt.replace(/^https?:\/\//, '').replace(/\/+$/, '')}` : SITE;
+/** the share card's origin (og:url, og:image): the site's own address, as everything else */
+export const SHARE_ORIGIN = SITE;
 
 /** a page's one address: no trailing slash (as the live site serves them, and as every link of the site is written) */
 export const canonicalOf = (path: string) => {
